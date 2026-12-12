@@ -1,7 +1,12 @@
 ---
-// ─── Build-time only: static assets & translations ──────────────────────────
+import previous from "../../public/data/f1/2026-schedule.json";
+import upcoming from "../../public/data/f1/2027-schedule.json";
+
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
-const CURRENT_SEASON = new Date().getFullYear();
+const calendars = [previous.races, upcoming.races];
+const CURRENT_SEASON = Number(upcoming.races[0].season);
+const initialRace = upcoming.races.find(r => Date.parse(r.date + "T" + r.time) > Date.now()) ?? upcoming.races.at(-1)!;
+const STANDINGS_SEASON = 2026;
 
 const TEAM_LOGOS: Record<string, string> = {
   mercedes: `${BASE}/formula/team-logos/mercedes.svg`,
@@ -137,6 +142,7 @@ const T = t[lang];
 <div
   id="f1-widget"
   data-season={CURRENT_SEASON}
+  data-standings-season={STANDINGS_SEASON}
   data-labels={JSON.stringify({
     nextRace: T.nextRace,
     pastRace: T.pastRace,
@@ -179,51 +185,32 @@ const T = t[lang];
     fastestLap: T.fastestLap,
     lap: T.lap,
   })}
-  class="min-h-[50rem] rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-slate-800 md:min-h-[27rem]"
+  class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-slate-800"
 >
-  {/* Static embedded data — only what can't change at runtime */}
-  <script
-    id="f1-team-logos"
-    type="application/json"
-    set:html={JSON.stringify(TEAM_LOGOS)}
-  />
+  <script id="f1-team-logos" type="application/json" set:html={JSON.stringify(TEAM_LOGOS)} />
+  <script id="f1-schedules" type="application/json" set:html={JSON.stringify(calendars).replaceAll("<", "\\u003c")} />
 
-  {/* ── Loading skeleton ─────────────────────────────────────────────────── */}
-  <div id="f1-loading" class="space-y-3 animate-pulse">
-    <div class="flex justify-between items-start gap-4">
-      <div class="flex-1 space-y-2">
-        <div class="h-4 w-24 rounded-full bg-slate-200 dark:bg-slate-700" />
-        <div class="h-6 w-48 rounded bg-slate-200 dark:bg-slate-700" />
-        <div class="h-3 w-36 rounded bg-slate-200 dark:bg-slate-700" />
+  <div id="f1-content">
+    <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
+      <div class="flex items-center gap-2">
+        <span id="f1-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-600 text-white uppercase tracking-wide">{T.nextRace}</span>
+        <span id="f1-round" class="text-xs text-gray-500 dark:text-slate-400">{T.round} {initialRace.round} / {upcoming.races.length}</span>
       </div>
-      <div class="h-10 w-10 rounded bg-slate-200 dark:bg-slate-700" />
+      <div role="group" aria-label={lang === "el" ? "Σεζόν" : "Season"} class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-900 p-1 gap-1">
+        {calendars.map(([race]) => (
+          <button type="button" id={`f1-year-${race.season}`} aria-pressed={Number(race.season) === CURRENT_SEASON ? "true" : "false"}
+            class="rounded-md px-3 py-1.5 text-sm font-bold tabular-nums text-slate-600 dark:text-slate-300 aria-pressed:bg-white dark:aria-pressed:bg-slate-700 aria-pressed:text-slate-950 dark:aria-pressed:text-white aria-pressed:shadow-sm hover:underline">
+            {race.season}
+          </button>
+        ))}
+      </div>
     </div>
-    <div class="h-28 rounded-lg bg-slate-200 dark:bg-slate-700" />
-    <div class="h-8 rounded bg-slate-200 dark:bg-slate-700" />
-  </div>
-
-  {/* ── Main content (hidden until data loads) ───────────────────────────── */}
-  <div id="f1-content" class="hidden">
     {/* Header */}
     <div class="flex items-start justify-between gap-4 mb-4">
       <div class="flex-1 min-w-0">
-        <div class="flex items-center gap-2 mb-1 flex-wrap">
-          <span
-            id="f1-badge"
-            class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-600 text-white uppercase tracking-wide"
-          >
-            {T.nextRace}
-          </span>
-          <span
-            id="f1-round"
-            class="text-xs text-gray-500 dark:text-slate-400"
-          />
-        </div>
-        <h2 id="f1-race-name" class="text-xl font-bold" />
-        <p
-          id="f1-circuit-name"
-          class="text-sm text-gray-500 dark:text-slate-400"
-        />
+        <h2 id="f1-race-name" aria-live="polite" class="text-xl font-bold">{initialRace.raceName}</h2>
+        <p id="f1-circuit-name" class="text-sm text-gray-500 dark:text-slate-400">{initialRace.Circuit.circuitName}, {initialRace.Circuit.Location.locality}</p>
+        <p id="f1-race-date" class="mt-1 text-sm font-medium">{initialRace.date}</p>
       </div>
       <div id="f1-flag" class="text-4xl shrink-0" />
     </div>
@@ -242,7 +229,7 @@ const T = t[lang];
             class="text-xs text-gray-500 dark:text-slate-400 mb-2"
           />
           {/* Countdown */}
-          <div id="f1-countdown" class="flex gap-3">
+          <div id="f1-countdown" class="flex justify-between max-w-72 gap-1">
             {(
               [
                 [T.days, "days"],
@@ -275,12 +262,12 @@ const T = t[lang];
       </div>
 
       {/* Circuit image */}
-      <div class="md:w-48 shrink-0 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-700/60 p-3">
+      <div class="has-[img.hidden]:hidden md:w-64 shrink-0 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-200 p-1">
         <img
           id="f1-circuit-img"
-          src=""
+          src={`${BASE}/formula/track-outlines/${initialRace.Circuit.circuitId}.svg`}
           alt={lang === "el" ? "Χάρτης πίστας" : "Circuit map"}
-          class="max-h-40 max-w-full object-contain hidden"
+          class="w-full max-w-72 object-contain"
         />
       </div>
     </div>
@@ -308,12 +295,13 @@ const T = t[lang];
             d="M15 19l-7-7 7-7"
           />
         </svg>
-        {T.prev}
+        <span class="hidden sm:inline">{T.prev}</span>
       </button>
-      <div
-        id="f1-dots"
-        class="flex flex-wrap justify-center flex-1"
-      />
+      <button type="button" id="f1-calendar-toggle" aria-controls="f1-rounds" aria-expanded="false"
+        class="group flex items-center justify-center gap-1.5 text-sm font-semibold py-2 hover:underline">
+        {lang === "el" ? "Ημερολόγιο" : "Full calendar"}
+        <svg aria-hidden="true" class="size-4 group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
       <button
         id="f1-next"
         aria-label={lang === "el" ? "Επόμενος αγώνας" : "Next race"}
@@ -322,7 +310,7 @@ const T = t[lang];
                hover:bg-gray-200 dark:hover:bg-slate-600 disabled:opacity-30
                disabled:cursor-not-allowed transition-colors shrink-0"
       >
-        {T.next}
+        <span class="hidden sm:inline">{T.next}</span>
         <svg
           class="w-4 h-4"
           fill="none"
@@ -338,11 +326,7 @@ const T = t[lang];
         </svg>
       </button>
     </div>
-  </div>
-
-  {/* ── Error state ───────────────────────────────────────────────────────── */}
-  <div id="f1-error" class="hidden text-sm text-gray-500 dark:text-slate-400">
-    {T.noRaceData}
+    <div id="f1-rounds" class="hidden mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-1 border-t border-gray-200 dark:border-gray-700 pt-3"></div>
   </div>
 
   {/* ── Standings ─────────────────────────────────────────────────────────── */}
@@ -350,29 +334,43 @@ const T = t[lang];
     id="f1-standings-section"
     class="hidden mt-5 border-t border-gray-200 dark:border-gray-700 pt-4"
   >
-    <div class="flex gap-2 mb-3">
-      <button
-        id="tab-drivers"
-        class="px-3 py-1 text-xs font-semibold rounded-full bg-red-600 text-white transition-colors"
-      >
-        {T.drivers}
-      </button>
-      <button
-        id="tab-constructors"
-        class="px-3 py-1 text-xs font-semibold rounded-full bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-slate-300 hover:bg-gray-300 dark:hover:bg-slate-600 transition-colors"
-      >
-        {T.constructors}
-      </button>
-    </div>
-
-    <div id="standings-drivers">
-      <div class="py-8 text-center text-sm text-gray-600 dark:text-slate-300 animate-pulse">
-        {T.loading}
+    <p class="mb-1 text-xs font-semibold text-gray-600 dark:text-slate-300">{lang === "el" ? `Βαθμολογία πρωταθλήματος ${STANDINGS_SEASON}` : `${STANDINGS_SEASON} championship standings`}</p>
+    <p id="f1-standings-update" role="status" class="mb-3 text-xs text-gray-500 dark:text-slate-400"></p>
+    <div id="f1-podiums" class="grid gap-4 md:grid-cols-2">
+      <div>
+        <h3 class="mb-2 text-sm font-semibold">{T.drivers}</h3>
+        <div id="f1-podium-drivers"></div>
+      </div>
+      <div>
+        <h3 class="mb-2 text-sm font-semibold">{T.constructors}</h3>
+        <div id="f1-podium-constructors"></div>
       </div>
     </div>
-    <div id="standings-constructors" class="hidden">
-      <div class="py-8 text-center text-sm text-gray-600 dark:text-slate-300 animate-pulse">
-        {T.loading}
+    <div id="f1-full-standings" class="hidden">
+      <div class="flex gap-2 mb-3">
+        <button
+          id="tab-drivers"
+          class="px-3 py-1 text-xs font-semibold rounded-full bg-red-600 text-white transition-colors"
+        >
+          {T.drivers}
+        </button>
+        <button
+          id="tab-constructors"
+          class="px-3 py-1 text-xs font-semibold rounded-full bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-slate-300 hover:bg-gray-300 dark:hover:bg-slate-600 transition-colors"
+        >
+          {T.constructors}
+        </button>
+      </div>
+
+      <div id="standings-drivers">
+        <div class="py-8 text-center text-sm text-gray-600 dark:text-slate-300 animate-pulse">
+          {T.loading}
+        </div>
+      </div>
+      <div id="standings-constructors" class="hidden">
+        <div class="py-8 text-center text-sm text-gray-600 dark:text-slate-300 animate-pulse">
+          {T.loading}
+        </div>
       </div>
     </div>
   </div>
@@ -429,6 +427,8 @@ const T = t[lang];
     Australia: "🇦🇺",
     Bahrain: "🇧🇭",
     "Saudi Arabia": "🇸🇦",
+    Portugal: "🇵🇹",
+    Turkey: "🇹🇷",
     Japan: "🇯🇵",
     China: "🇨🇳",
     USA: "🇺🇸",
@@ -456,48 +456,22 @@ const T = t[lang];
 
   const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-  const CIRCUIT_IMAGES: Record<string, string> = {
-    albert_park: `${BASE}/formula/circuit-images/albert_park.svg`,
-    bahrain: `${BASE}/formula/circuit-images/bahrain.svg`,
-    sepang: `${BASE}/formula/circuit-images/sepang.svg`,
-    jeddah: `${BASE}/formula/circuit-images/jeddah.svg`,
-    suzuka: `${BASE}/formula/circuit-images/suzuka.svg`,
-    shanghai: `${BASE}/formula/circuit-images/shanghai.svg`,
-    miami: `${BASE}/formula/circuit-images/miami.svg`,
-    imola: `${BASE}/formula/circuit-images/imola.svg`,
-    monaco: `${BASE}/formula/circuit-images/monaco.svg`,
-    villeneuve: `${BASE}/formula/circuit-images/villeneuve.svg`,
-    catalunya: `${BASE}/formula/circuit-images/catalunya.svg`,
-    red_bull_ring: `${BASE}/formula/circuit-images/red_bull_ring.svg`,
-    silverstone: `${BASE}/formula/circuit-images/silverstone.png`,
-    hungaroring: `${BASE}/formula/circuit-images/hungaroring.svg`,
-    spa: `${BASE}/formula/circuit-images/spa.svg`,
-    zandvoort: `${BASE}/formula/circuit-images/zandvoort.webp`,
-    monza: `${BASE}/formula/circuit-images/monza.svg`,
-    baku: `${BASE}/formula/circuit-images/baku.svg`,
-    marina_bay: `${BASE}/formula/circuit-images/marina_bay.svg`,
-    americas: `${BASE}/formula/circuit-images/americas.svg`,
-    rodriguez: `${BASE}/formula/circuit-images/rodriguez.svg`,
-    interlagos: `${BASE}/formula/circuit-images/interlagos.svg`,
-    vegas: `${BASE}/formula/circuit-images/vegas.svg`,
-    losail: `${BASE}/formula/circuit-images/losail.svg`,
-    yas_marina: `${BASE}/formula/circuit-images/yas_marina.webp`,
-    madring: `${BASE}/formula/circuit-images/madrid.svg`,
-  };
-
   // ─── Read embedded static data ─────────────────────────────────────────────
   const TEAM_LOGOS: Record<string, string> = JSON.parse(
     document.getElementById("f1-team-logos")?.textContent ?? "{}"
   );
 
   const widgetEl = document.getElementById("f1-widget") as HTMLElement;
-  const SEASON = parseInt(widgetEl.dataset.season ?? "");
+  const DEFAULT_SEASON = parseInt(widgetEl.dataset.season ?? "");
+  let calendarSeason = DEFAULT_SEASON;
+
+  const STANDINGS_SEASON = parseInt(widgetEl.dataset.standingsSeason ?? "2026");
   const LABELS = JSON.parse(widgetEl.dataset.labels ?? "{}");
 
   // ─── In-memory session cache (avoids duplicate fetches in one page visit) ──
   const sessionCache = new Map<
     string,
-    { status: string; results: any[] | null }
+    { status: string; results: any[]; expiresAt: number }
   >();
 
   // ─── Module-level state ────────────────────────────────────────────────────
@@ -518,6 +492,7 @@ const T = t[lang];
   let sessions: { label: string; date: Date; type: string }[] = [];
   let activeSessionIndex = 0;
   let countdownInterval: ReturnType<typeof setInterval> | null = null;
+  const standingsUpdates: Array<{ source: string; round: number }> = [];
 
   // ─── API fetch helpers ─────────────────────────────────────────────────────
   async function fetchData(path: string, timeoutMs = 8000): Promise<any | null> {
@@ -534,43 +509,41 @@ const T = t[lang];
     }
   }
 
-  async function fetchSchedule(): Promise<any[]> {
-    const data = await fetchData(`/api/f1/schedule?season=${SEASON}`, 5000);
-    if (Array.isArray(data?.races) && data.races.length) return data.races;
-    const fallback = await fetchData(`/data/f1/${SEASON}-schedule.json`, 5000);
-    return Array.isArray(fallback?.races) ? fallback.races : [];
-  }
-
   async function fetchStandings(
     type: "drivers" | "constructors"
   ): Promise<any[] | null> {
-    const data = await fetchData(`/api/f1/standings?season=${SEASON}&type=${type}`);
-    return Array.isArray(data?.standings) ? data.standings : null;
+    const data = await fetchData(`/api/f1/standings?season=${STANDINGS_SEASON}&type=${type}`);
+    if (Array.isArray(data?.standings)) {
+      standingsUpdates.push({ source: data.source, round: Number(data.afterRound) });
+      return data.standings;
+    }
+    return null;
   }
 
   async function fetchSessionResults(
+    season: number,
     round: number,
     type: string,
     country: string,
     date: string
   ): Promise<{ status: string; results: any[] | null }> {
-    const cacheKey = `${SEASON}-${round}-${type}`;
-    if (sessionCache.has(cacheKey)) return sessionCache.get(cacheKey)!;
+    const cacheKey = `${season}-${round}-${type}`;
+    const cached = sessionCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) return cached;
 
     try {
       const params = new URLSearchParams({
-        season: String(SEASON),
+        season: String(season),
         round: String(round),
         type,
         country,
         date,
       });
-      const res = await fetch(`/api/f1/session?${params}`);
-      if (!res.ok) return { status: "error", results: null };
-      const data = await res.json();
+      const data = await fetchData(`/api/f1/session?${params}`, 15000);
+      if (!data) return { status: "error", results: null };
       // Only cache complete results — pending/live should re-fetch next time
-      if (data.status === "complete") {
-        sessionCache.set(cacheKey, data);
+      if (data.status === "complete" && Array.isArray(data.results) && data.results.length) {
+        sessionCache.set(cacheKey, { ...data, expiresAt: Date.now() + 5 * 60_000 });
       }
       return data;
     } catch {
@@ -591,6 +564,7 @@ const T = t[lang];
   function formatLocalDateTime(date: Date): string {
     const base = date.toLocaleString(document.documentElement.lang === "el" ? "el-GR" : undefined, {
       weekday: "short",
+      year: "numeric",
       day: "numeric",
       month: "short",
       hour: "2-digit",
@@ -1433,6 +1407,35 @@ function buildQualiModal(data: any[], isOpenF1 = false): string {
   }
 
   // ─── Standings renderers (now client-side) ─────────────────────────────────
+  function championshipPosition(position: string): string {
+    const medals: Record<string, string> = { "1": "🏆", "2": "🥈", "3": "🥉" };
+    return medals[position]
+      ? `<span role="img" aria-label="${escapeHtml(position)}">${medals[position]}</span>`
+      : escapeHtml(position);
+  }
+
+  function renderPodium(type: "drivers" | "constructors", standings: any[] | null) {
+    const container = document.getElementById(`f1-podium-${type}`)!;
+    if (!standings?.length) {
+      container.textContent = LABELS.standingsUnavailable;
+      return;
+    }
+    const rows = standings.slice(0, 3).map((entry, index) => {
+      const team = type === "drivers" ? entry.Constructors?.[0] : entry.Constructor;
+      const name = type === "drivers"
+        ? `${entry.Driver.givenName} ${entry.Driver.familyName}`
+        : cleanTeamName(team.name, team.constructorId);
+      const position = String(entry.position ?? index + 1);
+      return `<li class="flex items-center gap-2 px-3 py-2 text-sm ${position === "1" ? "championship-winner" : ""}">
+        ${championshipPosition(position)}
+        ${team ? logoImg(team.constructorId, team.name) : ""}
+        <span class="flex-1 font-medium">${escapeHtml(name)}</span>
+        <span class="font-bold tabular-nums whitespace-nowrap">${escapeHtml(entry.points)} ${LABELS.pts}</span>
+      </li>`;
+    });
+    container.innerHTML = `<ol class="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700">${rows.join("")}</ol>`;
+  }
+
   function renderDriverStandings(standings: any[] | null): void {
     const container = document.getElementById("standings-drivers")!;
 
@@ -1474,8 +1477,8 @@ function buildQualiModal(data: any[], isOpenF1 = false): string {
         const driverNumber = getDriverNumber(d.Driver);
         return `
         <div class="grid grid-cols-[2rem_2rem_1fr_3.5rem_2.5rem] gap-x-2 px-3 py-2 items-center
-                    transition-colors hover:bg-red-50 dark:hover:bg-slate-700/40 ${rowBg}">
-          <span class="text-xs text-gray-600 dark:text-slate-300 font-mono text-center">${escapeHtml(position)}</span>
+                    transition-colors hover:bg-red-50 dark:hover:bg-slate-700/40 ${rowBg} ${position === "1" ? "championship-winner" : ""}">
+          <span class="text-xs text-gray-600 dark:text-slate-300 font-mono text-center">${championshipPosition(position)}</span>
           <span class="text-xs font-bold text-center bg-slate-200 dark:bg-slate-700 rounded px-1 py-0.5 tabular-nums">${escapeHtml(driverNumber)}</span>
           <span class="flex items-center gap-2 min-w-0">
             <span class="flex items-center gap-0.5 shrink-0">${logoHtml}</span>
@@ -1586,10 +1589,10 @@ function buildQualiModal(data: any[], isOpenF1 = false): string {
         const position = c.position || String(i + 1);
 
         return `
-        <div class="${rowBg}">
+        <div class="${rowBg} ${position === "1" ? "championship-winner" : ""}">
           <div class="grid grid-cols-[2rem_1fr_3.5rem_2.5rem] gap-x-2 px-3 py-2 items-center
                       transition-colors hover:bg-red-50 dark:hover:bg-slate-700/40">
-            <span class="text-xs text-gray-600 dark:text-slate-300 font-mono text-center">${escapeHtml(position)}</span>
+            <span class="text-xs text-gray-600 dark:text-slate-300 font-mono text-center">${championshipPosition(position)}</span>
             <span class="flex items-center gap-2 min-w-0">
               ${logoHtml}
               <span class="truncate text-sm font-semibold">${escapeHtml(cleanTeamName(c.Constructor.name, c.Constructor.constructorId))}</span>
@@ -1612,23 +1615,44 @@ function buildQualiModal(data: any[], isOpenF1 = false): string {
   }
 
   // ─── Results panel ─────────────────────────────────────────────────────────
+  let resultsRequest = 0;
+  let retryTimer: number | undefined;
   async function showResults(
     session: { label: string; type: string },
-    race: any
+    race: any,
+    retry = false
   ): Promise<void> {
+    const request = ++resultsRequest;
+    window.clearTimeout(retryTimer);
     const panel = document.getElementById("f1-results-panel")!;
-    panel.innerHTML = `<p class="text-xs text-gray-600 dark:text-slate-300 italic animate-pulse">${LABELS.loadingResults}</p>`;
+    document.getElementById("f1-countdown")!.classList.add("hidden");
+    if (!retry) panel.innerHTML = `<p class="text-xs text-gray-600 dark:text-slate-300 italic animate-pulse">${LABELS.loadingResults}</p>`;
     panel.classList.remove("hidden");
 
     const country = race.Circuit?.Location?.country ?? "";
     const date = getSessionDate(race, session.type);
 
     const { status, results } = await fetchSessionResults(
+      parseInt(race.season),
       parseInt(race.round),
       session.type,
       country,
       date
     );
+
+    if (request !== resultsRequest || allRaces[currentRaceIndex] !== race || sessions[activeSessionIndex] !== session) return;
+    if (status !== "complete") {
+      // Keep a selected live weekend up to date without polling archived results.
+      const recent = Date.now() - Date.parse(date + "T00:00:00Z") < 3 * 86400000;
+      if (recent || !retry) {
+        retryTimer = window.setTimeout(() => {
+          if (request === resultsRequest && sessions[activeSessionIndex] === session && !document.hidden) {
+            void showResults(session, race, true);
+          }
+        }, 60000);
+      }
+      if (retry && status === "error" && panel.querySelector("button")) return;
+    }
 
     if (status === "live") {
       panel.innerHTML = `<p class="text-xs text-orange-500 dark:text-orange-400 font-semibold">🔴 ${LABELS.sessionLive}</p>`;
@@ -1696,6 +1720,9 @@ function buildQualiModal(data: any[], isOpenF1 = false): string {
   }
 
   function hideResults(): void {
+    resultsRequest++;
+    window.clearTimeout(retryTimer);
+    document.getElementById("f1-countdown")!.classList.remove("hidden");
     const panel = document.getElementById("f1-results-panel")!;
     panel.classList.add("hidden");
     panel.innerHTML = "";
@@ -1811,31 +1838,39 @@ function buildQualiModal(data: any[], isOpenF1 = false): string {
     }
   }
 
-  // ─── Navigation dots ────────────────────────────────────────────────────────
-  function renderDots(): void {
-    const container = document.getElementById("f1-dots")!;
-    const now = Date.now();
-    container.innerHTML = "";
-    allRaces.forEach((r, i) => {
-      const ms = new Date(`${r.date}T${r.time ?? "00:00:00"}`).getTime();
-      const dot = document.createElement("button");
-      dot.setAttribute("aria-label", `${LABELS.round} ${i + 1}: ${r.raceName}`);
-      dot.className = [
-        "flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500",
-        i === currentRaceIndex
-          ? "before:bg-red-500 before:scale-125"
-          : i === nextRaceIndex
-            ? "before:bg-orange-400"
-            : ms < now
-              ? "before:bg-slate-400 dark:before:bg-slate-500"
-              : "before:bg-slate-300 dark:before:bg-slate-600",
-        "before:block before:h-2 before:w-2 before:rounded-full before:transition-transform",
-      ].join(" ");
-      dot.addEventListener("click", () => {
-        currentRaceIndex = i;
+  const rounds = document.getElementById("f1-rounds")!;
+  const toggle = document.getElementById("f1-calendar-toggle")!;
+  function setCalendarOpen(open: boolean) {
+    toggle.setAttribute("aria-expanded", String(open));
+    rounds.classList.toggle("hidden", !open);
+  }
+  toggle.addEventListener("click", () => setCalendarOpen(toggle.getAttribute("aria-expanded") !== "true"));
+
+  function renderCalendar() {
+    rounds.replaceChildren();
+    const dateFormat = new Intl.DateTimeFormat(document.documentElement.lang === "el" ? "el-GR" : "en-GB",
+      { day: "numeric", month: "short", timeZone: "UTC" });
+    allRaces.forEach((race, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "flex items-center gap-2 rounded-md p-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-700 aria-[current=true]:bg-red-600 aria-[current=true]:text-white dark:aria-[current=true]:bg-red-600";
+      button.setAttribute("aria-label", `${LABELS.round} ${race.round}, ${race.raceName}, ${dateFormat.format(new Date(race.date))}`);
+      const name = document.createElement("span");
+      name.className = "flex-1 font-medium";
+      name.textContent = race.raceName.replace(/ Grand Prix$/, "");
+      const date = document.createElement("span");
+      date.className = "text-xs tabular-nums whitespace-nowrap";
+      date.textContent = dateFormat.format(new Date(race.date));
+      button.textContent = COUNTRY_FLAGS[race.Circuit.Location.country] ?? "🏁";
+      button.appendChild(name);
+      button.appendChild(date);
+      button.addEventListener("click", () => {
+        currentRaceIndex = index;
         renderRace();
+        setCalendarOpen(false);
+        toggle.focus();
       });
-      container.appendChild(dot);
+      rounds.appendChild(button);
     });
   }
 
@@ -1853,7 +1888,7 @@ function buildQualiModal(data: any[], isOpenF1 = false): string {
 
     // Badge
     const badge = document.getElementById("f1-badge")!;
-    if (isNext) {
+    if (isNext && !isPast) {
       badge.textContent = LABELS.nextRace;
       badge.className =
         "text-xs font-bold px-2 py-0.5 rounded-full bg-red-600 text-white uppercase tracking-wide";
@@ -1868,7 +1903,8 @@ function buildQualiModal(data: any[], isOpenF1 = false): string {
     }
 
     document.getElementById("f1-round")!.textContent =
-      `${race.season} · ${LABELS.round} ${race.round}`;
+      `${LABELS.round} ${race.round} / ${allRaces.length}`;
+    document.getElementById("f1-race-date")!.textContent = formatLocalDateTime(new Date(raceMs));
     document.getElementById("f1-race-name")!.textContent = race.raceName;
     document.getElementById("f1-circuit-name")!.textContent =
       `${race.Circuit.circuitName}, ${race.Circuit.Location.locality}`;
@@ -1882,13 +1918,14 @@ function buildQualiModal(data: any[], isOpenF1 = false): string {
     imgEl.onload = null;
     imgEl.onerror = null;
     imgEl.classList.add("hidden");
-    const imgSrc = CIRCUIT_IMAGES[race.Circuit.circuitId];
-    if (imgSrc) {
-      imgEl.onload = () => imgEl.classList.remove("hidden");
-      imgEl.onerror = () => imgEl.classList.add("hidden");
-      imgEl.src = imgSrc;
-      imgEl.alt = `${race.raceName} — ${document.documentElement.lang === 'el' ? 'χάρτης πίστας' : 'circuit map'}`;
-    }
+    const circuitId = race.Circuit.circuitId;
+    imgEl.onload = () => imgEl.classList.remove("hidden");
+    imgEl.onerror = () => imgEl.classList.add("hidden");
+    imgEl.src = `${BASE}/formula/track-outlines/${encodeURIComponent(circuitId)}.svg`;
+    const description = document.documentElement.lang === "el"
+      ? "Χάραξη πίστας, γραμμή εκκίνησης και φορά του αγώνα"
+      : "Track layout, start line and direction of travel";
+    imgEl.alt = `${race.raceName} · ${description}`;
 
     // Sessions
     sessions = buildSessions(race);
@@ -1897,13 +1934,16 @@ function buildQualiModal(data: any[], isOpenF1 = false): string {
     renderSessionTabs(race);
     updateSessionDisplay(race);
 
+    Array.from(rounds.children).forEach((button, index) =>
+      button.setAttribute("aria-current", String(index === currentRaceIndex)));
+
     // Nav buttons
     (document.getElementById("f1-prev") as HTMLButtonElement).disabled =
       currentRaceIndex === 0;
     (document.getElementById("f1-next") as HTMLButtonElement).disabled =
       currentRaceIndex === allRaces.length - 1;
 
-    renderDots();
+
   }
 
   // ─── Tab switching ──────────────────────────────────────────────────────────
@@ -1948,31 +1988,74 @@ function buildQualiModal(data: any[], isOpenF1 = false): string {
     }
   });
 
+  // Both views share the same final classifications.
+  const schedules: any[][] = JSON.parse(document.getElementById("f1-schedules")!.textContent!);
+  const calendarCache = new Map(schedules.map(races => [Number(races[0].season), races]));
+  const calendarPositions = new Map<number, number>();
+
+  function loadCalendar(season: number) {
+    const races = calendarCache.get(season)!;
+    if (allRaces.length) calendarPositions.set(calendarSeason, currentRaceIndex);
+    calendarSeason = season;
+    const full = season === STANDINGS_SEASON;
+    document.getElementById("f1-podiums")!.classList.toggle("hidden", full);
+    document.getElementById("f1-full-standings")!.classList.toggle("hidden", !full);
+    allRaces = races;
+    for (const year of calendarCache.keys()) {
+      document.getElementById(`f1-year-${year}`)!.setAttribute("aria-pressed", String(year === season));
+    }
+    nextRaceIndex = races.findIndex(race => Date.parse(`${race.date}T${race.time ?? "00:00:00Z"}`) > Date.now());
+    currentRaceIndex = calendarPositions.get(season) ?? (nextRaceIndex >= 0 ? nextRaceIndex : races.length - 1);
+    renderCalendar();
+    renderRace();
+  }
+
+  for (const year of calendarCache.keys()) {
+    document.getElementById(`f1-year-${year}`)!.addEventListener("click", () => {
+      if (year !== calendarSeason) loadCalendar(year);
+    });
+  }
+
+  // Keep the published calendar usable while checking for timing changes.
+  async function refreshCalendar() {
+    const saved = calendarCache.get(DEFAULT_SEASON)!;
+    const data = await fetchData(`/api/f1/schedule?season=${DEFAULT_SEASON}`, 5000);
+    const races = data?.races;
+    if (!Array.isArray(races) || races.length < saved.length ||
+        !races.every((race, i) => Number(race?.season) === DEFAULT_SEASON && Number(race.round) === i + 1 &&
+          race.Circuit?.Location && race.raceName && Number.isFinite(Date.parse(race.date)))) return;
+    if (JSON.stringify(races) === JSON.stringify(saved)) return;
+    calendarCache.set(DEFAULT_SEASON, races);
+    if (calendarSeason === DEFAULT_SEASON) {
+      const selectedType = sessions[activeSessionIndex]?.type;
+      loadCalendar(DEFAULT_SEASON);
+      const selected = sessions.findIndex(s => s.type === selectedType);
+      if (selected >= 0 && selected !== activeSessionIndex) {
+        activeSessionIndex = selected;
+        renderSessionTabs(allRaces[currentRaceIndex]);
+        updateSessionDisplay(allRaces[currentRaceIndex]);
+      }
+    }
+  }
+
   // ─── Init ───────────────────────────────────────────────────────────────────
   async function init(): Promise<void> {
-    const scheduleTask = fetchSchedule().then((races) => {
-      document.getElementById("f1-loading")!.classList.add("hidden");
-      if (!races.length) {
-        document.getElementById("f1-error")!.classList.remove("hidden");
-        return;
-      }
-
-      allRaces = races;
-      const now = Date.now();
-      const idx = allRaces.findIndex(
-        (r) => new Date(`${r.date}T${r.time ?? "00:00:00"}`).getTime() > now
-      );
-      nextRaceIndex = idx >= 0 ? idx : allRaces.length - 1;
-      currentRaceIndex = nextRaceIndex;
-      document.getElementById("f1-content")!.classList.remove("hidden");
-      renderRace();
-    });
+    loadCalendar(DEFAULT_SEASON);
+    const scheduleTask = refreshCalendar();
 
     const standingsTask = Promise.all([
       fetchStandings("drivers"),
       fetchStandings("constructors"),
     ]).then(([driverStandings, constructorStandings]) => {
+      const rounds = standingsUpdates.map(update => update.round).filter(Number.isFinite);
+      const stale = standingsUpdates.some(update => update.source === "stale_cache");
+      const el = document.documentElement.lang === "el";
+      document.getElementById("f1-standings-update")!.textContent = rounds.length
+        ? `${el ? "Μετά τον γύρο" : "After round"} ${Math.min(...rounds)}${stale ? (el ? " · Αποθηκευμένη βαθμολογία, η ανανέωση δεν είναι διαθέσιμη." : " · Saved standings; refresh unavailable.") : ""}`
+        : "";
       seasonDriverRoster = buildSeasonDriverRoster(driverStandings ?? []);
+      renderPodium("drivers", driverStandings);
+      renderPodium("constructors", constructorStandings);
       renderDriverStandings(driverStandings);
       renderConstructorStandings(constructorStandings, driverStandings ?? []);
       document.getElementById("f1-standings-section")!.classList.remove("hidden");
@@ -1981,5 +2064,23 @@ function buildQualiModal(data: any[], isOpenF1 = false): string {
     await Promise.all([scheduleTask, standingsTask]);
   }
 
+  document.addEventListener("visibilitychange", () => {
+    const session = sessions[activeSessionIndex];
+    if (!document.hidden && session && session.date.getTime() <= Date.now()) {
+      if (countdownInterval) clearInterval(countdownInterval);
+      void showResults(session, allRaces[currentRaceIndex], true);
+    }
+  });
+
   init();
 </script>
+
+<style is:global>
+  #f1-standings-section .championship-winner {
+    background: #fffbeb;
+    border-left: 3px solid #b8860b;
+  }
+  #f1-standings-section .championship-winner span { color: #896008; }
+  .dark #f1-standings-section .championship-winner { background: #302813; border-left-color: #e8bd54; }
+  .dark #f1-standings-section .championship-winner span { color: #f3cf75; }
+</style>

@@ -3,7 +3,7 @@
 
 Data comes from the Jolpica F1 API, the maintained successor to Ergast. Run:
 
-    python3 scripts/generate-f1-season-charts.py 2020 2021 2022 2023 2024 2025
+    python3 scripts/generate-f1-season-charts.py 2020 2021 2022 2023 2024 2025 2026
 """
 
 from __future__ import annotations
@@ -33,6 +33,8 @@ TEAM_COLORS = {
     "rb": "#5B75DB",
     "racing_bulls": "#5B75DB",
     "williams": "#1685D8",
+    "audi": "#CF253C",
+    "cadillac": "#666666",
     "sauber": "#2E9B59",
     "alfa": "#8E1F3D",
     "alphatauri": "#496B8A",
@@ -51,6 +53,8 @@ TEAM_NAMES = {
     "rb": "Racing Bulls",
     "racing_bulls": "Racing Bulls",
     "williams": "Williams",
+    "audi": "Audi",
+    "cadillac": "Cadillac",
     "sauber": "Kick Sauber",
     "alfa": "Alfa Romeo",
     "alphatauri": "AlphaTauri",
@@ -245,6 +249,43 @@ def write_line_chart(
     path.write_text(svg_shell(width, height, title, subtitle, "\n  ".join(parts)), encoding="utf-8")
 
 
+def write_outcome_chart(path: Path, outcomes: dict[str, dict[str, int]], teams: dict[str, str], rounds: int) -> None:
+    """Show actual GP outcomes; a DNF is not a diagnosis of a mechanical failure."""
+    width, height = 1200, 680
+    left, right, top, row_height = 220, 75, 185, 48
+    plot_width = width - left - right
+    parts = ['<defs><pattern id="dnf-hatch" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#606B76"/><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="#AEB6BE" stroke-width="1"/></pattern></defs>']
+    legend = [("Top ten", "#4F7C76", "1"), ("Other finish", "#4F7C76", ".22"), ("DNF", "url(#dnf-hatch)", "1"), ("DNS", "#FFFFFF", "1")]
+    for i, (label, fill, opacity) in enumerate(legend):
+        x = left + i * 195
+        parts.append(f'<rect x="{x}" y="130" width="22" height="16" rx="2" fill="{fill}" fill-opacity="{opacity}" stroke="#87929B" stroke-width=".6"/>')
+        parts.append(f'<text x="{x + 31}" y="143" class="label" font-size="14">{label}</text>')
+    for tick in range(0, rounds + 1):
+        x = left + plot_width * tick / rounds
+        parts.append(f'<line x1="{x:.1f}" y1="{top - 10}" x2="{x:.1f}" y2="{top + row_height * len(outcomes)}" stroke="#D8D2C5" stroke-width="1"/>')
+        if tick % 5 == 0 or tick == rounds:
+            parts.append(f'<text x="{x:.1f}" y="{height - 43}" text-anchor="middle" class="label muted" font-size="14">{tick}</text>')
+    for i, (name, counts) in enumerate(outcomes.items()):
+        assert sum(counts.values()) == rounds, f"Incomplete outcomes for {name}"
+        y = top + i * row_height
+        color = team_color(teams[name])
+        parts.append(f'<text x="{left - 18}" y="{y + 23}" text-anchor="end" class="display" font-size="18" font-weight="600">{esc(family_name(name))}</text>')
+        x = float(left)
+        for kind in ["top_ten", "other_finish", "dnf", "dns"]:
+            count = counts.get(kind, 0)
+            if not count:
+                continue
+            w = plot_width * count / rounds
+            fill = "url(#dnf-hatch)" if kind == "dnf" else "#FFFFFF" if kind == "dns" else color
+            opacity = '.22' if kind == "other_finish" else '1'
+            text_fill = '#FFFFFF' if kind in {"top_ten", "dnf"} else '#18212B'
+            parts.append(f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="33" fill="{fill}" fill-opacity="{opacity}" stroke="#F7F4EC" stroke-width="1.5"/>')
+            parts.append(f'<text x="{x + w / 2:.1f}" y="{y + 22}" text-anchor="middle" font-family="Consolas,monospace" font-size="16" font-weight="700" fill="{text_fill}">{count}</text>')
+            x += w
+    parts.append(f'<text x="{left + plot_width / 2:.1f}" y="{height - 13}" text-anchor="middle" class="label muted" font-size="13">GRAND PRIX WEEKENDS · TEAM COLOUR = TOP TEN · PALE = OTHER FINISH</text>')
+    path.write_text(svg_shell(width, height, "2026: scoring, finishing, retiring", "Selected driver pairs · 23 Grands Prix · Sprints excluded", "\n  ".join(parts)), encoding="utf-8")
+
+
 def analyse(season: int) -> dict:
     races = fetch_paginated(season, "results", "Results")
     sprints = fetch_paginated(season, "sprint", "SprintResults")
@@ -260,6 +301,7 @@ def analyse(season: int) -> dict:
     team_points_by_round: dict[str, Counter[int]] = defaultdict(Counter)
     race_names: list[str] = []
     statuses: Counter[str] = Counter()
+    race_outcomes: dict[str, Counter[str]] = defaultdict(Counter)
 
     for race in races:
         round_no = int(race["round"])
@@ -284,6 +326,15 @@ def analyse(season: int) -> dict:
             excluded = status in {"Disqualified", "Did not start", "Withdrawn"}
             if not classified and not excluded:
                 dnfs[name] += 1
+                race_outcomes[name]["dnf"] += 1
+            elif status in {"Did not start", "Withdrawn"}:
+                race_outcomes[name]["dns"] += 1
+            elif status == "Disqualified":
+                race_outcomes[name]["dsq"] += 1
+            elif position <= 10:
+                race_outcomes[name]["top_ten"] += 1
+            else:
+                race_outcomes[name]["other_finish"] += 1
 
         for result in sprint_by_round.get(round_no, []):
             name = driver_name(result)
@@ -328,6 +379,9 @@ def analyse(season: int) -> dict:
         "driver_progression": {name: cumulative(driver_points_by_round[name]) for name in top_drivers},
         "team_progression": {team: cumulative(team_points_by_round[team]) for team in ordered_teams},
         "statuses": statuses,
+        "race_outcomes": dict(race_outcomes),
+        "last_eight_points": {name: sum(value for round_no, value in points.items() if round_no > len(races) - 8)
+                              for name, points in driver_points_by_round.items()},
     }
 
 
@@ -352,6 +406,15 @@ def render_season(season: int) -> None:
     driver_series = {family_name(name): points for name, points in data["driver_progression"].items()}
     driver_line_colors = {family_name(name): (team_color(data["driver_teams"][name]), data["driver_teams"][name]) for name in data["driver_progression"]}
     write_line_chart(output / "points_progression_drivers.svg", f"{season} Drivers’ Championship", "Cumulative points after every round · final top ten", data["race_names"], driver_series, driver_line_colors)
+
+    if season == 2026:
+        late_names = sorted(data["last_eight_points"], key=lambda name: -data["last_eight_points"][name])[:7]
+        write_bar_chart(output / "final_eight_points.svg", "2026: the final eight weekends", "Rounds 16–23 · Malaysia to Abu Dhabi · Grand Prix + Sprint points",
+                        {family_name(name): int(data["last_eight_points"][name]) for name in late_names},
+                        {family_name(name): team_color(data["driver_teams"][name]) for name in late_names}, "CHAMPIONSHIP POINTS")
+        selected = ["Lawson", "Lindblad", "Bortoleto", "Hülkenberg", "Alonso", "Stroll", "Bottas", "Pérez"]
+        names = {family_name(name): name for name in data["race_outcomes"]}
+        write_outcome_chart(output / "race_outcomes.svg", {names[name]: data["race_outcomes"][names[name]] for name in selected}, data["driver_teams"], len(data["race_names"]))
 
     if season == 2021:
         head_to_head_names = [name for name in data["driver_progression"] if family_name(name) in {"Verstappen", "Hamilton"}]

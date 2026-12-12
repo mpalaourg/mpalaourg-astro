@@ -3,6 +3,9 @@ import { getRandomFallbackObject, fallbackSportsQuestions } from "../../../utils
 import { createCache } from "../../../utils/cache";
 import { claimFactRefresh } from "../../../utils/facts/refresh";
 
+// Cache provider data in D1, but each click should reach the widget endpoint.
+const json = (body: unknown) => Response.json(body, { headers: { "Cache-Control": "no-store" } });
+
 export const GET: APIRoute = async ({ url, locals }) => {
   const refreshRequested = url.searchParams.get('nocache') === 'true';
   
@@ -14,28 +17,25 @@ export const GET: APIRoute = async ({ url, locals }) => {
   try {
     if (refreshRequested && !refreshAllowed) {
       const fallback = getRandomFallbackObject(fallbackSportsQuestions);
-      return new Response(JSON.stringify({
+      return json({
         question: fallback.question,
         answer: fallback.answer,
         source: 'fallback',
         sourceUrl: '',
         needsTranslation: true,
-      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      });
     }
     if (!refreshAllowed && cache) {
       const cached = await cache.get<{ question: string; answer: string; source: string; sourceUrl: string; needsTranslation: boolean }>('facts:sports');
-      if (cached) {
+      if (cached?.question?.trim() && cached.answer?.trim()) {
         console.log('Serving cached sports fact');
-        return new Response(JSON.stringify(cached), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
+        return json(cached);
       }
     }
     
     // Fetch from The Trivia API - Sports category
     const res = await fetch(
-      'https://the-trivia-api.com/v2/questions?categories=sport_and_leisure&limit=1&difficulties=easy,medium'
+      'https://the-trivia-api.com/v2/questions?categories=sport_and_leisure&limit=1&difficulties=easy,medium', { signal: AbortSignal.timeout(6000) }
     );
     
     if (!res.ok) {
@@ -52,6 +52,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
     }
     
     const q = data[0];
+    if (!q.question?.text?.trim() || !q.correctAnswer?.trim()) throw new Error("Incomplete trivia question");
     
     const result = {
       question: q.question.text,
@@ -65,35 +66,18 @@ export const GET: APIRoute = async ({ url, locals }) => {
       await cache.set('facts:sports', result, 90);
     }
     
-    return new Response(
-      JSON.stringify(result),
-      {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json",
-          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
-        },
-      }
-    );
+    return json(result);
   } catch (error) {
     console.error('Sports facts API error:', error);
     
     const randomQ = getRandomFallbackObject(fallbackSportsQuestions);
     
-    return new Response(
-      JSON.stringify({
+    return json({
         question: randomQ.question,
         answer: randomQ.answer,
         source: 'fallback',
         sourceUrl: '',
         needsTranslation: true,
-      }),
-      {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
+      });
   }
 };

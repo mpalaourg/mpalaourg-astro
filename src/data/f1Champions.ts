@@ -15,6 +15,7 @@ export type ConstructorChampion = {
 // Numbers are the car numbers used in the championship season. Before 1974,
 // numbers were allocated per event rather than fixed for a full season.
 export const driverChampions: DriverChampion[] = [
+  { year: 2026, name: "Andrea Kimi Antonelli", number: "12", team: "Mercedes", teamKey: "mercedes" },
   { year: 2025, name: "Lando Norris", number: "4", team: "McLaren", teamKey: "mclaren" },
   { year: 2024, name: "Max Verstappen", number: "1", team: "Red Bull Racing", teamKey: "red-bull" },
   { year: 2023, name: "Max Verstappen", number: "1", team: "Red Bull Racing", teamKey: "red-bull" },
@@ -94,6 +95,7 @@ export const driverChampions: DriverChampion[] = [
 ];
 
 export const constructorChampions: ConstructorChampion[] = [
+  { year: 2026, team: "Mercedes", teamKey: "mercedes" },
   { year: 2025, team: "McLaren", teamKey: "mclaren" },
   { year: 2024, team: "McLaren", teamKey: "mclaren" },
   { year: 2023, team: "Red Bull Racing", teamKey: "red-bull" },
@@ -165,6 +167,7 @@ export const constructorChampions: ConstructorChampion[] = [
 ];
 
 export const championCarModels: Record<number, string> = {
+  2026: "Mercedes W17",
   2025: "McLaren MCL39",
   2024: "Red Bull RB20",
   2023: "Red Bull RB19",
@@ -244,6 +247,7 @@ export const championCarModels: Record<number, string> = {
 };
 
 export const constructorCarModels: Record<number, string> = {
+  2026: "Mercedes W17",
   2025: "McLaren MCL39",
   2024: "McLaren MCL38",
   2023: "Red Bull RB19",

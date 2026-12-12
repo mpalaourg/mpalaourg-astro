@@ -1,4 +1,8 @@
 export const seasonImageAlt: Record<string, { en: string; el: string }> = {
+  '2026-season': {
+    en: 'Kimi Antonelli celebrating his first world title with his family and Mercedes team in Mexico City.',
+    el: 'Ο Kimi Antonelli πανηγυρίζει τον πρώτο του παγκόσμιο τίτλο με την οικογένειά του και τη Mercedes στο Mexico City.',
+  },
   '2020-season': {
     en: 'Lewis Hamilton with his Mercedes F1 car in a collage celebrating his seventh world title.',
     el: 'Ο Lewis Hamilton με το μονοθέσιο της Mercedes σε κολάζ για τον έβδομο παγκόσμιο τίτλο του.',

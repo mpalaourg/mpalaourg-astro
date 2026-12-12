@@ -412,9 +412,9 @@
     }
   ],
   "sourceHashes": {
-    "/": "3193f87d02911d34352b259599a6b08e7bc4a1ddb88b880bc53a774a991c2929",
+    "/": "181f095c0820746417f45fe5c232c655951a3160f75b0356124ca296bfd284f8",
     "/media/files/resume_en.pdf": "8ea707fec4f72d3a3d149704d6ad448a8cbbe9368c7b671efc66369435109dc5",
-    "/el/": "ac19253e0a86978d0cf551fd79eb78fa36bcd0e1c16bfd9658ce4cd46dc0334c",
+    "/el/": "bd36b8ca6ad8a4180feaf3e6ce22bb02b65f9a2bc61e5806e34e13921cce53c9",
     "/el/media/files/resume_gr.pdf": "55fbf2ba18464b4d2f1ff45019ecb653e250d1e09a8f757f417ca9ecaa459ffa",
     "/projects/from-workflows-to-agents/": "b5e54ec05f3290f0c129981b04757da0ea20faf30308c92ac3241f8eea166fd6",
     "/media/slides/from_workflows_to_agents_workshop.pptx": "b8193d495cb83f788c2ad46afd7e4c43816388e7e0b7eed877d1df52f1283f87",
@@ -424,12 +424,12 @@
     "/media/files/icmr2022_preprint.pdf": "de419e7625fe818b29a21d3ffb98f4e817b7262801735ba90dd0befc17923e78",
     "/media/files/ism2022_preprint.pdf": "b8793e674dc25fe75317755453db5625a088000a6fdc934e6ab0ed87db66c253",
     "/el/publications/": "d098d8dae1f7688d67cb59ff6e94eb08df5c56e39e7c46f2ac66ca44c3a5421e",
-    "/formula/": "13c199ed535421d187bb3be2e7b668d7812fae2b7bb596d909b8656f1c77ae45",
-    "/formula/racecraft/": "f7faf55a31d9002efc6269bc77d97eea987dfe2dda9f7e6dbf4791fc49c5c0ef",
-    "/formula/champions/": "c2c9c5006998ac8bcd46d45851e1df5bff673e0ff5d2a8e337c37c2c1c9f4108",
-    "/el/formula/": "af3ae0c2bda6fde5691219d18762236d474308460c5b3ec013a6ad55da3ae6c6",
-    "/el/formula/racecraft/": "f599be358a1df1f7c372e09c44c7a887276a8081ed8fbfd6c767cb721d3ff9d7",
-    "/el/formula/champions/": "a9633f9097cc1f1da59205161b15d4c111d155f5f55d29d9200398c8292e31eb",
+    "/formula/": "48606d17eeb825386dcbbb3032335628916e4597fa49e7c8a44c9c0095bb9724",
+    "/formula/racecraft/": "ed1a1f07bbb9c49f93692d594839d860e692560e29175ac81d79031bf18f3c88",
+    "/formula/champions/": "3de074cf9785ce950b469db252119f3fdf337d319e92f2773d782766b6828c95",
+    "/el/formula/": "1e45f4bf85751ed43c57ea72d5303a6916bb597dc01263bdcf32cdf39b2fc00c",
+    "/el/formula/racecraft/": "94b533b9609ada577bfe1e1b2fc960ec50a183d982928de008f1d6f2c208114f",
+    "/el/formula/champions/": "7729f1b680ca8eca2bd05ef147830b842213545bd0a2834db4686bc8228092ad",
     "/projects/": "431c4f5da9d23179455f787392fd49754129bbf32b02a0a0cf4ace111aadf69a",
     "/el/projects/": "231e0118b15138eeacc3612162babd4999fd7261b160266b543e980932ab2ab3"
   },
@@ -449,6 +449,241 @@
     {
       "reviewedAt": "2026-10-25T19:48:28.090Z",
       "note": "Clarified fun/interesting/random facts about Georgios as factual evidence-selection requests. Existing starter answers, evidence hashes and generation attribution are preserved."
+    }
+  ],
+  "sourceReviews": [
+    {
+      "reviewedAt": "2026-12-12T10:52:19.674Z",
+      "note": "Reviewed 2026 Formula 1 article listings and champions archive updates. All cited quotations remain present and support the existing answers. Original answers, generation attribution and prompt policy hashes are preserved. The build revalidates every prompt fingerprint.",
+      "sources": [
+        {
+          "url": "/",
+          "previousHash": "3193f87d02911d34352b259599a6b08e7bc4a1ddb88b880bc53a774a991c2929",
+          "sourceHash": "181f095c0820746417f45fe5c232c655951a3160f75b0356124ca296bfd284f8"
+        },
+        {
+          "url": "/el/",
+          "previousHash": "ac19253e0a86978d0cf551fd79eb78fa36bcd0e1c16bfd9658ce4cd46dc0334c",
+          "sourceHash": "bd36b8ca6ad8a4180feaf3e6ce22bb02b65f9a2bc61e5806e34e13921cce53c9"
+        },
+        {
+          "url": "/formula/",
+          "previousHash": "13c199ed535421d187bb3be2e7b668d7812fae2b7bb596d909b8656f1c77ae45",
+          "sourceHash": "12a2fe293484745ea5ba33cfbbb7b365e7853270c2da0a0aebf8defa9bc62508"
+        },
+        {
+          "url": "/formula/champions/",
+          "previousHash": "c2c9c5006998ac8bcd46d45851e1df5bff673e0ff5d2a8e337c37c2c1c9f4108",
+          "sourceHash": "6973884bf1e496bf6c1d16c7eff550164b539b8eda0b7ecc28286c8b49e7f72b"
+        },
+        {
+          "url": "/el/formula/",
+          "previousHash": "af3ae0c2bda6fde5691219d18762236d474308460c5b3ec013a6ad55da3ae6c6",
+          "sourceHash": "f520bf271f329efc5bc5c2136214a2fa6b26123359c0544c73c3decf50bb5a59"
+        },
+        {
+          "url": "/el/formula/champions/",
+          "previousHash": "a9633f9097cc1f1da59205161b15d4c111d155f5f55d29d9200398c8292e31eb",
+          "sourceHash": "3d786c12509a2350d59cde9609c23f5a3c02f74428cdd4c51e3392439506e0de"
+        }
+      ]
+    },
+    {
+      "reviewedAt": "2026-12-12T11:03:58.506Z",
+      "note": "Reviewed 2026 Formula 1 article listings and champions archive updates. All cited quotations remain present and support the existing answers. Original answers, generation attribution and prompt policy hashes are preserved. The build revalidates every prompt fingerprint.",
+      "sources": [
+        {
+          "url": "/formula/",
+          "previousHash": "12a2fe293484745ea5ba33cfbbb7b365e7853270c2da0a0aebf8defa9bc62508",
+          "sourceHash": "838c899421dfa3d9093055a1624ad318ccbb9c109d3e62573aa5dae6b487855a"
+        },
+        {
+          "url": "/el/formula/",
+          "previousHash": "f520bf271f329efc5bc5c2136214a2fa6b26123359c0544c73c3decf50bb5a59",
+          "sourceHash": "0543d50627252d2fdd65437972535904f7e3bc24ca49768f79ba8c4cf3cebdda"
+        }
+      ]
+    },
+    {
+      "reviewedAt": "2026-12-12T11:14:02.627Z",
+      "note": "Reviewed 2026 Formula 1 article listings and champions archive updates. All cited quotations remain present and support the existing answers. Original answers, generation attribution and prompt policy hashes are preserved. The build revalidates every prompt fingerprint.",
+      "sources": [
+        {
+          "url": "/formula/",
+          "previousHash": "838c899421dfa3d9093055a1624ad318ccbb9c109d3e62573aa5dae6b487855a",
+          "sourceHash": "02e417cd3a424fc94f27ec5ed4f449ae4fdcfb2b59bd89890374e50d4fa296c6"
+        },
+        {
+          "url": "/el/formula/",
+          "previousHash": "0543d50627252d2fdd65437972535904f7e3bc24ca49768f79ba8c4cf3cebdda",
+          "sourceHash": "c19eeb4ed570fb67f0661439646e85b49f8a7497a84662910668b4b238b2cd83"
+        }
+      ]
+    },
+    {
+      "reviewedAt": "2026-12-12T11:21:37.518Z",
+      "note": "Reviewed 2026 Formula 1 article listings and champions archive updates. All cited quotations remain present and support the existing answers. Original answers, generation attribution and prompt policy hashes are preserved. The build revalidates every prompt fingerprint.",
+      "sources": [
+        {
+          "url": "/formula/",
+          "previousHash": "02e417cd3a424fc94f27ec5ed4f449ae4fdcfb2b59bd89890374e50d4fa296c6",
+          "sourceHash": "a7f8a5447a450fc021dac7bda04f37905914c99b5f18d14fecb25cf2c5d30a3a"
+        },
+        {
+          "url": "/el/formula/",
+          "previousHash": "c19eeb4ed570fb67f0661439646e85b49f8a7497a84662910668b4b238b2cd83",
+          "sourceHash": "676f015ce29643c7ade0e728c4da4ae5a33a28d8b8e6fc1cba14f1013dc55029"
+        }
+      ]
+    },
+    {
+      "reviewedAt": "2026-12-12T11:25:36.957Z",
+      "note": "Reviewed 2026 Formula 1 article listings and champions archive updates. All cited quotations remain present and support the existing answers. Original answers, generation attribution and prompt policy hashes are preserved. The build revalidates every prompt fingerprint.",
+      "sources": [
+        {
+          "url": "/el/formula/",
+          "previousHash": "676f015ce29643c7ade0e728c4da4ae5a33a28d8b8e6fc1cba14f1013dc55029",
+          "sourceHash": "bc2096a5438b09bcfa5c5f0821dbddb5401d4046689dfdb8c44ff2db0c59afd4"
+        }
+      ]
+    },
+    {
+      "reviewedAt": "2026-12-12T11:31:38.224Z",
+      "note": "Reviewed the English and Greek Formula 1 calendar controls and race details. All cited quotations remain present and support the existing answers. Original answers, generation attribution and prompt policy hashes are preserved. The build revalidates every prompt fingerprint.",
+      "sources": [
+        {
+          "url": "/formula/",
+          "previousHash": "a7f8a5447a450fc021dac7bda04f37905914c99b5f18d14fecb25cf2c5d30a3a",
+          "sourceHash": "c6d5e5f282a54add05140015eec6dec1bff8c5b5fef1dbb07311835434b2f0ec"
+        },
+        {
+          "url": "/el/formula/",
+          "previousHash": "bc2096a5438b09bcfa5c5f0821dbddb5401d4046689dfdb8c44ff2db0c59afd4",
+          "sourceHash": "1e2ec1ebd40f86c13e3fdc7006386cfb9597767aaf93225cedb37a7f2592d665"
+        }
+      ]
+    },
+    {
+      "reviewedAt": "2026-12-12T11:38:37.447Z",
+      "note": "Reviewed the English and Greek Formula 1 calendar podium summaries and circuit outlines. All cited quotations remain present and support the existing answers. Original answers, generation attribution and prompt policy hashes are preserved. The build revalidates every prompt fingerprint.",
+      "sources": [
+        {
+          "url": "/formula/",
+          "previousHash": "c6d5e5f282a54add05140015eec6dec1bff8c5b5fef1dbb07311835434b2f0ec",
+          "sourceHash": "724f75a538ad71e5f2595a2503edb4417aece9d0f352093e004210e3f8d4939e"
+        },
+        {
+          "url": "/el/formula/",
+          "previousHash": "1e2ec1ebd40f86c13e3fdc7006386cfb9597767aaf93225cedb37a7f2592d665",
+          "sourceHash": "4b5916ce0f8303f42889d4928500b25e0545e24939886acbcbad8eff823950cb"
+        }
+      ]
+    },
+    {
+      "reviewedAt": "2026-12-12T12:03:10.570Z",
+      "note": "Reviewed the English and Greek Racecraft guide, including tyre choices, flags, racing lines and pit strategy. All cited quotations remain present and support the existing answers. Original answers, generation attribution and prompt policy hashes are preserved. The build revalidates every prompt fingerprint.",
+      "sources": [
+        {
+          "url": "/formula/racecraft/",
+          "previousHash": "f7faf55a31d9002efc6269bc77d97eea987dfe2dda9f7e6dbf4791fc49c5c0ef",
+          "sourceHash": "ed1a1f07bbb9c49f93692d594839d860e692560e29175ac81d79031bf18f3c88"
+        },
+        {
+          "url": "/el/formula/racecraft/",
+          "previousHash": "f599be358a1df1f7c372e09c44c7a887276a8081ed8fbfd6c767cb721d3ff9d7",
+          "sourceHash": "94b533b9609ada577bfe1e1b2fc960ec50a183d982928de008f1d6f2c208114f"
+        }
+      ]
+    },
+    {
+      "reviewedAt": "2026-12-12T12:10:36.978Z",
+      "note": "Reviewed the English and Greek Champions archive, title rankings, driver and constructor statistics and Formula homepage links. All cited quotations remain present and support the existing answers. Original answers, generation attribution and prompt policy hashes are preserved. The build revalidates every prompt fingerprint.",
+      "sources": [
+        {
+          "url": "/formula/champions/",
+          "previousHash": "6973884bf1e496bf6c1d16c7eff550164b539b8eda0b7ecc28286c8b49e7f72b",
+          "sourceHash": "f6df5f4c70394e27fb84e2a5671fadd6ef2ef21b74d88d9207cf3aab7ea29ee4"
+        },
+        {
+          "url": "/el/formula/champions/",
+          "previousHash": "3d786c12509a2350d59cde9609c23f5a3c02f74428cdd4c51e3392439506e0de",
+          "sourceHash": "b50dea723f110fc61f8465f8ea6c54ec9335537ccf844651764dda4ffd45dae0"
+        }
+      ]
+    },
+    {
+      "reviewedAt": "2026-12-12T12:17:38.072Z",
+      "note": "Reviewed the English and Greek Formula latest articles, archive links and Champions decade title shares. All cited quotations remain present and support the existing answers. Original answers, generation attribution and prompt policy hashes are preserved. The build revalidates every prompt fingerprint.",
+      "sources": [
+        {
+          "url": "/formula/",
+          "previousHash": "724f75a538ad71e5f2595a2503edb4417aece9d0f352093e004210e3f8d4939e",
+          "sourceHash": "641e9aff79ae45cb69250e622670127e709e350feef34cda5155b45d4b7b7d3d"
+        },
+        {
+          "url": "/formula/champions/",
+          "previousHash": "f6df5f4c70394e27fb84e2a5671fadd6ef2ef21b74d88d9207cf3aab7ea29ee4",
+          "sourceHash": "3de074cf9785ce950b469db252119f3fdf337d319e92f2773d782766b6828c95"
+        },
+        {
+          "url": "/el/formula/",
+          "previousHash": "4b5916ce0f8303f42889d4928500b25e0545e24939886acbcbad8eff823950cb",
+          "sourceHash": "76403df800261da7f84d89444f1e4782652416100b68685f7c5e35f96b99ced2"
+        },
+        {
+          "url": "/el/formula/champions/",
+          "previousHash": "b50dea723f110fc61f8465f8ea6c54ec9335537ccf844651764dda4ffd45dae0",
+          "sourceHash": "7729f1b680ca8eca2bd05ef147830b842213545bd0a2834db4686bc8228092ad"
+        }
+      ]
+    },
+    {
+      "reviewedAt": "2026-12-12T12:42:47.413Z",
+      "note": "Reviewed the English and Greek Formula overviews with links to the Points and Racecraft guides. All cited quotations remain present and support the existing answers. Original answers, generation attribution and prompt policy hashes are preserved. The build revalidates every prompt fingerprint.",
+      "sources": [
+        {
+          "url": "/formula/",
+          "previousHash": "641e9aff79ae45cb69250e622670127e709e350feef34cda5155b45d4b7b7d3d",
+          "sourceHash": "9bfbd077521be53e88acbe705abf3c742bac15b3bb443473b50a3c239ae00855"
+        },
+        {
+          "url": "/el/formula/",
+          "previousHash": "76403df800261da7f84d89444f1e4782652416100b68685f7c5e35f96b99ced2",
+          "sourceHash": "b0767cf59d03c8698d4ceb06699e4474b5931e294d622c568d25f5f59dd21509"
+        }
+      ]
+    },
+    {
+      "reviewedAt": "2026-12-12T12:56:47.856Z",
+      "note": "Reviewed the English and Greek Formula guide cards after adding the starting grid article. The linked Champions archive, Racecraft guide and season reviews still support the cited answers. Generation attribution and prompts are unchanged.",
+      "sources": [
+        {
+          "url": "/formula/",
+          "previousHash": "9bfbd077521be53e88acbe705abf3c742bac15b3bb443473b50a3c239ae00855",
+          "sourceHash": "3502605281e1b381fc9cfdfa63d08d78b81f677516802e59beb25876f197827f"
+        },
+        {
+          "url": "/el/formula/",
+          "previousHash": "b0767cf59d03c8698d4ceb06699e4474b5931e294d622c568d25f5f59dd21509",
+          "sourceHash": "52652e3563e83cffd19d7ff213980cdb91cff06caaa43792eb470370b588c49e"
+        }
+      ]
+    },
+    {
+      "reviewedAt": "2026-12-12T13:12:40.329Z",
+      "note": "Checked both Formula overview pages after adding the upcoming penalties guide. Champions, Racecraft and season reviews remain linked and support the existing answers. Prompts and generation attribution are unchanged.",
+      "sources": [
+        {
+          "url": "/formula/",
+          "previousHash": "3502605281e1b381fc9cfdfa63d08d78b81f677516802e59beb25876f197827f",
+          "sourceHash": "48606d17eeb825386dcbbb3032335628916e4597fa49e7c8a44c9c0095bb9724"
+        },
+        {
+          "url": "/el/formula/",
+          "previousHash": "52652e3563e83cffd19d7ff213980cdb91cff06caaa43792eb470370b588c49e",
+          "sourceHash": "1e45f4bf85751ed43c57ea72d5303a6916bb597dc01263bdcf32cdf39b2fc00c"
+        }
+      ]
     }
   ]
 }

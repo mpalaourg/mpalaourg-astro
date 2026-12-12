@@ -1,0 +1,11 @@
+---
+export const prerender = true;
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import F1Articles from "../../components/F1Articles.astro";
+---
+
+<BaseLayout title="Formula 1 articles | Georgios Balaouras" description="Browse Formula 1 season reviews, charts and statistics by year, driver and team.">
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+    <F1Articles lang="en" />
+  </div>
+</BaseLayout>

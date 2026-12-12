@@ -1,0 +1,277 @@
+---
+import F1BackLink from "./F1BackLink.astro";
+import F1GuideNav from "./F1GuideNav.astro";
+interface Props { lang: "en" | "el" }
+const { lang } = Astro.props;
+const t = (en: string, el: string) => lang === "el" ? el : en;
+const base = t("/formula/", "/el/formula/");
+const ids = ["qualifying", "cut", "sprint", "pole", "penalties", "start"];
+const labels = ["Q1 · Q2 · Q3", t("The cut", "Πρόκριση"), "Sprint", "Pole", t("Penalties", "Ποινές"), t("Race day", "Εκκίνηση")];
+const fia = "https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_b_sporting_-_iss_09_-_2026-10-01.pdf";
+const spa = ["Verstappen", "Leclerc", "Pérez", "Hamilton", "Norris", "Piastri", "Russell", "Sainz", "Alonso", "Ocon", "Albon"];
+const stages = [
+  [22, 18, 12, "P17–P22"],
+  [16, 15, 10, "P11–P16"],
+  [10, 13, 8, "P1–P10"],
+] as const;
+---
+<article class="grid-guide mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+  <header>
+    <div>
+      <F1BackLink lang={lang} />
+      <h1 class="text-4xl font-bold">{t("How the F1 grid is set", "Πώς βγαίνει η σειρά εκκίνησης")}</h1>
+      <p>{t("George Russell had just done a 1:12.000. Max Verstappen crossed the line in Montréal and the gap flashed up on the timing screen.", "Ο George Russell είχε γράψει 1:12.000. Ο Max Verstappen πέρασε τη γραμμή στο Μόντρεαλ και στην οθόνη εμφανίστηκε η διαφορά τους.")}</p>
+      <p><strong>+0.000</strong></p>
+      <p>{t("I’d have been quite happy to give them one more lap each. Russell, I suspect, would have disagreed. He’d set the time first, so pole was his.", "Εγώ πάντως θα τους έδινα από έναν γύρο ακόμα. Φαντάζομαι πως ο Russell θα είχε τις αντιρρήσεις του. Είχε γράψει πρώτος τον χρόνο, οπότε η pole ήταν δική του.")}</p>
+    </div>
+    <figure>
+      <figcaption><a href="https://www.formula1.com/en/results/2024/races/1237/canada/qualifying">Montréal · 2024 ↗</a></figcaption>
+      <table>
+        <thead><tr><th scope="col">{t("Driver", "Οδηγός")}</th><th scope="col">Q2</th><th scope="col">Q3</th></tr></thead>
+        <tbody>
+          {["Russell", "Verstappen", "Norris"].map((name,i) => (
+            <tr><th scope="row">{name}</th><td>{["1:11.742","1:12.549","1:12.201"][i]}</td><td>{i === 2 ? "1:12.021" : "1:12.000"}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <small>{t("Norris missed the front row by 21 thousandths of a second.", "Για 21 χιλιοστά του δευτερολέπτου ο Norris έμεινε εκτός πρώτης σειράς.")}</small>
+    </figure>
+  </header>
+  <F1GuideNav lang={lang} ids={ids} labels={labels} />
+  <section id="qualifying">
+    <h2>{t("Russell had already gone quicker", "Ο Russell είχε ήδη πάει πιο γρήγορα")}</h2>
+    <p>{t("Russell was 0.258 seconds quicker in Q2 than he was on his pole lap. Hamilton also broke 1:12 in Q2. So how did the other Mercedes end up seventh?", "Ο Russell στο Q2 ήταν 258 χιλιοστά πιο γρήγορος απ’ ό,τι στον γύρο της pole. Κάτω από το 1:12 κατέβηκε και ο Hamilton στο Q2. Πώς βρέθηκε λοιπόν η άλλη Mercedes έβδομη;")}</p>
+    <p>{t("Each time you make the cut, the clock resets. With 22 cars in 2026, six drivers drop out in Q1 and another six in Q2. The ten who reach Q3 have 13 minutes to sort out the first five rows.", "Κάθε φορά που περνάς στην επόμενη περίοδο, το χρονόμετρο μηδενίζει. Με 22 μονοθέσια το 2026, έξι οδηγοί μένουν εκτός στο Q1 και άλλοι έξι στο Q2. Οι δέκα που περνούν στο Q3 έχουν 13 λεπτά για να μοιραστούν τις πρώτες πέντε σειρές.")}</p>
+    <figure>
+      <figcaption>{t("Grand Prix qualifying · 2026", "Κατατακτήριες Grand Prix · 2026")}</figcaption>
+      {stages.map(([cars, minutes,,places],i) => (
+        <div class="stage">
+          <strong>Q{i+1} · {minutes}′</strong>
+          <div class="cars" aria-hidden="true">{Array.from({ length: cars }, (_,j) => <i class:list={{out: i < 2 && j >= cars-6}} />)}</div>
+          <b>{places}</b>
+        </div>
+      ))}
+      <small>{t("Each mark represents a car. Red marks show the six eliminated in each round.", "Κάθε γραμμή αντιστοιχεί σε ένα μονοθέσιο. Με κόκκινο φαίνονται οι έξι που αποκλείονται σε κάθε φάση.")}</small>
+    </figure>
+  </section>
+  <section id="cut">
+    <h2>{t("How Albon beat Leclerc with a slower lap", "Πώς πέρασε ο Albon τον Leclerc με πιο αργό γύρο")}</h2>
+    <p>{t("A few rows back in Montréal, Albon was tenth with a 1:12.796. Leclerc was eleventh with a 1:12.691. I had to look one column to the left.", "Λίγες σειρές πιο πίσω στο Μόντρεαλ, ο Albon ήταν δέκατος με 1:12.796 και ο Leclerc ενδέκατος με 1:12.691. Για να βγάλω άκρη έπρεπε να κοιτάξω μία στήλη πιο αριστερά.")}</p>
+    <figure>
+      <table>
+        <thead><tr><th scope="col">Montréal · 2024</th><th scope="col">Q2</th><th scope="col">Q3</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">10 · Albon</th><td><strong>1:12.485</strong></td><td>1:12.796</td></tr>
+          <tr><th scope="row">11 · Leclerc</th><td>1:12.691</td><td>–</td></tr>
+        </tbody>
+      </table>
+      <small>{t("Albon beat Leclerc by 0.206 seconds in Q2. He could have spent Q3 in the garage and still qualified ahead of the Ferrari.", "Στο Q2 ο Albon ήταν 206 χιλιοστά ταχύτερος. Ακόμη κι αν έμενε στο γκαράζ σε όλο το Q3, πάλι μπροστά από τη Ferrari θα ήταν.")}</small>
+    </figure>
+    <h3>{t("What if the clock stays blank?", "Κι αν δεν γράψεις χρόνο;")}</h3>
+    <p>{t("If two drivers reach Q3 and neither records a time, the first question is how far each got. The same rule applies in Q2, SQ2 and SQ3.", "Αν δύο οδηγοί περάσουν στο Q3 και κανείς τους δεν γράψει χρόνο, μετράει μέχρι πού έφτασε ο καθένας. Το ίδιο ισχύει στα Q2, SQ2 και SQ3.")}</p>
+    <ol class="steps">
+      <li>{t("Started a flying lap", "Ξεκίνησε γρήγορο γύρο")}</li>
+      <li>{t("Went out but never began a flying lap", "Βγήκε χωρίς να ξεκινήσει γρήγορο γύρο")}</li>
+      <li>{t("Stayed in the pits", "Έμεινε στα pits")}</li>
+    </ol>
+    <p>{t("Within each group, the previous segment settles it. If both cars stayed in the garage in Q3, whoever was quicker in Q2 goes ahead.", "Αν ανήκουν στην ίδια ομάδα, μετράει η προηγούμενη περίοδος. Αν έμειναν και οι δύο στο γκαράζ στο Q3, προηγείται όποιος ήταν ταχύτερος στο Q2.")}</p>
+    <h3>{t("Can a practice lap save your weekend?", "Μπορεί να σε σώσει ένας γύρος στις ελεύθερες δοκιμές;")}</h3>
+    <p>{t("In Q1, a driver with no valid lap is unclassified. That includes anyone who lost every lap to track limits. The stewards can look at a competitive practice time when deciding whether to let the driver race. The practice lap never becomes a Q1 time.", "Στο Q1, όποιος μείνει χωρίς έγκυρο χρόνο δεν κατατάσσεται. Το ίδιο ισχύει αν του διαγράψουν όλους τους γύρους για παραβίαση των ορίων της πίστας. Οι αγωνοδίκες μπορούν να λάβουν υπόψη έναν καλό χρόνο στις ελεύθερες δοκιμές για να του επιτρέψουν να αγωνιστεί. Ο χρόνος αυτός δεν μεταφέρεται στο Q1.")}</p>
+    <aside><strong>1:30.000 × 107% = 1:36.300</strong>
+      {t("Say the quickest Q1 lap takes 90 seconds. A driver eliminated with a best lap of 1:36.301 needs the stewards’ permission to race. The 107% limit is waived if the race director declares the track wet. A driver with no valid Q1 lap still needs permission.", "Αν ο καλύτερος γύρος στο Q1 είναι 1:30.000, όποιος αποκλειστεί με 1:36.301 χρειάζεται άδεια από τους αγωνοδίκες για να τρέξει. Το όριο του 107% παύει να ισχύει αν ο διευθυντής αγώνα κηρύξει την πίστα βρεγμένη. Όποιος μείνει χωρίς έγκυρο γύρο στο Q1 εξακολουθεί να χρειάζεται άδεια.")}
+    </aside>
+    <details>
+      <summary>{t("Two drivers miss Q1. Whose practice time counts?", "Δύο οδηγοί χάνουν το Q1. Ποιος ξεκινάει μπροστά;")}</summary>
+      <p>{t("If both get permission, they line up behind the classified drivers. Take the last session ranked by lap time that they both took part in. On a regular weekend that’s usually FP3. If one missed FP3 and both drove in FP2, use their FP2 order, even if the other driver set a quicker lap on Saturday.", "Αν πάρουν άδεια και οι δύο, μπαίνουν πίσω από όσους έχουν καταταγεί. Μετράει η κατάταξη της τελευταίας κοινής τους περιόδου που κρίθηκε με βάση τον χρόνο γύρου. Συνήθως είναι το FP3. Αν ο ένας έχασε το FP3 και έτρεξαν και οι δύο στο FP2, μετράει η σειρά τους στο FP2, ακόμη κι αν ο άλλος έκανε καλύτερο χρόνο το Σάββατο.")}</p>
+      <p>{t("Drivers outside 107% join that same group. Drivers disqualified from qualifying need permission too and go behind that group. For Sprint Qualifying, FP1 decides the order within each group.", "Στην ίδια ομάδα μπαίνουν όσοι έμειναν εκτός του 107%. Όσοι ακυρώθηκαν από τις κατατακτήριες χρειάζονται επίσης άδεια και ακολουθούν. Στις κατατακτήριες του Sprint η σειρά μέσα σε κάθε ομάδα προκύπτει από το FP1.")}</p>
+    </details>
+    <details>
+      <summary>{t("What if qualifying is called off altogether?", "Κι αν ματαιωθούν οι κατατακτήριες;")}</summary>
+      <p>{t("Once the stewards agree the session cannot take place, the drivers’ championship standings supply the order. Grid penalties still apply. If the standings can’t be used either, the stewards decide. This covers both the Sprint and the Grand Prix.", "Αν οι αγωνοδίκες κρίνουν ότι η διαδικασία δεν μπορεί να διεξαχθεί, τη σειρά δίνει η βαθμολογία του πρωταθλήματος οδηγών. Οι ποινές θέσεων ισχύουν κανονικά. Αν δεν μπορεί να χρησιμοποιηθεί ούτε η βαθμολογία, αποφασίζουν οι αγωνοδίκες. Ο κανόνας καλύπτει και το Sprint και το Grand Prix.")}</p>
+    </details>
+  </section>
+  <section id="sprint">
+    <h2>{t("Win on Saturday, start last on Sunday?", "Νίκη το Σάββατο και εκκίνηση από την τελευταία θέση την Κυριακή;")}</h2>
+    <p>{t("You can win the Sprint, pocket eight points and put the car in the wall in Q1 a few hours later. You keep the eight points. Good luck getting through the field tomorrow.", "Κερδίζεις το Sprint, παίρνεις οκτώ βαθμούς και λίγες ώρες αργότερα το κολλάς στον τοίχο στο Q1. Τους οκτώ βαθμούς τους κρατάς. Άντε τώρα να περάσεις τους υπόλοιπους την Κυριακή.")}</p>
+    <h3>{t("When can the team change the setup?", "Πότε μπορεί η ομάδα να αλλάξει το στήσιμο;")}</h3>
+    <figure>
+      <figcaption>{t("Two grids, two periods of parc fermé", "Δύο εκκινήσεις, δύο περίοδοι parc fermé")}</figcaption>
+      {["Sprint", "Grand Prix"].map((race,i) => (<>
+        <div class="weekend">
+          <div><b>{i ? t("Saturday", "Σάββατο") : t("Friday", "Παρασκευή")}</b>
+            <div>{stages.map((s,j) => <span>{i ? "Q" : "SQ"}{j+1} · {s[i ? 1 : 2]}′</span>)}</div>
+          </div>
+          <strong class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Parc fermé</strong>
+          <div><b>{i ? t("Sunday", "Κυριακή") : t("Saturday", "Σάββατο")}</b>{race}</div>
+        </div>
+        {i === 0 && <div class="open-window">{t("After Sprint checks · Setup changes allowed", "Μετά τους ελέγχους του Sprint · Επιτρέπονται αλλαγές στο στήσιμο")}</div>}
+      </>))}
+    </figure>
+    <p>{t("Say the car understeers all through the Sprint. Once the FIA releases it after the checks, the mechanics can change the suspension before Grand Prix qualifying. As soon as the car leaves the pit lane for its first qualifying run, that window closes again.", "Ας πούμε ότι το μονοθέσιο υποστρέφει σε όλο το Sprint. Μόλις ολοκληρωθούν οι έλεγχοι και η FIA δώσει το πράσινο φως, οι μηχανικοί μπορούν να αλλάξουν τις ρυθμίσεις της ανάρτησης. Με την πρώτη έξοδο από το pit lane στις κατατακτήριες του Grand Prix, το στήσιμο κλειδώνει ξανά.")}</p>
+    <details>
+      <summary>{t("What can the mechanics still touch?", "Τι μπορούν να πειράξουν οι μηχανικοί;")}</summary>
+      <p>{t("Parc fermé runs from the first pit exit in Sprint Qualifying to the start of the Sprint, then from the first pit exit in Grand Prix qualifying to the race start. A car that stays in the garage comes under the rules at the end of SQ1 or Q1.", "Το parc fermé ισχύει από την πρώτη έξοδο στις κατατακτήριες του Sprint μέχρι την εκκίνησή του και ξανά από την πρώτη έξοδο στις κατατακτήριες του Grand Prix μέχρι την εκκίνηση του αγώνα. Αν το μονοθέσιο μείνει στο γκαράζ, οι περιορισμοί αρχίζουν στο τέλος του SQ1 ή του Q1 αντίστοιχα.")}</p>
+      <p>{t("The crew can change tyres and adjust the front wing within the permitted range. Other work, such as replacing a damaged part with an equivalent one, may require a written request to the FIA technical delegate for approval.", "Οι μηχανικοί μπορούν να αλλάξουν ελαστικά και να ρυθμίσουν την εμπρός πτέρυγα μέσα στα επιτρεπόμενα όρια. Για άλλες εργασίες, όπως η αντικατάσταση ενός σπασμένου εξαρτήματος με αντίστοιχο, μπορεί να χρειαστεί έγκριση από τον τεχνικό εκπρόσωπο της FIA μετά από γραπτό αίτημα.")}</p>
+    </details>
+    <p>{t("Change the suspension setup without permission and you start that event from the pit lane. In Canada in 2026, Cadillac changed Bottas’s setup and he started from the pit lane in the", "Αν αλλάξεις το στήσιμο της ανάρτησης χωρίς άδεια, ξεκινάς από το pit lane. Στον Καναδά το 2026 η Cadillac άλλαξε το στήσιμο και ο Bottas ξεκίνησε από το pit lane στο")} <a href="https://www.formula1.com/en/latest/article/what-the-teams-said-sprint-day-and-qualifying-in-canada.5K36jKNTRyzhQ6HTirVMgw">Sprint</a>.</p>
+  </section>
+  <section id="pole">
+    <h2>{t("Who gets the pole in the record books?", "Σε ποιον χρεώνεται η pole;")}</h2>
+    <p>{t("Seven weeks after Montréal, Verstappen was quickest at Spa. Look up the pole for the 2024 Belgian Grand Prix and you’ll find Charles Leclerc. The official pole goes to the driver awarded P1 on the starting grid after penalties. Verstappen’s engine change cost him ten places.", "Επτά εβδομάδες μετά το Μόντρεαλ, ο Verstappen ήταν ταχύτερος στο Spa. Ψάξε όμως ποιος πήρε την pole στο Βέλγιο το 2024 και θα βρεις τον Charles Leclerc. Η pole χρεώνεται στον οδηγό που παίρνει την πρώτη θέση στο grid μετά τις ποινές. Η αλλαγή κινητήρα κόστισε στον Verstappen δέκα θέσεις.")}</p>
+    <figure>
+      <figcaption><a href="https://www.formula1.com/en/results/2024/races/1242/belgium/starting-grid">Spa-Francorchamps · 2024 ↗</a></figcaption>
+      <fieldset>
+        <legend class="sr-only">{t("Choose the order", "Επίλεξε κατάταξη")}</legend>
+        <label><input type="radio" name="spa" checked />{t("Qualifying", "Κατατακτήριες")}</label>
+        <label><input type="radio" name="spa" />{t("Starting grid", "Σειρά εκκίνησης")}</label>
+      </fieldset>
+      {[spa, [...spa.slice(1),spa[0]]].map((order,i) => (
+        <ol class:list={["order", {final: i}]}>
+          {order.map((name,j) => <li class:list={{max: name === "Verstappen"}}><b>P{j+1}</b>{name}{!!i && <small>{name === "Verstappen" ? "↓10" : "↑1"}</small>}</li>)}
+        </ol>
+      ))}
+      <small>{t("Watch Albon. He missed Q3 and still made the fifth row.", "Δες τον Albon. Έμεινε εκτός Q3 κι όμως βρέθηκε στην πέμπτη σειρά.")}</small>
+    </figure>
+  </section>
+  <section id="penalties">
+    <h2>{t("Two drivers, one grid slot", "Δύο οδηγοί για την ίδια θέση")}</h2>
+    <p>{t("A deleted lap can change the qualifying result itself. A grid drop leaves that result intact and changes where you start.", "Η διαγραφή ενός γύρου μπορεί να αλλάξει την κατάταξη στις κατατακτήριες. Με την ποινή θέσεων κρατάς το αποτέλεσμα των κατατακτηρίων, αλλά ξεκινάς πιο πίσω.")}</p>
+    <p>{t("Give the driver in P2 a five-place drop and the driver in P4 a three-place drop. Both land on P7. Who moves?", "Βάλε πέντε θέσεις ποινή στον δεύτερο και τρεις στον τέταρτο. Και οι δύο βγαίνουν έβδομοι. Ποιος μετακινείται;")}</p>
+    <figure>
+      <figcaption>{t("The slower qualifier keeps P7", "Ο πιο αργός στις κατατακτήριες κρατά την έβδομη θέση")}</figcaption>
+      <div class="math"><b>P2 + 5 → <strong>P6</strong></b><b>P4 + 3 → <strong>P7</strong></b></div>
+      <div class="shuffle">{[1,3,5,6,7,2,4].map((rank,i) => <span><b>P{rank}</b>↓<strong>P{i+1}</strong></span>)}</div>
+      <small>{t("Starting position after both penalties", "Θέση στην εκκίνηση μετά τις δύο ποινές")}</small>
+    </figure>
+    <h3>{t("How the FIA fills the grid", "Με ποια σειρά γεμίζει το grid")}</h3>
+    <ol class="steps">
+      <li><b>{t("Up to 15 places", "Έως 15 θέσεις")}</b>{t("Add each driver’s outstanding drops for this race from the past 12 months. Assign provisional slots and resolve clashes in qualifying order, as above.", "Αθροίζουμε τις ποινές θέσεων του τελευταίου δωδεκαμήνου που εκκρεμούν για τον συγκεκριμένο αγώνα. Δίνουμε προσωρινές θέσεις και αν δύο οδηγοί διεκδικούν την ίδια θέση, εφαρμόζουμε τον παραπάνω κανόνα.")}</li>
+      <li><b>{t("No penalty", "Χωρίς ποινή")}</b>{t("Place the remaining unpenalised qualifiers in the open slots, fastest first. Then move the drivers from step one up to close any gaps.", "Οι οδηγοί χωρίς ποινή καλύπτουν τα κενά με τη σειρά των κατατακτηρίων. Αν περισσέψουν κενές θέσεις, ανεβαίνουν οι οδηγοί του πρώτου βήματος.")}</li>
+      <li><b>{t("More than 15 places", "Πάνω από 15 θέσεις")}</b>{t("These drivers line up behind the other classified drivers, in qualifying order.", "Αυτοί οι οδηγοί μπαίνουν πίσω από τους υπόλοιπους που έχουν καταταγεί, με τη σειρά των κατατακτηρίων.")}</li>
+      <li><b>{t("Permission to start", "Άδεια εκκίνησης")}</b>{t("Unclassified drivers admitted by the stewards take the remaining slots. A pit lane starter joins after the field has passed the pit exit.", "Τις τελευταίες θέσεις παίρνουν όσοι δεν κατατάχθηκαν και πήραν άδεια από τους αγωνοδίκες. Όποιος εκκινεί από το pit lane περιμένει να περάσουν τα μονοθέσια από την έξοδο των pits.")}</li>
+    </ol>
+    <aside><strong>{t("Can a 50-place penalty leave you ahead of someone with 20?", "Με ποινή 50 θέσεων μπορείς να ξεκινήσεις μπροστά από κάποιον που έφαγε 20;")}</strong>
+      {t("Yes. Say you qualify third and take 50 places. Your teammate qualifies eighth and takes 20. Both totals put you at the back of the classified field. You start ahead because you were quicker. The cut is 16 places, so a 10 plus a 5 still goes through step one.", "Ναι. Εσύ βγαίνεις τρίτος και τρως 50 θέσεις ποινή. Ο ομόσταβλός σου βγαίνει όγδοος και τρώει 20. Πηγαίνετε και οι δύο στο πίσω μέρος του grid, μπροστά από όσους δεν κατατάχθηκαν. Εσύ ξεκινάς μπροστά του γιατί ήσουν ταχύτερος. Το όριο είναι οι 16 θέσεις. Με 10 συν 5 μένεις στο πρώτο βήμα.")}
+    </aside>
+    <details>
+      <summary>{t("Does a penalty on Friday carry over to Sunday?", "Μια ποινή την Παρασκευή περνάει στην Κυριακή;")}</summary>
+      <p>{t("For a driving infringement in practice, a grid drop applies to the Grand Prix. In Sprint Qualifying it applies to the Sprint. A deleted lap has a different effect. If you have another valid time in that segment, your best remaining lap counts.", "Για οδηγική παράβαση στις ελεύθερες δοκιμές, η ποινή θέσεων ισχύει στο Grand Prix. Στις κατατακτήριες του Sprint ισχύει στο Sprint. Αν πάλι σου διαγράψουν έναν γύρο, μετράει ο καλύτερος έγκυρος χρόνος που σου απέμεινε στην ίδια περίοδο.")}</p>
+    </details>
+  </section>
+  <section id="start">
+    <h2>{t("Why is there an empty slot?", "Γιατί έμεινε κενή η θέση;")}</h2>
+    <p>{t("The camera pans down the grid and there’s a gap where a car should be. Why leave it there when ten drivers were perfectly happy to move up at Spa?", "Η κάμερα περνάει πάνω από τα μονοθέσια και κάπου στη μέση βλέπεις ένα κενό. Γιατί να μείνει εκεί, αφού στο Spa μια χαρά ανέβηκαν δέκα οδηγοί από μία θέση;")}</p>
+    <p>{t("It depends on when the team withdraws the car. Count back from the scheduled start of the formation lap.", "Έχει σημασία πότε αποσύρει η ομάδα το μονοθέσιο. Μετράμε αντίστροφα από την προγραμματισμένη έναρξη του γύρου σχηματισμού.")}</p>
+    <dl class="clock">
+      <dt>−2:00</dt><dd>{t("The FIA publishes the provisional grid at least two hours beforehand.", "Η FIA δημοσιεύει την προσωρινή σειρά εκκίνησης τουλάχιστον δύο ώρες νωρίτερα.")}</dd>
+      <dt>−1:15</dt><dd>{t("Withdrawal deadline. Until now, the cars behind move up. After this, the slot stays empty.", "Λήγει η προθεσμία απόσυρσης. Μέχρι εδώ οι πίσω ανεβαίνουν μία θέση. Από εδώ και πέρα η θέση μένει κενή.")}</dd>
+      <dt>−1:00</dt><dd>{t("The FIA publishes the final grid.", "Η FIA δημοσιεύει την τελική σειρά εκκίνησης.")}</dd>
+    </dl>
+    <p>{t("So if you qualified eleventh, there’s a time on Sunday when you can still make the top ten without getting in the car. Ask Albon.", "Οπότε, αν βγήκες ενδέκατος το Σάββατο, προλαβαίνεις ακόμη να μπεις στη δεκάδα την Κυριακή χωρίς να φορέσεις κράνος. Ρώτα και τον Albon.")}</p>
+  </section>
+  <footer>
+    <a href={fia + "#page=22"}>{t("FIA · Qualifying and the grid", "FIA · Κατατακτήριες και σειρά εκκίνησης")} ↗</a>
+    <a href={fia + "#page=31"}>FIA · Parc fermé ↗</a>
+    <a href={base+"racecraft/"}>{t("How to read an F1 race", "Πώς να διαβάζεις έναν αγώνα")} →</a>
+    <a href={base+"points/"}>{t("How F1 points work", "Πώς μετράνε οι βαθμοί")} →</a>
+  </footer>
+</article>
+
+<style>
+  .grid-guide {
+    --paper: #fff; --ink: #111827; --muted: #475569; --line: #e2e8f0;
+    --accent: #b91c1c; --link: #0369a1; --panel: #f8fafc; --purple: #7e22ce;
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.dark) .grid-guide {
+    --paper: #0f172a; --ink: #f1f5f9; --muted: #cbd5e1; --line: #334155;
+    --accent: #fca5a5; --link: #7dd3fc; --panel: #1e293b; --purple: #d8b4fe;
+  }
+  header { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center; margin-bottom: 2rem; }
+  header > * { min-width: 0; }
+  a { color: var(--link); font-weight: 600; }
+  a:hover { text-decoration: underline; }
+  header a, footer a { font-size: .92rem; }
+  h1 { margin: 1rem 0; letter-spacing: -.035em; text-wrap: balance; }
+  p { color: var(--muted); line-height: 1.75; }
+  p { margin: 1.25rem 0; }
+  section { margin: 2.5rem 0; scroll-margin-top: 5rem; }
+  @media (min-width: 640px) { header > div p, section > p { text-align: justify; } }
+  p strong { color: var(--ink); font-weight: 600; }
+  h2, h3 { font-weight: 700; line-height: 1.22; text-wrap: balance; letter-spacing: -.025em; }
+  h2 { font-size: 1.5rem; }
+  figure, aside { padding: clamp(.85rem, 2vw, 1.3rem); background: var(--panel); border: 1px solid var(--line); border-radius: .9rem; }
+  figcaption { font-weight: 700; margin-bottom: 1rem; }
+  table { width: 100%; text-align: right; font-size: clamp(.8rem, 2.8vw, 1rem); }
+  th:first-child { text-align: left; }
+  td, th { padding: .5rem 0; }
+  tbody tr { border-top: 1px solid var(--line); }
+  header tbody tr:nth-child(-n+2) td:last-child, td strong, .math strong, aside strong, .weekend strong { color: var(--accent); font-weight: 700; }
+  aside { line-height: 1.75; color: var(--muted); }
+  aside strong { display: block; font-size: 1.15rem; }
+  figure > small { display: block; margin-top: .9rem; color: var(--muted); font-size: .9rem; }
+  .stage { display: grid; align-items: center; grid-template-columns: 5rem 1fr 5rem; gap: 1rem; margin-block: .8rem; }
+  .stage b { text-align: right; }
+  .cars { display: grid; grid-template-columns: repeat(22,1fr); gap: clamp(2px,.45vw,6px); }
+  i { height: 1.7rem; background: #0284c7; border-radius: .2rem; }
+  i.out { background: #ef4444; }
+  .weekend { display: grid; grid-template-columns: 2fr auto 1fr; align-items: center; gap: 1.5rem; margin-top: 1rem; }
+  .weekend b { display: block; margin-bottom: .4rem; }
+  .weekend span { display: inline-block; margin: .15rem 1rem .15rem 0; color: var(--muted); }
+  .weekend strong { font-size: 1.5rem; }
+  fieldset { display: flex; flex-wrap: wrap; column-gap: 1rem; margin-bottom: .65rem; }
+  label { display: flex; gap: .45rem; align-items: center; cursor: pointer; min-height: 2.75rem; }
+  input { accent-color: #e10600; }
+  label:has(:checked) { color: var(--accent); font-weight: 700; }
+  .order { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem 1.5rem; }
+  .order.final, fieldset:has(label:last-child :checked) + .order { display: none; }
+  fieldset:has(label:last-child :checked) ~ .final { display: grid; }
+  .order li { border-top: 2px solid var(--line); border-left: 2px solid var(--line); display: flex; align-items: center; gap: .75rem; padding: .5rem; }
+  .order li:nth-child(even) { position: relative; top: .8rem; }
+  .order li b { color: var(--muted); width: 2rem; }
+  .order li small { margin-left: auto; font-weight: 700; }
+  .max, .max b { color: var(--accent); border-color: #ef4444; font-weight: 700; }
+  .shuffle { display: flex; justify-content: space-around; text-align: center; color: var(--muted); }
+  .shuffle b, .shuffle strong { display: block; }
+  .shuffle strong { color: var(--ink); }
+  .shuffle span:nth-last-child(-n+2) :is(b,strong) { color: var(--accent); }
+  footer { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+  @media(max-width: 800px) { header { grid-template-columns: 1fr; gap: .5rem; } }
+  @media(max-width: 540px) {
+    .stage, .weekend, fieldset { font-size: .82rem; gap: .5rem; }
+    .stage { grid-template-columns: 1fr auto; }
+    .cars { grid-column: 1/-1; grid-row: 2; }
+    i { height: 1rem; }
+    .weekend span { display: block; }
+    .order { gap: .45rem; font-size: .8rem; }
+    .order li { flex-wrap: wrap; gap: .2rem; padding: .25rem; }
+    .order li b { width: auto; }
+    .order li small { flex-basis: 100%; }
+  }
+  h3 { margin: 1.8rem 0 .85rem; font-size: 1.23rem; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+  header p:nth-of-type(2) strong { font: 700 2rem ui-monospace, monospace; color: var(--accent); }
+  details { margin: .8rem 0; background: var(--panel); border-radius: .75rem; }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 1rem; font-weight: 600; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--accent); font-size: 1.4rem; line-height: 1; }
+  details[open] summary::after { content: "−"; }
+  details p { padding: 0 1rem 1rem; margin: 0; }
+  .steps { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: .85rem; margin: 1rem 0; counter-reset: step; }
+  #penalties .steps { grid-template-columns: repeat(2, 1fr); }
+  .steps li { display: block; position: relative; top: auto; padding: .9rem .9rem .9rem 3rem; background: var(--panel); border: none; border-radius: .75rem; color: var(--muted); line-height: 1.55; }
+  .steps li::before { counter-increment: step; content: counter(step, decimal-leading-zero); position: absolute; left: .85rem; font-weight: 700; color: var(--accent); }
+  .steps li b { display: block; width: auto; color: var(--ink); margin-bottom: .35rem; }
+  .math { display: flex; flex-wrap: wrap; justify-content: space-around; margin-bottom: 1rem; gap: .5rem; }
+  .clock { display: grid; grid-template-columns: auto 1fr; gap: 1rem; padding: 1rem; border-radius: .75rem; background: var(--panel); color: var(--muted); }
+  .clock dt { color: var(--accent); font-weight: 700; }
+  .weekend .lock { display: grid; justify-items: center; gap: .25rem; font-size: .85rem; }
+  .lock svg { width: 1.5rem; }
+  .open-window { padding: .75rem; margin-top: 1rem; border-radius: .5rem; color: var(--link); background: color-mix(in srgb, var(--link) 9%, transparent); text-align: center; font-weight: 600; }
+  @media(max-width: 720px) {
+    .steps, #penalties .steps { grid-template-columns: 1fr; gap: .45rem; }
+    .weekend { grid-template-columns: 1.25fr 1fr 1fr; }
+    .weekend span { margin-right: 0; }
+    .weekend .lock { font-size: .75rem; text-align: center; }
+    .open-window { font-size: .85rem; }
+  }
+</style>

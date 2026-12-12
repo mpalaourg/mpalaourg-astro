@@ -239,6 +239,7 @@ export async function upsertStandings(
         after_round    = excluded.after_round,
         standings_json = excluded.standings_json,
         fetched_at     = datetime('now')
+    WHERE excluded.after_round >= standings.after_round
     `)
     .bind(season, type, afterRound, JSON.stringify(data))
     .run();

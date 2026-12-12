@@ -1,5 +1,6 @@
 // API Base URLs
 const JOLPICA_BASE = "https://api.jolpi.ca/ergast/f1";
+const JOLPICA_HEADERS = { "User-Agent": "mpalaourg.dev Formula 1 widget (https://mpalaourg.dev/formula/)" };
 const OPENF1_BASE = "https://api.openf1.org/v1";
 
 // Import types and constants
@@ -10,7 +11,7 @@ import { formatLapTime, getTeamIdFromName } from "./formatters";
 // ─── Jolpica API (Race calendar & historical results) ────────────────────────────
 
 export async function getSeasonRaces(season: number): Promise<any[]> {
-  const res = await fetch(`${JOLPICA_BASE}/${season}.json`);
+  const res = await fetch(`${JOLPICA_BASE}/${season}.json`, { headers: JOLPICA_HEADERS, signal: AbortSignal.timeout(4500) });
   if (!res.ok) throw new Error(`Jolpica schedule returned ${res.status}`);
   const data = (await res.json()) as { MRData: { RaceTable: { Races: any[] } } };
   return data?.MRData?.RaceTable?.Races ?? [];
@@ -21,7 +22,7 @@ export async function getChampionshipStandings(
   type: "drivers" | "constructors",
 ): Promise<{ round: number; standings: DriverStanding[] | ConstructorStanding[] }> {
   const endpoint = type === "drivers" ? "driverStandings" : "constructorStandings";
-  const res = await fetch(`${JOLPICA_BASE}/${season}/${endpoint}.json`);
+  const res = await fetch(`${JOLPICA_BASE}/${season}/${endpoint}.json`, { headers: JOLPICA_HEADERS, signal: AbortSignal.timeout(5000) });
   if (!res.ok) throw new Error(`Jolpica standings returned ${res.status}`);
   const json = (await res.json()) as {
     MRData: { StandingsTable: { StandingsLists: Array<{
@@ -39,9 +40,14 @@ export async function getChampionshipStandings(
   if (type === "drivers") {
     const drivers = standings as DriverStanding[];
     await Promise.all(drivers.filter((driver) => driver.Constructors.length > 1).map(async (driver) => {
-      driver.constructorPoints = await getDriverConstructorPoints(
-        season, round, driver.Driver.driverId, Number(driver.points),
-      );
+      // Optional team allocation must never discard a valid championship update.
+      try {
+        driver.constructorPoints = await getDriverConstructorPoints(
+          season, round, driver.Driver.driverId, Number(driver.points),
+        );
+      } catch (error) {
+        console.warn("F1 constructor points unavailable", { season, driverId: driver.Driver.driverId, error: String(error) });
+      }
     }));
   }
   return { round, standings };
@@ -55,7 +61,7 @@ async function getDriverConstructorPoints(
 ): Promise<Record<string, number>> {
   const results = await Promise.all(["results", "sprint"].map(async (session) => {
     const url = `${JOLPICA_BASE}/${season}/drivers/${encodeURIComponent(driverId)}/${session}.json?limit=100`;
-    const res = await fetch(url);
+    const res = await fetch(url, { headers: JOLPICA_HEADERS, signal: AbortSignal.timeout(1500) });
     if (!res.ok) throw new Error(`Jolpica ${session} points returned ${res.status}`);
     const json = (await res.json()) as { MRData: { RaceTable: { Races: Array<{
       round: string;
@@ -86,7 +92,7 @@ async function getDriverConstructorPoints(
 
 export async function getJolpicaQualifying(season: string, round: string): Promise<any[] | null> {
   try {
-    const res = await fetch(`${JOLPICA_BASE}/${season}/${round}/qualifying.json`);
+    const res = await fetch(`${JOLPICA_BASE}/${season}/${round}/qualifying.json`, { headers: JOLPICA_HEADERS });
     if (!res.ok) {
       console.warn("Jolpica qualifying request failed", { season, round, status: res.status });
       return null;
@@ -102,7 +108,7 @@ export async function getJolpicaQualifying(season: string, round: string): Promi
 export async function getJolpicaRaceResults(season: string, round: string): Promise<any[] | null> {
   try {
     // Fetch race results
-    const res = await fetch(`${JOLPICA_BASE}/${season}/${round}/results.json`);
+    const res = await fetch(`${JOLPICA_BASE}/${season}/${round}/results.json`, { headers: JOLPICA_HEADERS });
     if (!res.ok) {
       console.warn("Jolpica race request failed", { season, round, status: res.status });
       return null;
@@ -115,7 +121,7 @@ export async function getJolpicaRaceResults(season: string, round: string): Prom
     
     // Fetch fastest lap separately
     try {
-      const fastestRes = await fetch(`${JOLPICA_BASE}/${season}/${round}/fastest/1/drivers.json`);
+      const fastestRes = await fetch(`${JOLPICA_BASE}/${season}/${round}/fastest/1/drivers.json`, { headers: JOLPICA_HEADERS });
       if (fastestRes.ok) {
         const fastestJson = await fastestRes.json() as { 
           MRData: { 
@@ -148,7 +154,7 @@ export async function getJolpicaRaceResults(season: string, round: string): Prom
 
 export async function getJolpicaSprintResults(season: string, round: string): Promise<any[] | null> {
   try {
-    const res = await fetch(`${JOLPICA_BASE}/${season}/${round}/sprint.json`);
+    const res = await fetch(`${JOLPICA_BASE}/${season}/${round}/sprint.json`, { headers: JOLPICA_HEADERS });
     if (!res.ok) return null;
     const json = (await res.json()) as { MRData: { RaceTable: { Races: any[] } } };
     return json.MRData?.RaceTable?.Races?.[0]?.SprintResults ?? null;

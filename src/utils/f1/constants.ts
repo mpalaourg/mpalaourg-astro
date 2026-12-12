@@ -61,33 +61,3 @@ export const TEAM_LOGO_PATHS: Record<string, string> = {
   audi: "formula/team-logos/audi.svg",
   cadillac: "formula/team-logos/cadillac.svg",
 };
-
-// Circuit image paths
-export const CIRCUIT_IMAGE_PATHS: Record<string, string> = {
-  albert_park: "formula/circuit-images/albert_park.svg",
-  bahrain: "formula/circuit-images/bahrain.svg",
-  sepang: "formula/circuit-images/sepang.svg",
-  jeddah: "formula/circuit-images/jeddah.svg",
-  suzuka: "formula/circuit-images/suzuka.svg",
-  shanghai: "formula/circuit-images/shanghai.svg",
-  miami: "formula/circuit-images/miami.svg",
-  imola: "formula/circuit-images/imola.svg",
-  monaco: "formula/circuit-images/monaco.svg",
-  villeneuve: "formula/circuit-images/villeneuve.svg",
-  catalunya: "formula/circuit-images/catalunya.svg",
-  red_bull_ring: "formula/circuit-images/red_bull_ring.svg",
-  silverstone: "formula/circuit-images/silverstone.png",
-  hungaroring: "formula/circuit-images/hungaroring.svg",
-  spa: "formula/circuit-images/spa.svg",
-  zandvoort: "formula/circuit-images/zandvoort.webp",
-  monza: "formula/circuit-images/monza.svg",
-  baku: "formula/circuit-images/baku.svg",
-  marina_bay: "formula/circuit-images/marina_bay.svg",
-  americas: "formula/circuit-images/americas.svg",
-  rodriguez: "formula/circuit-images/rodriguez.svg",
-  interlagos: "formula/circuit-images/interlagos.svg",
-  vegas: "formula/circuit-images/vegas.svg",
-  losail: "formula/circuit-images/losail.svg",
-  yas_marina: "formula/circuit-images/yas_marina.webp",
-  madring: "formula/circuit-images/madrid.svg",
-};

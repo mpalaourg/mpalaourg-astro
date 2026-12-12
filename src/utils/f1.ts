@@ -17,7 +17,6 @@ export {
   PRACTICE_SESSION_NAMES,
   COUNTRY_FLAGS,
   TEAM_LOGO_PATHS,
-  CIRCUIT_IMAGE_PATHS,
 } from "./f1/constants";
 
 // Re-export from types

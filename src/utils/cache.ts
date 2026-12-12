@@ -7,6 +7,19 @@ export interface CacheEntry {
   expires_at: number;
 }
 
+// Only public data with an explicit outage fallback survives expiry.
+const DAY = 86_400_000;
+export const APOD_KEY = "nasa:apod:latest:v2";
+const CITATION_GRACE = 7 * DAY;
+
+function expiredRows(db: D1Database, now: number) {
+  return db.prepare(`
+    DELETE FROM cache WHERE expires_at <= ?
+      AND (key != ? OR expires_at <= ?)
+      AND (key NOT GLOB 'citations:*' OR expires_at <= ?)
+  `).bind(now, APOD_KEY, now - DAY, now - CITATION_GRACE);
+}
+
 /** Claim one cleanup per day across Workers, then remove expired cache and old rate-limit rows. */
 export async function maybeCleanupExpired(db: D1Database): Promise<void> {
   const now = Date.now();
@@ -22,7 +35,7 @@ export async function maybeCleanupExpired(db: D1Database): Promise<void> {
     `).bind(key, now + 86_400_000, now).run();
     if (claim.meta.changes !== 1) return;
     await db.batch([
-      db.prepare("DELETE FROM cache WHERE expires_at <= ? AND key != ?").bind(now, key),
+      expiredRows(db, now),
       db.prepare("DELETE FROM translation_limits WHERE window_start < ?")
         .bind(now - 2 * 86_400_000),
     ]);
@@ -63,9 +76,11 @@ export class Cache {
   /** Read an expired entry only for a fallback when its upstream service fails. */
   async getStale<T>(key: string): Promise<T | null> {
     try {
+      const grace = key === APOD_KEY ? DAY : key.startsWith('citations:') ? CITATION_GRACE : 0;
+      if (!grace) return null;
       const result = await this.db
-        .prepare('SELECT data FROM cache WHERE key = ?')
-        .bind(key)
+        .prepare('SELECT data FROM cache WHERE key = ? AND expires_at > ?')
+        .bind(key, Date.now() - grace)
         .first<{ data: string }>();
       return result ? JSON.parse(result.data) as T : null;
     } catch (error) {
@@ -113,14 +128,11 @@ export class Cache {
   }
 
   /**
-   * Clear all expired entries
+   * Clear expired entries outside their outage fallback window
    */
   async clearExpired(): Promise<number> {
     try {
-      const result = await this.db
-        .prepare('DELETE FROM cache WHERE expires_at <= ?')
-        .bind(Date.now())
-        .run();
+      const result = await expiredRows(this.db, Date.now()).run();
       return result.meta?.changes || 0;
     } catch (error) {
       console.error('Cache clear expired error:', error);

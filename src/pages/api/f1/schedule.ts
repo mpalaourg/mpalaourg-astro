@@ -2,6 +2,9 @@ import type { APIRoute } from "astro";
 import { getScheduleFromDb, upsertSchedule } from "../../../utils/f1/db";
 import { getSeasonRaces } from "../../../utils/f1/api";
 
+import { cacheAgeMs, transformRace } from "../../../utils/f1/cache";
+import calendar2027 from "../../../../public/data/f1/2027-schedule.json";
+
 const SCHEDULE_TTL_MS = 24 * 60 * 60 * 1000;
 
 function json(data: unknown, status = 200, browserTtl = 300): Response {
@@ -21,49 +24,6 @@ function err(message: string, status = 400): Response {
   return json({ error: message }, status);
 }
 
-// Transform DB row to Jolpica format expected by widget
-function transformRace(row: any) {
-  return {
-    season: String(row.season),
-    round: String(row.round),
-    raceName: row.race_name,
-    date: row.race_date,
-    time: row.race_time,
-    Circuit: {
-      circuitId: row.circuit_id,
-      circuitName: row.circuit_name,
-      Location: {
-        locality: row.locality,
-        country: row.country,
-      },
-    },
-    FirstPractice: row.fp1_date ? {
-      date: row.fp1_date,
-      time: row.fp1_time,
-    } : undefined,
-    SecondPractice: row.fp2_date ? {
-      date: row.fp2_date,
-      time: row.fp2_time,
-    } : undefined,
-    ThirdPractice: row.fp3_date ? {
-      date: row.fp3_date,
-      time: row.fp3_time,
-    } : undefined,
-    Qualifying: row.qualifying_date ? {
-      date: row.qualifying_date,
-      time: row.qualifying_time,
-    } : undefined,
-    Sprint: row.sprint_date ? {
-      date: row.sprint_date,
-      time: row.sprint_time,
-    } : undefined,
-    SprintQualifying: row.sq_date ? {
-      date: row.sq_date,
-      time: row.sq_time,
-    } : undefined,
-  };
-}
-
 export const GET: APIRoute = async ({ url, locals }) => {
   const seasonParam = url.searchParams.get("season") ?? "";
   const season = Number(seasonParam);
@@ -72,6 +32,12 @@ export const GET: APIRoute = async ({ url, locals }) => {
   const runtime = locals.runtime as { env: Env };
   const respond = (data: unknown, browserTtl = 300) => json(data, 200, browserTtl);
   const db = runtime.env.DB;
+  const respondRaces = (races: any[], source: string, browserTtl = 300) => {
+    if (season === 2027 && races.length < calendar2027.races.length) {
+      return respond({ source: "official_calendar", races: calendar2027.races }, browserTtl);
+    }
+    return respond({ source, races }, browserTtl);
+  };
 
   // 1. Try D1
   let cached: Awaited<ReturnType<typeof getScheduleFromDb>> = [];
@@ -81,29 +47,33 @@ export const GET: APIRoute = async ({ url, locals }) => {
     console.error("F1 schedule cache read failed:", error);
   }
   if (cached.length > 0) {
-    const fetchedAt = new Date(cached[0].fetched_at).getTime();
-    const age = Date.now() - fetchedAt;
-    if (age < SCHEDULE_TTL_MS) {
-      return respond({ source: "cache", races: cached.map(transformRace) });
+    if (cached.every(row => cacheAgeMs(row.fetched_at) < SCHEDULE_TTL_MS)) {
+      return respondRaces(cached.map(transformRace), "cache");
     }
   }
 
   // 2. Stale or missing — fetch Jolpica
   try {
     const races = await getSeasonRaces(season);
-    if (!races.length) {
-      if (cached.length > 0) return respond({ source: "stale_cache", races: cached.map(transformRace) }, 15);
+    // A partial response must not mix two calendar versions in D1.
+    if (!Array.isArray(races) || !races.length || races.length < cached.length ||
+        (season === 2027 && races.length < calendar2027.races.length) ||
+        !races.every((race, i) => Number(race?.season) === season && Number(race.round) === i + 1 &&
+          race.raceName && race.Circuit?.Location && Number.isFinite(Date.parse(race.date)))) {
+      if (cached.length > 0) return respondRaces(cached.map(transformRace), "stale_cache", 15);
+      if (season === 2027) return respondRaces([], "official_calendar");
       if (season <= new Date().getUTCFullYear()) return err("Schedule unavailable", 502);
-      return respond({ source: "upstream", races: [] }, 15);
+      return respondRaces([], "upstream", 15);
     }
     try {
       await upsertSchedule(db, races);
     } catch (error) {
       console.error("F1 schedule cache write failed:", error);
     }
-    return respond({ source: "upstream", races });
+    return respondRaces(races, "upstream");
   } catch (e) {
-    if (cached.length > 0) return respond({ source: "stale_cache", races: cached.map(transformRace) }, 15);
+    if (cached.length > 0) return respondRaces(cached.map(transformRace), "stale_cache", 15);
+    if (season === 2027) return respondRaces([], "official_calendar");
     return err("Failed to fetch schedule", 502);
   }
 };

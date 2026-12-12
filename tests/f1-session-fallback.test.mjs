@@ -8,7 +8,7 @@ async function loadModule(path) {
   const bundle = await build({ entryPoints: [path], bundle: true, platform: "node", format: "esm", write: false });
   return import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString("base64")}`);
 }
-const [{ GET }, { getOpenF1ClassificationFallback, getJolpicaRaceResults }, { setPendingSessionFallback, upsertSession }] = await Promise.all([
+const [{ GET }, { getOpenF1ClassificationFallback, getJolpicaRaceResults }, { setPendingSessionFallback, upsertSession, upsertStandings, getStandingsFromDb }] = await Promise.all([
   loadModule("src/pages/api/f1/session.ts"),
   loadModule("src/utils/f1/api.ts"),
   loadModule("src/utils/f1/db.ts"),
@@ -282,4 +282,13 @@ test("Jolpica race results preserve fastest-lap details and avoid a redundant fe
   assert.equal(feeds.requests.length, 1);
   row.FastestLap.rank = "2";
   assert.deepEqual((await getJolpicaRaceResults("2026", "16"))[0].FastestLap, { ...row.FastestLap, rank: "1" });
+});
+
+test("a slower standings refresh cannot overwrite a newer completed round", async () => {
+  const db = makeDb();
+  await upsertStandings(db, 2026, "constructors", 23, [{ points: "736" }]);
+  await upsertStandings(db, 2026, "constructors", 22, [{ points: "700" }]);
+  const row = await getStandingsFromDb(db, 2026, "constructors");
+  assert.equal(row.after_round, 23);
+  assert.equal(JSON.parse(row.standings_json)[0].points, "736");
 });

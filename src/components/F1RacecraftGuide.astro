@@ -1,26 +1,25 @@
 ---
+import F1BackLink from "./F1BackLink.astro";
+import F1GuideNav from "./F1GuideNav.astro";
+import F1Undercut from "./F1Undercut.astro";
 interface Props { lang?: "en" | "el" }
 const { lang = "en" } = Astro.props;
 const isEl = lang === "el";
 
 const copy = isEl ? {
-  back: "Πίσω στη Formula",
-  eyebrow: "ΟΔΗΓΟΣ ΑΓΩΝΑ / 2026",
   title: "Πώς να διαβάζεις έναν αγώνα",
-  lead: "Ένας οδηγός μπορεί να χάσει θέση χωρίς να τον προσπεράσουν στην πίστα. Για να καταλάβεις πώς συμβαίνει αυτό, αξίζει να ξέρεις τι σημαίνουν τα ελαστικά, οι σημαίες και οι αποφάσεις στο pit wall.",
-  note: "Ένας πρακτικός οδηγός για το 2026 · ενημερώθηκε τον Σεπτέμβριο 2026",
+  lead: "Είσαι 1,4 δευτερόλεπτα πίσω. Μπαίνεις στα pits και ο μπροστινός σου μένει έξω για έναν ακόμη γύρο. Πόσο χρόνο πρέπει να κερδίσεις για να τον δεις στους καθρέφτες σου όταν βγει;",
   nav: ["Το τριήμερο", "Ελαστικά", "Σημαίες & SC", "Η στροφή", "Στρατηγική", "2026"],
-  chapters: ["01 / ΠΡΙΝ ΚΑΙ ΚΑΤΑ ΤΟΝ ΑΓΩΝΑ", "02 / ΣΤΗΝ ΠΙΣΤΑ", "03 / ΣΤΑ PITS", "04 / ΟΙ ΟΡΟΙ ΤΟΥ 2026"],
   weekendTitle: "Πώς κυλά το τριήμερο",
-  weekendIntro: "Στο συνηθισμένο πρόγραμμα υπάρχουν τρεις περίοδοι ελεύθερων δοκιμών, κατατακτήριες και, στο τέλος, το Grand Prix.",
+  weekendIntro: "Σε ένα συνηθισμένο τριήμερο οι ομάδες έχουν τρεις περιόδους δοκιμών. Με Sprint προλαβαίνουν μόνο μία.",
   weekend: [
-    ["Παρασκευή", "Δοκιμές", "Οι ομάδες ψάχνουν ρυθμίσεις και βλέπουν πόσο κρατούν τα ελαστικά σε μικρά και μεγάλα stints."],
-    ["Σάββατο", "Κατατακτήριες", "Στα Q1 και Q2 αποκλείονται κάθε φορά οι έξι πιο αργοί. Οι δέκα που μένουν παλεύουν για την pole στο Q3."],
+    ["Παρασκευή", "Δοκιμές", "Σε δύο περιόδους δοκιμών οι ομάδες ψάχνουν ρυθμίσεις και βλέπουν πόσο κρατούν τα ελαστικά σε μικρά και μεγάλα stints."],
+    ["Σάββατο", "Κατατακτήριες", "Μετά τις τρίτες δοκιμές, στα Q1 και Q2 αποκλείονται κάθε φορά οι έξι πιο αργοί. Οι δέκα που μένουν παλεύουν για την pole στο Q3."],
     ["Κυριακή", "Grand Prix", "Ο νικητής παίρνει 25 βαθμούς, ο δεύτερος 18. Βαθμολογούνται οι δέκα πρώτοι."],
   ],
-  sprint: "Σε τριήμερο Sprint υπάρχει μόνο μία περίοδος δοκιμών. Το Sprint έχει δικές του κατατακτήριες και δίνει 8 έως 1 βαθμούς στους οκτώ πρώτους· οι κανονικές κατατακτήριες εξακολουθούν να ορίζουν το grid της Κυριακής.",
+  sprint: "Την Παρασκευή, μετά τις δοκιμές, οι οδηγοί κάνουν κατατακτήριες για το Sprint του Σαββάτου. Οι οκτώ πρώτοι στο Sprint παίρνουν από 8 έως 1 βαθμό. Ακολουθούν οι κατατακτήριες για το Grand Prix.",
   raceFacts: [
-    ["PARC FERMÉ", "«Κλειστό πάρκο»: ελεγχόμενος χώρος της FIA αλλά και καθεστώς περιορισμών που ισχύει για τα μονοθέσια από την πρώτη έξοδό τους στις κατατακτήριες, ακόμη κι όταν βρίσκονται στο γκαράζ. Επιτρέπονται μόνο συγκεκριμένες εργασίες υπό επίβλεψη. Παράβαση των περιορισμών σημαίνει εκκίνηση από το pit lane."],
+    ["PARC FERMÉ", "Από την πρώτη έξοδο στις κατατακτήριες οι ομάδες επιτρέπεται να κάνουν μόνο συγκεκριμένες εργασίες στο μονοθέσιο. Αν αλλάξουν, για παράδειγμα, το στήσιμο της ανάρτησης χωρίς άδεια, ο οδηγός ξεκινά από το pit lane. Στα τριήμερα Sprint μπορούν να αλλάξουν το στήσιμο μετά το Sprint και πριν από τις κατατακτήριες του Grand Prix."],
     ["ΑΠΟΣΤΑΣΗ & ΧΡΟΝΟΣ", "Το Grand Prix διαρκεί τόσους γύρους όσοι χρειάζονται για να ξεπεραστούν τα 305 χλμ. Στο Μονακό το όριο είναι 260 χλμ. Η αγωνιστική δράση περιορίζεται στις δύο ώρες· μαζί με διακοπές, το συνολικό όριο είναι τρεις ώρες."],
     ["ΑΝ Ο ΑΓΩΝΑΣ ΔΙΑΚΟΠΕΙ", "Πλήρεις βαθμοί δίνονται από το 75% της προγραμματισμένης απόστασης και πάνω. Αν ο αγώνας λήξει νωρίτερα, ισχύουν μικρότερες κλίμακες βαθμών. Για οποιουσδήποτε βαθμούς χρειάζονται δύο συνεχόμενοι γύροι χωρίς Safety Car ή VSC. Το βροχερό Βελγικό GP του 2021 είναι το γνωστό ιστορικό παράδειγμα, με παλαιότερους κανόνες."],
     ["ΕΛΕΓΧΟΙ ΜΕΤΑ ΤΟΝ ΑΓΩΝΑ", "Η FIA κάνει βασικούς ελέγχους στα μονοθέσια κατά τη διάρκεια του τριημέρου. Μετά τον αγώνα επιλέγονται τυχαία ορισμένα μονοθέσια και εξαρτήματα για πρόσθετο τεχνικό έλεγχο· δεν ελέγχονται κάθε φορά όλα με τον ίδιο τρόπο."],
@@ -32,7 +31,7 @@ const copy = isEl ? {
     ["MEDIUM", "Μεσαίο", "Το κίτρινο· βρίσκεται ανάμεσα στα άλλα δύο σε πρόσφυση και αντοχή."],
     ["SOFT", "Μαλακό", "Το κόκκινο· συνήθως δίνει περισσότερο ρυθμό, αλλά φθείρεται νωρίτερα."],
   ],
-  tyreRange: "Όσο μεγαλώνει ο αριθμός, τόσο πιο μαλακή είναι η γόμα: η C1 είναι η σκληρότερη και η C5 η μαλακότερη της γκάμας του 2026. Η C6 ήταν η πιο μαλακή από τις έξι γόμες του 2025, αλλά δεν χρησιμοποιείται το 2026.",
+  tyreRange: "Όσο ανεβαίνει ο αριθμός, τόσο μαλακώνει η γόμα. Η C6 του 2025 έμεινε εκτός το 2026.",
   tyreExample: "Για παράδειγμα, αν επιλεγούν C1/C2/C3, το C3 είναι το κόκκινο soft. Με C3/C4/C5, το ίδιο C3 γίνεται το λευκό hard.",
   wetTyres: [
     ["INTERMEDIATE", "Ενδιάμεσο", "Πράσινο: για βρεγμένη πίστα χωρίς πολύ στάσιμο νερό."],
@@ -54,8 +53,8 @@ const copy = isEl ? {
     ["Καρό", "Τέλος της περιόδου ή του αγώνα."],
   ],
   neutralTitle: "VSC, Safety Car και επανεκκίνηση",
-  vsc: "Το Virtual Safety Car επιτρέπει να συνεχιστεί με ασφάλεια ο αγώνας μετά από ένα συμβάν, χωρίς να βγει στην πίστα το κανονικό Safety Car. Οι οδηγοί μειώνουν αμέσως ταχύτητα και ακολουθούν καθορισμένο ρυθμό, ώστε οι μεταξύ τους διαφορές να μένουν περίπου ίδιες. Οι προσπεράσεις απαγορεύονται. Το VSC μπορεί να λήξει σε οποιοδήποτε σημείο της πίστας· το Safety Car πρέπει πρώτα να επιστρέψει στα pits.",
-  safety: "Το Safety Car είναι το όχημα που βγαίνει όταν υπάρχει ατύχημα, άλλο εμπόδιο ή πολύ δύσκολες καιρικές συνθήκες. Οι οδηγοί κόβουν ταχύτητα και σχηματίζουν ουρά πίσω του, χωρίς προσπεράσεις. Οδηγεί τα μονοθέσια μέχρι να είναι ασφαλής η πίστα και επιστρέφει στα pits στο τέλος ενός γύρου, πριν επανέλθει ο κανονικός αγωνιστικός ρυθμός.",
+  vsc: "Με το Virtual Safety Car κάθε οδηγός βλέπει στο τιμόνι του πόσο πρέπει να κόψει. Οι διαφορές συνήθως μένουν περίπου ίδιες. Αν μπεις τότε στα pits, χάνεις λιγότερο χρόνο γιατί και οι υπόλοιποι κινούνται πιο αργά.",
+  safety: "Πίσω από το Safety Car τα μονοθέσια μαζεύονται το ένα πίσω από το άλλο. Τα δέκα δευτερόλεπτα που με κόπο έχτισες μπορεί να χαθούν μέσα σε έναν γύρο. Όταν το Safety Car μπει στα pits, περιμένεις να περάσεις τη γραμμή ελέγχου για να προσπεράσεις.",
   restart: "Μετά από κόκκινη σημαία ο αγώνας μπορεί να συνεχιστεί με standing restart: τα μονοθέσια πηγαίνουν ξανά στο grid και σβήνουν τα φώτα. Αν οι συνθήκες δεν το επιτρέπουν, υπάρχει rolling restart πίσω από το Safety Car. Αυτό διαφέρει από την απλή αποχώρηση του Safety Car, όπου δεν γίνεται νέα εκκίνηση από το grid.",
   extraFormation: "Αν χρειαστεί επιπλέον γύρος σχηματισμού πριν από την εκκίνηση, ο αγώνας μικραίνει κατά έναν γύρο για κάθε επιπλέον γύρο. Τα μονοθέσια έχουν ήδη καταναλώσει καύσιμο καλύπτοντάς τον.",
   penalties: "Τα όρια της πίστας και τα περιστατικά κρίνονται από τους αγωνοδίκες. Ένας χρόνος στις κατατακτήριες μπορεί να ακυρωθεί, ενώ στον αγώνα μπορεί να επιβληθεί χρονική ποινή ή ποινή διέλευσης από τα pits.",
@@ -84,7 +83,7 @@ const copy = isEl ? {
   diagram: { leader: "ΜΠΡΟΣΤΑ", chaser: "ΠΙΣΩ", pit: "PIT", track: "ΠΙΣΤΑ", fresh: "ΦΡΕΣΚΑ", laps: ["ΓΥΡΟΣ 18", "ΓΥΡΟΣ 19", "ΓΥΡΟΣ 20", "ΓΥΡΟΣ 21"] },
   strategyNote: "Το «κέρδος» εξαρτάται από τη φθορά, τον χρόνο που χάνεται στο pit lane, την κίνηση και τη θερμοκρασία των νέων ελαστικών. Κανένα τέχνασμα δεν εγγυάται προσπέρασμα.",
   newTitle: "Τι άλλαξε στην ορολογία το 2026",
-  newIntro: "Το DRS ανήκει στην προηγούμενη εποχή. Τα μονοθέσια του 2026 χρησιμοποιούν κινητά αεροδυναμικά στοιχεία και περισσότερη ηλεκτρική ισχύ, οπότε θα ακούσεις άλλες τρεις λέξεις:",
+  newIntro: "Το 2026 έφυγε το DRS. Τι ανοίγει πια στις ευθείες και τι πατάει ο οδηγός για να προσπεράσει;",
   newTerms: [
     ["Active aero", "Οι εμπρός και πίσω αεροτομές αλλάζουν θέση ανάμεσα σε ρύθμιση για στροφές και ρύθμιση χαμηλής αντίστασης στις επιτρεπόμενες ευθείες."],
     ["Overtake Mode", "Επιπλέον ηλεκτρική ενέργεια για τον οδηγό που βρίσκεται αρκετά κοντά στο προπορευόμενο μονοθέσιο στο σημείο μέτρησης."],
@@ -104,27 +103,24 @@ const copy = isEl ? {
     ["EXH", "Σετ εξατμίσεων", "4"],
     ["MGU-K", "Ηλεκτροκινητήρες / γεννήτριες", "3"],
     ["ES", "Μπαταρίες", "3"],
-    ["CE", "Μονάδες ηλεκτρονικού ελέγχου", "3"],
+    ["PU-CE", "Ηλεκτρονικές μονάδες ανά τύπο", "3"],
+    ["PU-ANC", "Βοηθητικά εξαρτήματα ανά τύπο", "6"],
   ],
   allocationsPenalty: "Η πρώτη επιπλέον μονάδα κάθε τύπου φέρνει ποινή 10 θέσεων στην εκκίνηση· οι επόμενες του ίδιου τύπου πέντε θέσεων. Οι ποινές αθροίζονται. Αν οι εκκρεμείς ποινές ξεπεράσουν τις 15 θέσεις, ο οδηγός ξεκινά πίσω από τους υπόλοιπους οδηγούς που κατατάχθηκαν.",
 } : {
-  back: "Back to Formula",
-  eyebrow: "RACE FIELD GUIDE / 2026",
   title: "How to read an F1 race",
-  lead: "A driver can lose a place without being passed on track. To see how, it helps to know what the tyres, flags and pit wall decisions actually mean.",
-  note: "A practical guide for 2026 · updated September 2026",
+  lead: "You’re 1.4 seconds behind. You pit. The driver ahead stays out for one more lap. How much time do you need to find on fresh tyres to see them in your mirrors when they come out?",
   nav: ["The weekend", "Tyres", "Flags & SC", "The corner", "Strategy", "2026"],
-  chapters: ["01 / BEFORE AND DURING THE RACE", "02 / ON TRACK", "03 / IN THE PITS", "04 / THE 2026 TERMS"],
   weekendTitle: "How the weekend works",
-  weekendIntro: "The usual schedule has three practice sessions, qualifying and then the Grand Prix.",
+  weekendIntro: "Teams get three practice sessions on a regular weekend. On a Sprint weekend they get just one.",
   weekend: [
-    ["Friday", "Practice", "Teams try setup changes and see how the tyres last over short and long runs."],
-    ["Saturday", "Qualifying", "The slowest six go out after Q1 and another six after Q2. The remaining ten fight for pole in Q3."],
+    ["Friday", "Practice", "Friday has two sessions. Teams try setup changes and see how the tyres last over short and long runs."],
+    ["Saturday", "Qualifying", "After final practice, the slowest six go out after Q1 and another six after Q2. The remaining ten fight for pole in Q3."],
     ["Sunday", "Grand Prix", "The winner gets 25 points, second place gets 18, and points go down to tenth."],
   ],
-  sprint: "A Sprint weekend has only one practice session. The Sprint has its own qualifying and awards 8 to 1 points to the top eight; regular qualifying still sets Sunday's grid.",
+  sprint: "Friday practice leads straight into Sprint Qualifying. On Saturday the top eight in the Sprint score from eight points down to one. Qualifying for the Grand Prix follows later that day.",
   raceFacts: [
-    ["PARC FERMÉ", "French for ‘closed park’: both an FIA-controlled area and a set of restrictions that apply once a car first leaves the pits in qualifying, even when it is in the garage. Only specified work is allowed under supervision. Breaking the restrictions means a pit-lane start."],
+    ["PARC FERMÉ", "Once a car leaves the pits in qualifying, the team can only carry out specific work. An unauthorised change to the suspension setup, for example, means a pit-lane start. On Sprint weekends teams can adjust the setup again between the Sprint and Grand Prix qualifying."],
     ["DISTANCE & CLOCK", "A Grand Prix runs for the fewest whole laps that exceed 305 km, or 260 km at Monaco. Racing is limited to two hours; suspensions can extend the total race duration to three hours."],
     ["IF THE RACE ENDS EARLY", "Full points apply once the leader completes 75% of the scheduled distance. A shorter race uses a reduced points scale, and no points are awarded without two consecutive laps outside Safety Car or VSC conditions. Rain-shortened Belgium 2021 is the famous historical example, though the points rules have since changed."],
     ["POST-RACE CHECKS", "The FIA performs standard checks during the weekend. After the race, some cars and components are randomly selected for additional technical checks; every car does not receive the same detailed inspection each time."],
@@ -136,7 +132,7 @@ const copy = isEl ? {
     ["MEDIUM", "Medium", "The yellow tyre. Sits between the other two for grip and life."],
     ["SOFT", "Soft", "The red tyre. Usually quicker, but it wears sooner."],
   ],
-  tyreRange: "The higher the number, the softer the compound: C1 is the hardest and C5 the softest in the 2026 range. C6 was the softest of six compounds in 2025, but it is not used in 2026.",
+  tyreRange: "Higher numbers mean softer tyres. Pirelli dropped the C6 after 2025.",
   tyreExample: "For example: with C1/C2/C3 selected, C3 is the red soft. With C3/C4/C5 selected, that same C3 is the white hard.",
   wetTyres: [
     ["INTERMEDIATE", "Intermediate", "Green: for a wet track without much standing water."],
@@ -158,8 +154,8 @@ const copy = isEl ? {
     ["Chequered", "The session or race is over."],
   ],
   neutralTitle: "VSC, Safety Car and restarts",
-  vsc: "Virtual Safety Car. It keeps the race running safely after an incident without sending a physical car onto the track. Drivers slow immediately and follow a set pace, so the gaps between them generally remain. Overtaking is forbidden. Race Control can end the VSC anywhere on the circuit; a physical Safety Car must return to the pits first.",
-  safety: "A vehicle sent out for an accident, another hazard or extreme weather. Drivers slow down and queue behind it at reduced speed, with no overtaking. It leads the field until the track is safe, then returns to the pits at the end of a lap before normal racing speed resumes.",
+  vsc: "Under a Virtual Safety Car, each driver has to stay above a minimum time through each marshalling sector. The gaps usually hold. A pit stop costs less race time because everyone on track has slowed down.",
+  safety: "The field queues behind the Safety Car. A ten-second lead can disappear in a lap. When the Safety Car pulls in, drivers generally have to wait until they cross the control line to overtake.",
   restart: "After a red flag, Race Control can choose a standing restart: the cars return to the grid and the lights go out again. If conditions make that unsuitable, they can use a rolling restart behind the Safety Car. An ordinary Safety Car withdrawal does not send the field back to the grid.",
   extraFormation: "If another formation lap is needed before the start, the scheduled race loses one lap for each extra formation lap. The cars have already burned fuel covering it.",
   penalties: "Stewards judge track limits and incidents. A qualifying lap can be deleted; a race infringement can bring a time penalty or a drive-through.",
@@ -188,7 +184,7 @@ const copy = isEl ? {
   diagram: { leader: "AHEAD", chaser: "BEHIND", pit: "PIT", track: "TRACK", fresh: "FRESH", laps: ["LAP 18", "LAP 19", "LAP 20", "LAP 21"] },
   strategyNote: "The gain depends on tyre wear, time lost in the pit lane, traffic and how quickly new tyres warm up. Neither move guarantees a pass.",
   newTitle: "The 2026 terms worth knowing",
-  newIntro: "DRS is gone. The 2026 cars have movable wing elements and more electric power, so the radio and commentary now use these terms:",
+  newIntro: "DRS disappeared in 2026. So what opens on the straights, and what can a driver use to pass?",
   newTerms: [
     ["Active aero", "Front and rear wings switch between corner and lower-drag straight settings in permitted sections."],
     ["Overtake Mode", "Extra electrical energy for a driver close enough to the car ahead at the detection point."],
@@ -208,7 +204,8 @@ const copy = isEl ? {
     ["EXH", "Exhaust sets", "4"],
     ["MGU-K", "Motor-generator units", "3"],
     ["ES", "Energy stores", "3"],
-    ["CE", "Control electronics", "3"],
+    ["PU-CE", "Control electronics per type", "3"],
+    ["PU-ANC", "Ancillary components per type", "6"],
   ],
   allocationsPenalty: "The first extra unit of each type costs 10 grid places; further extras of the same type cost five each. Penalties add together. Once a driver's unserved grid penalties exceed 15 places, they start behind the other classified drivers.",
 };
@@ -216,37 +213,33 @@ const copy = isEl ? {
 const navIds = ["weekend", "tyres", "flags", "corner", "strategy", "new-2026"];
 ---
 
-<article class="field-guide">
+<article class="field-guide mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
   <header class="guide-hero">
-    <div class="hero-inner">
-      <a class="back-link" href={isEl ? "/el/formula/" : "/formula/"}>← {copy.back}</a>
-      <p class="eyebrow">{copy.eyebrow}</p>
-      <h1>{copy.title}</h1>
+    <div>
+      <F1BackLink lang={lang} />
+      <h1 class="text-4xl font-bold">{copy.title}</h1>
       <p class="hero-lead">{copy.lead}</p>
-      <p class="hero-note">{copy.note}</p>
-      <div class="hero-turn" aria-hidden="true"><span>01</span><svg viewBox="0 0 330 210"><path d="M-15 44 H128 Q262 44 262 170 V225" fill="none" stroke="currentColor" stroke-width="22"/><path d="M-15 44 H128 Q262 44 262 170 V225" fill="none" stroke="#f6efe4" stroke-width="2" stroke-dasharray="12 12"/></svg><span>02</span></div>
+      <a class="strategy-link" href="#strategy">{copy.strategyTitle} →</a>
     </div>
+    <F1Undercut lang={lang} />
   </header>
 
-  <nav class="guide-contents" aria-label={isEl ? "Περιεχόμενα άρθρου" : "Article contents"}>
-    <div>{copy.nav.map((label, index) => <a href={`#${navIds[index]}`}><span>{String(index + 1).padStart(2, "0")}</span>{label}</a>)}</div>
-  </nav>
+  <F1GuideNav lang={lang} ids={navIds} labels={copy.nav} />
 
   <div class="guide-body">
-    <p class="chapter">{copy.chapters[0]}</p>
     <section id="weekend" class="guide-section">
       <div class="section-head"><h2>{copy.weekendTitle}</h2><p>{copy.weekendIntro}</p></div>
       <div class="weekend-grid">
-        {copy.weekend.map(([day, title, description], index) => <div class="weekend-card"><span class="card-index">0{index + 1} / {day}</span><h3>{title}</h3><p>{description}</p></div>)}
+        {copy.weekend.map(([day, title, description]) => <div class="weekend-card"><span class="card-index">{day}</span><h3>{title}</h3><p>{description}</p></div>)}
       </div>
-      <aside class="sprint-note"><strong>SPRINT ↗</strong><p>{copy.sprint}</p></aside>
+      <aside class="sprint-note"><strong>Sprint</strong><p>{copy.sprint}</p></aside>
       <div class="race-facts">{copy.raceFacts.map(([title, description]) => <div><strong>{title}</strong><p>{description}</p></div>)}</div>
     </section>
 
     <section id="tyres" class="guide-section split-section">
       <div class="section-head"><h2>{copy.tyresTitle}</h2><p>{copy.tyresIntro}</p></div>
       <div class="tyre-panel">
-        <div class="compound-range" aria-label={copy.tyreRange}><span>C1</span><span>C2</span><span>C3</span><span>C4</span><span>C5</span><span class="historical-compound">C6<small>2025</small></span></div>
+        <div class="compound-range" aria-label={copy.tyreRange}><span>C1</span><span>C2</span><span>C3</span><span>C4</span><span>C5</span></div>
         <p class="range-note">{copy.tyreRange}</p>
         <div class="tyre-grid">
           {copy.tyres.map(([code, name, description], index) => <div class="tyre-item"><span class={`tyre tyre-${index}`} aria-hidden="true"><i></i></span><span class="tyre-code">{code}</span><h3>{name}</h3><p>{description}</p></div>)}
@@ -279,7 +272,6 @@ const navIds = ["weekend", "tyres", "flags", "corner", "strategy", "new-2026"];
       <p class="penalty-note"><strong>↯</strong> {copy.penalties}</p>
     </section>
 
-    <p class="chapter">{copy.chapters[1]}</p>
     <section id="corner" class="guide-section corner-section">
       <div class="section-head"><h2>{copy.apexTitle}</h2><p>{copy.apexIntro}</p></div>
       <div class="trajectory-explorer">
@@ -293,15 +285,15 @@ const navIds = ["weekend", "tyres", "flags", "corner", "strategy", "new-2026"];
           <path d="M0 50 H340 Q620 50 620 330 V430 H470 V330 Q470 200 340 200 H0 Z" fill="url(#asphalt-grain)"/>
           <path d="M0 50 H340 Q620 50 620 330 V430 M0 200 H340 Q470 200 470 330 V430" fill="none" stroke="#e7ded0" stroke-width="5"/>
           <path d="M0 125 H340 Q545 125 545 330 V430" fill="none" stroke="#b6b0a7" stroke-width="2" stroke-dasharray="8 13"/>
-          <path d="M40 82 C250 82 520 220 580 385" fill="none" stroke="#f2443b" stroke-width="6" stroke-linecap="round"/>
-          <path class="trajectory-alt trajectory-late" d="M40 78 C340 78 480 190 520 385" aria-hidden="true"/>
-          <path class="trajectory-alt trajectory-understeer" d="M366 172 C480 170 635 175 600 365" aria-hidden="true"/>
-          <path class="trajectory-alt trajectory-oversteer" d="M451 226 C465 245 535 275 515 385" aria-hidden="true"/>
+          <path d="M40 82 C225 82 363 138 451 226 S580 350 580 385" fill="none" stroke="#f2443b" stroke-width="6" stroke-linecap="round"/>
+          <path class="trajectory-alt trajectory-late" d="M40 78 C320 78 415 164 466 248 S520 350 520 385" aria-hidden="true"/>
+          <path class="trajectory-alt trajectory-understeer" d="M40 82 C225 82 363 138 435 180 S598 250 600 365" aria-hidden="true"/>
+          <path class="trajectory-alt trajectory-oversteer" d="M40 82 C225 82 363 138 451 226 C465 245 535 275 515 385" aria-hidden="true"/>
           <circle cx="451" cy="226" r="7" fill="#f2443b" stroke="#fff" stroke-width="2"/>
           <circle class="trajectory-alt trajectory-late trajectory-point" cx="466" cy="248" r="6" aria-hidden="true"/>
           <g class="apex-leader-halos" fill="none" stroke-width="5"><line x1="130" y1="82" x2="130" y2="245"/><line x1="451" y1="226" x2="350" y2="312"/><line x1="580" y1="350" x2="635" y2="350"/></g>
           <g class="apex-leaders" fill="none" stroke-width="2"><line x1="130" y1="82" x2="130" y2="245"/><line x1="451" y1="226" x2="350" y2="312"/><line x1="580" y1="350" x2="635" y2="350"/></g>
-          <text x="55" y="270">01 · {copy.apexLabels[0]}</text><text x="270" y="340">02 · {copy.apexLabels[1]}</text><text x="635" y="330">03 · {copy.apexLabels[2]}</text>
+          <text x="55" y="270">01 · {copy.apexLabels[0]}</text><text x="270" y="340">02 · {copy.apexLabels[1]}</text><text x="745" text-anchor="end" y="330">03 · {copy.apexLabels[2]}</text>
         </svg>
         <figcaption>{copy.apexCaption}</figcaption>
       </figure>
@@ -311,7 +303,6 @@ const navIds = ["weekend", "tyres", "flags", "corner", "strategy", "new-2026"];
       <div class="terms-grid">{copy.lineTerms.map(([term, description]) => <div><h3>{term}</h3><p>{description}</p></div>)}</div>
     </section>
 
-    <p class="chapter">{copy.chapters[2]}</p>
     <section id="strategy" class="guide-section strategy-section">
       <div class="section-head"><h2>{copy.strategyTitle}</h2><p>{copy.strategyIntro}</p></div>
       <div class="strategy-grid">
@@ -329,68 +320,67 @@ const navIds = ["weekend", "tyres", "flags", "corner", "strategy", "new-2026"];
       <p class="strategy-footnote">{copy.strategyNote}</p>
     </section>
 
-    <p class="chapter">{copy.chapters[3]}</p>
     <section id="new-2026" class="guide-section new-section">
       <div class="section-head"><h2>{copy.newTitle}</h2><p>{copy.newIntro}</p></div>
       <div class="new-terms">{copy.newTerms.map(([term, description], index) => <div><span>0{index + 1}</span><h3>{term}</h3><p>{description}</p></div>)}</div>
       <div class="more-terms"><h3>{copy.moreTermsTitle}</h3><div class="new-terms">{copy.moreTerms.map(([term, description], index) => <div><span>0{index + 4}</span><h3>{term}</h3><p>{description}</p></div>)}</div></div>
       <div class="allocations"><div class="allocation-head"><h3>{copy.allocationsTitle}</h3><p>{copy.allocationsIntro}</p></div><div class="allocation-grid">{copy.allocations.map(([code, name, count]) => <div><strong>{count}</strong><span>{code}</span><p>{name}</p></div>)}</div><p class="allocation-penalty">{copy.allocationsPenalty}</p></div>
     </section>
+    <footer>
+      <a href="https://www.fia.com/regulation/category/110">{isEl ? "Κανονισμοί της FIA" : "FIA regulations"} ↗</a>
+      <a href={isEl ? "/el/formula/2026-season/" : "/formula/2026-season/"}>{isEl ? "Η ανασκόπηση του 2026" : "2026 season review"} →</a>
+    </footer>
   </div>
 </article>
 
+
 <style>
-  .field-guide { --paper: #f7f5ef; --ink: #1b211d; --muted: #444d45; --line: #b9c0b6; --accent: #a8221b; --comparison: #126d8a; --panel: #fffefa; --hero-bg: #e8ebe4; --hero-ink: #172019; --hero-lead: #344037; --hero-note: #505b52; --hero-pattern: #1720190c; --callout: #e9eee7; --callout-ink: #202a23; --figure-bg: #e9ede7; --figure-caption: #414b42; --figure-leader: #485249; --diagram-cell: #dce3db; --diagram-ink: #1b211d; color: var(--ink); background: var(--paper); font-family: "Avenir Next", "Helvetica Neue", sans-serif; }
-  :global(.dark) .field-guide { --paper: #111512; --ink: #f5f5ef; --muted: #d0d6cd; --line: #576158; --accent: #ff8a7d; --comparison: #8fd7ee; --panel: #1c231e; --hero-bg: #171b18; --hero-ink: #f8f5ed; --hero-lead: #e1e8de; --hero-note: #b5c0b3; --hero-pattern: #ffffff0b; --callout: #252e27; --callout-ink: #f1f4ec; --figure-bg: #202923; --figure-caption: #d0d9cd; --figure-leader: #f8f0e5; --diagram-cell: #303a32; --diagram-ink: #f1f4ec; }
-  .guide-hero { position: relative; overflow: hidden; color: var(--hero-ink); background: var(--hero-bg); }
-  .guide-hero::before { content: ""; position: absolute; inset: 0; opacity: .7; background: repeating-linear-gradient(132deg, transparent 0 23px, var(--hero-pattern) 24px, transparent 25px), radial-gradient(circle at 83% 18%, #d7241917, transparent 35%); pointer-events: none; }
-  .hero-inner { position: relative; width: min(1180px, calc(100% - 2.5rem)); min-height: 36rem; margin: auto; padding: 2rem 0 5rem; }
-  .back-link { color: var(--hero-lead); font-size: .8rem; font-weight: 800; letter-spacing: .05em; text-decoration: none; text-transform: uppercase; }
-  .back-link:hover { color: var(--accent); }
-  .eyebrow, .chapter { color: var(--accent); font-size: .69rem; font-weight: 900; letter-spacing: .19em; text-transform: uppercase; }
-  .eyebrow { margin: 6rem 0 1rem; }
-  h1, h2, h3, p { margin-top: 0; }
-  h1 { position: relative; z-index: 1; margin-bottom: 2rem; font-family: "Arial Narrow", "Avenir Next Condensed", sans-serif; font-size: clamp(3.5rem, 7vw, 7rem); font-style: italic; font-weight: 900; letter-spacing: -.075em; line-height: .9; text-transform: uppercase; }
-  .hero-lead { position: relative; z-index: 1; max-width: 54rem; margin-bottom: 1.5rem; color: var(--hero-lead); font-size: clamp(1.05rem, 1.8vw, 1.23rem); line-height: 1.6; }
-  .hero-note { position: relative; z-index: 1; color: var(--hero-note); font-size: .8rem; letter-spacing: .04em; }
-  .hero-turn { position: absolute; right: -2rem; bottom: 0; display: flex; align-items: center; width: 35%; height: 70%; opacity: .24; color: #c52b22; transform: rotate(-10deg); }
-  .hero-turn svg { width: 100%; height: 100%; }
-  .hero-turn span { position: absolute; left: 0; top: 25%; color: var(--hero-ink); font-size: .7rem; font-weight: 900; }
-  .hero-turn span:last-child { left: auto; right: 0; top: 75%; }
-  .guide-contents { position: sticky; top: 0; z-index: 30; overflow-x: auto; color: #fff9f3; background: #a51d16; box-shadow: 0 .3rem .8rem #0003; }
-  .guide-contents > div { display: flex; width: min(1180px, calc(100% - 2.5rem)); min-width: max-content; margin: auto; }
-  .guide-contents a { display: flex; gap: .55rem; align-items: center; min-height: 3.2rem; padding: 0 1.2rem; border-right: 1px solid #ffffff55; color: inherit; font-size: .8rem; font-weight: 800; text-decoration: none; white-space: nowrap; }
-  .guide-contents a:first-child { border-left: 1px solid #ffffff55; }
-  .guide-contents a:hover, .guide-contents a:focus-visible { background: #74120e; }
-  .guide-contents span { color: #fff2e6; font-size: .68rem; }
-  .guide-body { width: min(1180px, calc(100% - 2.5rem)); margin: auto; padding: 5rem 0 6rem; }
-  .chapter { margin: 1rem 0 1.2rem; padding-top: 2rem; border-top: 1px solid var(--line); }
-  .guide-section { margin-bottom: 6rem; scroll-margin-top: 5rem; }
-  .section-head { display: grid; gap: .85rem; margin-bottom: 2.2rem; }
-  h2 { margin-bottom: 0; font-family: "Arial Narrow", "Avenir Next Condensed", sans-serif; font-size: clamp(2.55rem, 4.2vw, 4rem); font-style: italic; font-weight: 900; letter-spacing: -.055em; line-height: 1; text-transform: uppercase; }
-  .section-head p { max-width: 65rem; margin: 0; color: var(--muted); font-size: 1.07rem; line-height: 1.65; }
-  h3 { font-family: "Arial Narrow", "Avenir Next Condensed", sans-serif; font-size: 1.55rem; font-style: italic; font-weight: 900; letter-spacing: -.035em; text-transform: uppercase; }
+
+  .field-guide {
+    --paper: #fff; --ink: #111827; --muted: #475569; --line: #e2e8f0;
+    --accent: #b91c1c; --comparison: #0369a1; --panel: #f8fafc;
+    --callout: #f1f5f9; --figure-bg: #f1f5f9; --diagram-cell: #e2e8f0;
+  }
+  :global(.dark) .field-guide {
+    --paper: #0f172a; --ink: #f1f5f9; --muted: #cbd5e1; --line: #334155;
+    --accent: #fca5a5; --comparison: #7dd3fc; --panel: #1e293b;
+    --callout: #1e293b; --figure-bg: #1e293b; --diagram-cell: #334155;
+  }
+  .guide-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center; margin-bottom: 2rem; }
+  .strategy-link, footer a { font-size: .9rem; font-weight: 600; color: var(--comparison); }
+  a:hover { text-decoration: underline; }
+  h1 { margin: 1rem 0; letter-spacing: -.035em; text-wrap: balance; }
+  .hero-lead { color: var(--muted); line-height: 1.7; margin-bottom: 1rem; font-size: 1.08rem; }
+  .guide-section { margin: 2.5rem 0 4rem; scroll-margin-top: 5rem; }
+  .section-head { margin-bottom: 1.35rem; }
+  h2 { font-size: clamp(1.55rem, 3vw, 1.9rem); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
+  .section-head p { max-width: 76ch; margin-top: .6rem; color: var(--muted); line-height: 1.7; }
+  h3 { font-size: 1.25rem; line-height: 1.3; font-weight: 700; }
+  footer { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; padding: 1.5rem 0; border-top: 1px solid var(--line); }
+  .weekend-grid, .flag-list, .allocation-grid { overflow: hidden; }
+  .weekend-grid, .tyre-panel, .flag-list, .strategy-card, .allocations, .apex-figure, .race-facts > div, .new-terms > div, .control-grid > div, .sprint-note { border-radius: .75rem; }
+  .trajectory-controls span, .selection-map > div, .compound-range span, .lap-row span { border-radius: .4rem; }
   .weekend-grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); background: var(--panel); }
-  .weekend-card { min-height: 15rem; padding: 1.5rem; }
+  .weekend-card { padding: 1.5rem; }
   .weekend-card + .weekend-card { border-left: 1px solid var(--line); }
-  .card-index { color: var(--accent); font-size: .65rem; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
-  .weekend-card h3 { margin: 3rem 0 .6rem; }
+  .card-index { color: var(--accent); font-size: .65rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+  .weekend-card h3 { margin: .5rem 0 .6rem; }
   .weekend-card p, .tyre-item p, .terms-grid p, .strategy-card p, .new-terms p { color: var(--muted); font-size: .98rem; line-height: 1.6; }
-  .sprint-note { display: flex; gap: 1.5rem; align-items: baseline; margin-top: .8rem; padding: 1.1rem 1.5rem; border-left: 4px solid var(--accent); color: var(--callout-ink); background: var(--callout); }
+  .sprint-note { display: flex; gap: 1.5rem; align-items: baseline; margin-top: .8rem; padding: 1.1rem 1.5rem; border-left: 4px solid var(--accent); color: var(--ink); background: var(--callout); }
   .sprint-note strong { flex: 0 0 auto; color: var(--accent); font-size: .8rem; letter-spacing: .1em; }
   .sprint-note p { margin: 0; font-size: .96rem; line-height: 1.6; }
   .race-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
-  .race-facts > div { padding: 1.25rem; border-top: 3px solid var(--accent); background: var(--panel); }
+  .race-facts > div { padding: 1.25rem; border: 1px solid var(--line); background: var(--panel); }
   .race-facts strong { display: block; margin-bottom: .75rem; color: var(--accent); font-size: .75rem; letter-spacing: .12em; }
   .race-facts p { margin: 0; color: var(--muted); font-size: .96rem; line-height: 1.6; }
-  .tyre-panel { padding: 2rem; border: 1px solid var(--line); background: var(--panel); }
-  .compound-range { display: grid; grid-template-columns: repeat(6, 1fr); gap: .3rem; max-width: 42rem; }
-  .compound-range span { padding: .75rem .2rem; border: 1px solid var(--line); color: var(--ink); background: #eef1eb; font-family: "Arial Narrow", "Avenir Next Condensed", sans-serif; font-size: 1.2rem; font-style: italic; font-weight: 900; text-align: center; }
-  .compound-range span:nth-child(2) { background: #e5eae2; } .compound-range span:nth-child(3) { background: #dae2d8; } .compound-range span:nth-child(4) { background: #ccd7ca; } .compound-range span:nth-child(5) { background: #bdcbbb; }
-  :global(.dark) .compound-range span { background: #28312a; }
-  :global(.dark) .compound-range span:nth-child(2) { background: #303a32; } :global(.dark) .compound-range span:nth-child(3) { background: #39453c; } :global(.dark) .compound-range span:nth-child(4) { background: #425044; } :global(.dark) .compound-range span:nth-child(5) { background: #4c5b4e; }
-  .compound-range .historical-compound { display: flex; gap: .2rem; align-items: baseline; justify-content: center; color: var(--muted); border: 1px dashed var(--line); background: var(--paper); }
-  .historical-compound small { font-family: "Avenir Next", sans-serif; font-size: .48rem; font-style: normal; letter-spacing: .08em; }
+  .tyre-panel { padding: clamp(.85rem, 3vw, 2rem); border: 1px solid var(--line); background: var(--panel); }
+  .compound-range { display: grid; grid-template-columns: repeat(5, 1fr); gap: .3rem; max-width: 42rem; }
+  .compound-range span { padding: .65rem; background: var(--diagram-cell); text-align: center; font-weight: 700; }
+  .compound-range span:nth-child(n+2) { background: color-mix(in srgb, var(--comparison) var(--amount), var(--diagram-cell)); }
+  .compound-range span:nth-child(2) { --amount: 7%; }
+  .compound-range span:nth-child(3) { --amount: 14%; }
+  .compound-range span:nth-child(4) { --amount: 21%; }
+  .compound-range span:nth-child(5) { --amount: 28%; }
   .range-note { margin: .8rem 0 2rem; color: var(--muted); font-size: .92rem; line-height: 1.6; }
   .tyre-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
   .tyre-item { display: flex; flex-direction: column; align-items: flex-start; }
@@ -398,7 +388,7 @@ const navIds = ["weekend", "tyres", "flags", "corner", "strategy", "new-2026"];
   .tyre i { display: block; width: 2.3rem; height: 2.3rem; border: 2px solid #777; border-radius: 50%; background: #282b2a; }
   .tyre-1 { border-color: #eedb62; } .tyre-2 { border-color: #d8251e; }
   .tyre-3 { border-color: #37a95f; } .tyre-4 { border-color: #438dda; }
-  .tyre-code { color: var(--accent); font-size: .7rem; font-weight: 900; letter-spacing: .12em; }
+  .tyre-code { color: var(--accent); font-size: .7rem; font-weight: 700; letter-spacing: .12em; }
   .tyre-item h3 { margin: .25rem 0 .5rem; }
   .tyre-item p { margin-bottom: 0; }
   .wet-tyres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.8rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
@@ -408,8 +398,8 @@ const navIds = ["weekend", "tyres", "flags", "corner", "strategy", "new-2026"];
   .wet-tyre-item .tyre-code { align-self: end; }
   .selection-map { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: 1.8rem; }
   .selection-map > div { display: grid; grid-template-columns: 5.2rem repeat(3, 1fr); gap: .25rem; align-items: center; padding: .45rem; border: 1px solid var(--line); }
-  .selection-map small { color: var(--muted); font-size: .7rem; font-weight: 900; letter-spacing: .07em; }
-  .selection-map span { padding: .4rem .2rem; border-bottom: 4px solid; color: var(--ink); background: var(--paper); font-size: .9rem; font-weight: 900; text-align: center; }
+  .selection-map small { color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .07em; }
+  .selection-map span { padding: .4rem .2rem; border-bottom: 4px solid; color: var(--ink); background: var(--paper); font-size: .9rem; font-weight: 700; text-align: center; }
   .selection-map .selected-hard { border-color: #d9d6d0; } .selection-map .selected-medium { border-color: #e7c946; } .selection-map .selected-soft { border-color: #d8251e; }
   .example-note { margin: .8rem 0 0; padding: .9rem 1rem; border-left: 3px solid var(--accent); color: var(--ink); background: var(--paper); font-size: .98rem; font-weight: 600; line-height: 1.6; }
   .rule-note { display: flex; gap: 1rem; margin: 1.2rem 0 0; color: var(--muted); font-size: .98rem; line-height: 1.6; }
@@ -421,7 +411,7 @@ const navIds = ["weekend", "tyres", "flags", "corner", "strategy", "new-2026"];
   .double-flag { grid-row: span 2; display: flex; gap: .25rem; }
   .double-flag .flag { grid-row: auto; }
   .flag-1, .flag-2 { background: #f4d538; } .flag-3 { background: #e10600; } .flag-4 { background: #2576db; }
-  .flag-5 { background: #f5f2eb; border: 1px solid #777; } .flag-6 { background: repeating-linear-gradient(0deg, #e6c53b 0 4px, #d8251e 4px 8px); }
+  .flag-5 { background: #f5f2eb; border: 1px solid #777; } .flag-6 { background: repeating-linear-gradient(90deg, #e6c53b 0 4px, #d8251e 4px 8px); }
   .flag-7 { background: linear-gradient(135deg, #111 0 50%, #faf8f0 50%); border: 1px solid #777; }
   .flag-8 { background: radial-gradient(circle, #ee8728 0 35%, #111 37%); border: 1px solid #777; }
   .flag-9 { background: #111; border: 1px solid #777; }
@@ -432,8 +422,8 @@ const navIds = ["weekend", "tyres", "flags", "corner", "strategy", "new-2026"];
   .race-control { margin-top: 3rem; }
   .race-control > h3 { margin-bottom: 1rem; font-size: clamp(1.8rem, 3vw, 2.6rem); }
   .control-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  .control-grid > div { padding: 1.4rem; border: 1px solid var(--line); border-top: 3px solid var(--accent); color: var(--ink); background: var(--panel); }
-  .control-grid span { color: var(--accent); font-size: .78rem; font-weight: 900; letter-spacing: .1em; }
+  .control-grid > div { padding: 1.4rem; border: 1px solid var(--line); color: var(--ink); background: var(--panel); }
+  .control-grid span { color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .1em; }
   .control-grid p { margin: .75rem 0 0; color: var(--muted); font-size: .98rem; line-height: 1.65; }
   .restart-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
   .restart-notes p { margin: 0; padding-left: 1rem; border-left: 2px solid var(--accent); color: var(--muted); font-size: .96rem; line-height: 1.65; }
@@ -441,7 +431,7 @@ const navIds = ["weekend", "tyres", "flags", "corner", "strategy", "new-2026"];
   .penalty-note { margin: 1.6rem 0 0; color: var(--muted); font-size: .95rem; line-height: 1.6; }
   .penalty-note strong { color: var(--accent); }
   .trajectory-controls { min-width: 0; margin: 0 0 1rem; padding: 0; border: 0; }
-  .trajectory-controls legend { margin-bottom: .65rem; color: var(--muted); font-size: .76rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+  .trajectory-controls legend { margin-bottom: .65rem; color: var(--muted); font-size: .76rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
   .trajectory-controls > div { display: flex; flex-wrap: wrap; gap: .5rem; }
   .trajectory-controls label { position: relative; cursor: pointer; }
   .trajectory-controls input { position: absolute; width: 1px; height: 1px; opacity: 0; }
@@ -449,15 +439,15 @@ const navIds = ["weekend", "tyres", "flags", "corner", "strategy", "new-2026"];
   .trajectory-controls input:checked + span { border-color: var(--ink); color: var(--paper); background: var(--ink); }
   .trajectory-controls input:focus-visible + span { outline: 2px solid var(--comparison); outline-offset: 3px; }
   .apex-figure { margin: 0; padding: 1rem 1rem .8rem; color: var(--ink); background: var(--figure-bg); }
-  .apex-figure svg { display: block; width: 100%; height: auto; }
+  .apex-figure svg { display: block; width: 100%; max-width: 46rem; margin: auto; height: auto; }
   .apex-figure .trajectory-alt { opacity: 0; fill: none; stroke: var(--comparison); stroke-width: 4; stroke-dasharray: 10 8; stroke-linecap: round; transition: opacity .2s; }
   .apex-figure .trajectory-point { fill: var(--comparison); stroke: var(--figure-bg); stroke-width: 2; stroke-dasharray: none; }
   .trajectory-explorer:has(input[value="late"]:checked) .trajectory-late, .trajectory-explorer:has(input[value="understeer"]:checked) .trajectory-understeer, .trajectory-explorer:has(input[value="oversteer"]:checked) .trajectory-oversteer { opacity: 1; }
   .apex-figure .apex-leader-halos { stroke: #f8f0e5; }
   :global(.dark) .apex-figure .apex-leader-halos { display: none; }
-  .apex-figure .apex-leaders { stroke: var(--figure-leader); }
-  .apex-figure text { fill: var(--ink); font: 900 18px "Avenir Next", sans-serif; letter-spacing: 1px; }
-  .apex-figure figcaption { padding: .35rem .5rem .2rem; color: var(--figure-caption); font-size: .85rem; }
+  .apex-figure .apex-leaders { stroke: var(--ink); }
+  .apex-figure text { fill: var(--ink); font-weight: 700; font-size: 20px; letter-spacing: 1px; }
+  .apex-figure figcaption { padding: .35rem .5rem .2rem; color: var(--muted); font-size: .85rem; }
   .trajectory-legend { margin: .75rem 0 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
   .trajectory-readout { min-height: 5rem; margin-top: .65rem; padding: .9rem 1rem; border-left: 3px solid var(--comparison); background: var(--panel); }
   .trajectory-readout p { display: none; margin: 0; color: var(--muted); font-size: .96rem; line-height: 1.6; }
@@ -469,20 +459,20 @@ const navIds = ["weekend", "tyres", "flags", "corner", "strategy", "new-2026"];
   .strategy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
   .strategy-card { min-width: 0; padding: 1.5rem; border: 1px solid var(--line); background: var(--panel); }
   .strategy-heading { display: flex; gap: .7rem; align-items: baseline; }
-  .strategy-heading span { color: var(--accent); font-size: .7rem; font-weight: 900; }
+  .strategy-heading span { color: var(--accent); font-size: .7rem; font-weight: 700; }
   .strategy-heading h3 { margin-bottom: .5rem; font-size: 2rem; }
   .strategy-card > p { min-height: 6.4rem; }
   .lap-diagram { display: grid; gap: .35rem; overflow-x: auto; padding-top: 1rem; border-top: 1px solid var(--line); }
   .lap-head, .lap-row { display: grid; grid-template-columns: 4.6rem repeat(4, minmax(3.5rem, 1fr)); gap: .2rem; min-width: 22rem; }
-  .lap-head span { color: var(--muted); font-size: .65rem; font-weight: 900; text-align: center; white-space: nowrap; }
+  .lap-head span { color: var(--muted); font-size: .65rem; font-weight: 700; text-align: center; white-space: nowrap; }
   .lap-row b { align-self: center; font-size: .68rem; letter-spacing: .06em; }
-  .lap-row span { padding: .5rem .1rem; color: var(--diagram-ink); background: var(--diagram-cell); font-size: .65rem; font-weight: 900; text-align: center; white-space: nowrap; }
+  .lap-row span { padding: .5rem .1rem; color: var(--ink); background: var(--diagram-cell); font-size: .65rem; font-weight: 700; text-align: center; white-space: nowrap; }
   .lap-row .pit-cell { color: white; background: #d8251e; } .lap-row .fresh-cell { color: #171714; background: #e2bf55; }
   .strategy-footnote { margin: 1rem 0 0; color: var(--muted); font-size: .95rem; line-height: 1.6; }
   .new-terms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
-  .new-terms > div { padding: 1.4rem; border-top: 4px solid var(--accent); background: var(--panel); }
-  .new-terms span { color: var(--accent); font-size: .75rem; font-weight: 900; }
-  .new-terms h3 { margin: 1.7rem 0 .5rem; } .new-terms p { margin: 0; }
+  .new-terms > div { padding: 1.4rem; border: 1px solid var(--line); background: var(--panel); }
+  .new-terms span { color: var(--accent); font-size: .75rem; font-weight: 700; }
+  .new-terms h3 { margin: .5rem 0; } .new-terms p { margin: 0; }
   .more-terms { margin-top: 2.5rem; }
   .more-terms > h3 { margin-bottom: 1rem; font-size: 1.5rem; }
   .more-terms .new-terms > div { border-color: var(--line); }
@@ -492,11 +482,18 @@ const navIds = ["weekend", "tyres", "flags", "corner", "strategy", "new-2026"];
   .allocation-head p { margin: 0; color: var(--muted); font-size: .98rem; line-height: 1.6; }
   .allocation-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
   .allocation-grid > div { display: grid; grid-template-columns: auto 1fr; gap: .1rem .8rem; align-content: center; min-height: 6.5rem; padding: 1rem; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .allocation-grid strong { grid-row: span 2; align-self: center; color: var(--accent); font-family: "Arial Narrow", "Avenir Next Condensed", sans-serif; font-size: 3rem; font-style: italic; line-height: 1; }
-  .allocation-grid span { align-self: end; font-size: .74rem; font-weight: 900; letter-spacing: .1em; }
+  .allocation-grid strong { grid-row: span 2; align-self: center; color: var(--accent); font-size: 3rem; line-height: 1; }
+  .allocation-grid span { align-self: end; font-size: .74rem; font-weight: 700; letter-spacing: .1em; }
   .allocation-grid p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.35; }
   .allocation-penalty { margin: 1.5rem 0 0; padding: .9rem 1rem; border-left: 3px solid var(--accent); color: var(--ink); background: var(--paper); font-size: .98rem; line-height: 1.6; }
-  @media (max-width: 800px) { .hero-turn { opacity: .15; width: 55%; } .race-facts { grid-template-columns: 1fr; } .strategy-grid { grid-template-columns: 1fr; } .strategy-card > p { min-height: 0; } .selection-map { grid-template-columns: 1fr; } .allocation-head { grid-template-columns: 1fr; gap: .5rem; } .allocation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 620px) { .hero-inner, .guide-body { width: calc(100% - 2rem); } .hero-inner { min-height: 31rem; padding-bottom: 3rem; } .hero-turn { display: none; } .eyebrow { margin-top: 4rem; } .guide-body { padding-top: 3rem; } .weekend-grid, .tyre-grid, .wet-tyres, .terms-grid, .new-terms, .flag-list, .control-grid, .restart-notes { grid-template-columns: 1fr; } .weekend-card { min-height: 0; } .weekend-card + .weekend-card { border-left: 0; border-top: 1px solid var(--line); } .weekend-card h3 { margin-top: 1.4rem; } .sprint-note { display: block; } .sprint-note p { margin-top: .5rem; } .tyre-grid { gap: 1.8rem; } .tyre-item { display: grid; grid-template-columns: 5.4rem 1fr; column-gap: 1rem; } .tyre { grid-row: span 3; margin-bottom: 0; } .flag-row { min-height: 0; } .allocations { padding: 1rem; } .allocation-grid { grid-template-columns: 1fr; } .guide-section { margin-bottom: 4.5rem; } }
-  @media (prefers-reduced-motion: reduce) { .guide-contents a { scroll-behavior: auto; } }
+  @media (max-width: 900px) { .guide-hero { grid-template-columns: 1fr; gap: 1.25rem; } .race-facts { grid-template-columns: 1fr; } .strategy-grid { grid-template-columns: 1fr; } .strategy-card > p { min-height: 0; } .selection-map { grid-template-columns: 1fr; } .allocation-head { grid-template-columns: 1fr; gap: .5rem; } .allocation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 700px) {
+    .strategy-card { padding: .85rem; }
+    .lap-head, .lap-row { min-width: 0; grid-template-columns: 1.35fr repeat(4, 1fr); }
+    .lap-row b, .lap-head span, .lap-row span { font-size: clamp(.5rem, 2.4vw, .65rem); letter-spacing: 0; }
+    .apex-figure { padding: .5rem; }
+    .apex-figure text { font-size: 25px; letter-spacing: 0; }
+    .guide-section { margin-top: 1.75rem; }
+    .weekend-grid, .tyre-grid, .wet-tyres, .terms-grid, .new-terms, .flag-list, .control-grid, .restart-notes { grid-template-columns: 1fr; } .weekend-card { min-height: 0; } .weekend-card + .weekend-card { border-left: 0; border-top: 1px solid var(--line); } .weekend-card h3 { margin-top: 1.4rem; } .sprint-note { display: block; } .sprint-note p { margin-top: .5rem; } .tyre-grid { gap: 1.8rem; } .tyre-item { display: grid; grid-template-columns: 5.4rem 1fr; column-gap: 1rem; } .tyre { grid-row: span 3; margin-bottom: 0; } .flag-row { min-height: 0; } .allocations { padding: 1rem; } .allocation-grid { grid-template-columns: 1fr; } .guide-section { margin-bottom: 4.5rem; } }
+  @media (prefers-reduced-motion: reduce) { .trajectory-alt { transition: none; } }
 </style>

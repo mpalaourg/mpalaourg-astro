@@ -78,10 +78,6 @@ async function getCsvDirectory() {
   return { directory, temporary: true };
 }
 
-function isDnf(status) {
-  return status !== "Finished" && !/^\+\d+ Laps?$/.test(status);
-}
-
 function emptyStats(name) {
   return { name, wins: 0, podiums: 0, poles: 0, dnfs: 0, points: 0, starts: 0 };
 }
@@ -91,7 +87,9 @@ function addResult(stats, result) {
   if (result.positionOrder === "1") stats.wins += 1;
   if (Number(result.positionOrder) <= 3) stats.podiums += 1;
   if (result.grid === "1") stats.poles += 1;
-  if (isDnf(result.status)) stats.dnfs += 1;
+  // A late retirement may still be classified. Exclude withdrawals, non-qualifiers and penalties.
+  const status = statuses.get(result.statusId);
+  if (!["W", "F", "D", "E"].includes(result.positionText) && status !== "Finished" && !/^\+\d+ Laps?$/.test(status)) stats.dnfs += 1;
   stats.points += Number(result.points);
 }
 
@@ -115,19 +113,16 @@ const drivers = new Map(driverRows.map((driver) => [driver.driverId, {
   familyName: driver.surname,
 }]));
 const constructors = new Map(constructorRows.map((constructor) => [constructor.constructorId, constructor.name]));
-const statuses = new Map(statusRows.map((status) => [status.statusId, status.status]));
+
+const statuses = new Map(statusRows.map(row => [row.statusId, row.status]));
 const resultsBySeason = new Map();
 const sprintResultsBySeason = new Map();
 const finalRaceBySeason = new Map();
-const racesBySeason = new Map();
 
 for (const [raceId, race] of races) {
   const current = finalRaceBySeason.get(race.year);
   if (!current || race.round > current.round) finalRaceBySeason.set(race.year, { raceId, round: race.round });
-  if (!racesBySeason.has(race.year)) racesBySeason.set(race.year, []);
-  racesBySeason.get(race.year).push({ raceId, round: race.round });
 }
-for (const seasonRaces of racesBySeason.values()) seasonRaces.sort((a, b) => a.round - b.round);
 
 for (const result of resultRows) {
   const year = races.get(result.raceId)?.year;
@@ -135,7 +130,6 @@ for (const result of resultRows) {
   const enriched = {
     ...result,
     driver: drivers.get(result.driverId),
-    status: statuses.get(result.statusId),
   };
   if (!resultsBySeason.has(year)) resultsBySeason.set(year, []);
   resultsBySeason.get(year).push(enriched);
@@ -152,9 +146,9 @@ for (const result of sprintRows) {
   sprintResultsBySeason.get(year).push(enriched);
 }
 
-const driverChampionPoints = new Map(driverStandingRows
+const driverChampionStandings = new Map(driverStandingRows
   .filter((standing) => standing.position === "1")
-  .map((standing) => [standing.raceId, Number(standing.points)]));
+  .map((standing) => [standing.raceId, standing]));
 const constructorStandingPoints = new Map(constructorStandingRows.map((standing) => [
   `${standing.raceId}:${standing.constructorId}`,
   Number(standing.points),
@@ -168,23 +162,30 @@ for (const [year, finalRace] of finalRaceBySeason) {
 
 const driverStats = {};
 for (const champion of driverChampions) {
+  if (champion.year > 2025) continue;
   const stats = emptyStats(champion.name);
-  const championFamilyName = champion.name.split(" ").at(-1);
-  for (const result of resultsBySeason.get(champion.year) ?? []) {
-    if (normalize(result.driver.familyName) === normalize(championFamilyName)) {
-      addResult(stats, result);
-    }
-  }
   const finalRace = finalRaceBySeason.get(champion.year);
-  const officialPoints = finalRace ? driverChampionPoints.get(finalRace.raceId) : undefined;
-  if (officialPoints !== undefined) stats.points = officialPoints;
+  const winner = driverChampionStandings.get(finalRace?.raceId);
+  if (!winner || !normalize(champion.name).endsWith(normalize(drivers.get(winner.driverId).familyName))) {
+    throw new Error(`Driver standings mismatch for ${champion.year}`);
+  }
+  for (const result of resultsBySeason.get(champion.year) ?? []) {
+    if (result.driverId === winner.driverId) addResult(stats, result);
+  }
+  if (stats.wins !== Number(winner.wins)) throw new Error(`Driver wins mismatch for ${champion.year}`);
+  stats.points = Number(winner.points);
   delete stats.starts;
   driverStats[champion.year] = stats;
 }
 
 const constructorStats = {};
 for (const champion of constructorChampions) {
+  if (champion.year > 2025) continue;
   const championConstructorId = championConstructorBySeason.get(champion.year);
+  const constructor = constructors.get(championConstructorId)?.replace(/^Team /, "");
+  if (!constructor || !champion.team.startsWith(constructor) && !constructor.startsWith(champion.team)) {
+    throw new Error(`Constructor standings mismatch for ${champion.year}: ${constructor}`);
+  }
   const seasonDrivers = new Map();
   for (const result of resultsBySeason.get(champion.year) ?? []) {
     if (result.constructorId !== championConstructorId) continue;
@@ -192,59 +193,16 @@ for (const champion of constructorChampions) {
     addResult(seasonDrivers.get(result.driverId), result);
   }
 
-  for (const stats of seasonDrivers.values()) stats.points = 0;
+  // Driver scores and constructor points can differ under historical scoring rules.
+  for (const sprint of sprintResultsBySeason.get(champion.year) ?? []) {
+    if (sprint.constructorId !== championConstructorId) continue;
+    if (!seasonDrivers.has(sprint.driverId)) seasonDrivers.set(sprint.driverId, emptyStats(sprint.driver.name));
+    seasonDrivers.get(sprint.driverId).points += Number(sprint.points);
+  }
   const finalRace = finalRaceBySeason.get(champion.year);
   const officialTotal = constructorStandingPoints.get(`${finalRace.raceId}:${championConstructorId}`);
-
-  if (champion.year <= 1978) {
-    const scoringScale = champion.year <= 1960 ? [8, 6, 4, 3, 2, 1] : [9, 6, 4, 3, 2, 1];
-    const scoringResults = [];
-    for (const race of racesBySeason.get(champion.year) ?? []) {
-      const highestFinisher = (resultsBySeason.get(champion.year) ?? [])
-        .filter((result) => result.raceId === race.raceId && result.constructorId === championConstructorId)
-        .sort((a, b) => Number(a.positionOrder) - Number(b.positionOrder))[0];
-      const points = highestFinisher ? (scoringScale[Number(highestFinisher.positionOrder) - 1] ?? 0) : 0;
-      if (points > 0) scoringResults.push({ driverId: highestFinisher.driverId, points, round: race.round });
-    }
-    scoringResults.sort((a, b) => b.points - a.points || a.round - b.round);
-    let remainingPoints = officialTotal;
-    for (const result of scoringResults) {
-      if (remainingPoints <= 0) break;
-      const countedPoints = Math.min(result.points, remainingPoints);
-      seasonDrivers.get(result.driverId).points += countedPoints;
-      remainingPoints -= countedPoints;
-    }
-  } else {
-    let previousStandingPoints = 0;
-    for (const race of racesBySeason.get(champion.year) ?? []) {
-      const standingPoints = constructorStandingPoints.get(`${race.raceId}:${championConstructorId}`);
-      if (standingPoints === undefined) continue;
-      const pointsDelta = standingPoints - previousStandingPoints;
-      previousStandingPoints = standingPoints;
-      if (pointsDelta === 0) continue;
-
-      const eventResults = [
-        ...(resultsBySeason.get(champion.year) ?? []),
-        ...(sprintResultsBySeason.get(champion.year) ?? []),
-      ].filter((result) => result.raceId === race.raceId && result.constructorId === championConstructorId);
-      const pointsByDriver = new Map();
-      for (const result of eventResults) {
-        pointsByDriver.set(result.driverId, (pointsByDriver.get(result.driverId) ?? 0) + Number(result.points));
-      }
-      const eventPoints = [...pointsByDriver.values()].reduce((sum, points) => sum + points, 0);
-      if (eventPoints <= 0) continue;
-      for (const [driverId, points] of pointsByDriver) {
-        if (!seasonDrivers.has(driverId)) {
-          const driver = drivers.get(driverId);
-          seasonDrivers.set(driverId, emptyStats(driver.name));
-        }
-        seasonDrivers.get(driverId).points += pointsDelta * (points / eventPoints);
-      }
-    }
-  }
-
+  if (!Number.isFinite(officialTotal) || !seasonDrivers.size) throw new Error(`Missing constructor results for ${champion.year}`);
   const rows = [...seasonDrivers.values()]
-    .filter((row) => row.points > 0)
     .map((row) => ({ ...row, points: Math.round(row.points * 100) / 100 }))
     .sort((a, b) => b.points - a.points || b.starts - a.starts || a.name.localeCompare(b.name));
   const total = rows.reduce((sum, row) => ({
@@ -254,13 +212,63 @@ for (const champion of constructorChampions) {
     dnfs: sum.dnfs + row.dnfs,
     points: sum.points + row.points,
   }), { wins: 0, podiums: 0, poles: 0, dnfs: 0, points: 0 });
-  total.points = Math.round(total.points * 100) / 100;
+  total.points = officialTotal;
 
   constructorStats[champion.year] = {
     constructorName: historicConstructorNames[champion.year] ?? constructors.get(championConstructorId),
     drivers: rows.map(({ starts: _starts, ...row }) => row),
     total,
   };
+}
+
+// Recent completed seasons are fetched from Jolpica while the CSV archive catches up.
+const jolpicaFetch = url => fetch(url, { headers: { "User-Agent": "mpalaourg.dev F1 archive generator" } });
+async function jolpicaRaces(year, session, key) {
+  const byRound = new Map();
+  for (let offset = 0; ; offset += 100) {
+    const response = await jolpicaFetch(`https://api.jolpi.ca/ergast/f1/${year}/${session}.json?limit=100&offset=${offset}`);
+    if (!response.ok) throw new Error(`Jolpica ${year}/${session}: ${response.status}`);
+    const { MRData: data } = await response.json();
+    for (const race of data.RaceTable.Races) {
+      const rows = byRound.get(race.round) ?? [];
+      rows.push(...race[key]);
+      byRound.set(race.round, rows);
+    }
+    if (offset + 100 >= Number(data.total)) return [...byRound.values()].flat();
+  }
+}
+for (const year of new Set(driverChampions.filter(champion => champion.year > 2025).map(champion => champion.year))) {
+  const [results, sprints, driverResponse, constructorResponse] = await Promise.all([
+    jolpicaRaces(year, 'results', 'Results'), jolpicaRaces(year, 'sprint', 'SprintResults'),
+    jolpicaFetch(`https://api.jolpi.ca/ergast/f1/${year}/driverStandings.json`),
+    jolpicaFetch(`https://api.jolpi.ca/ergast/f1/${year}/constructorStandings.json`),
+  ]);
+  if (!driverResponse.ok || !constructorResponse.ok) throw new Error(`Jolpica standings unavailable for ${year}`);
+  const driverStandings = (await driverResponse.json()).MRData.StandingsTable.StandingsLists[0].DriverStandings;
+  const constructorStandings = (await constructorResponse.json()).MRData.StandingsTable.StandingsLists[0].ConstructorStandings;
+  const champion = driverChampions.find(entry => entry.year === year);
+  const winningTeam = constructorChampions.find(entry => entry.year === year);
+  const statsFor = (id, teamId) => {
+    const rows = results.filter(row => row.Driver.driverId === id && (!teamId || row.Constructor.constructorId === teamId));
+    const scored = [...rows, ...sprints.filter(row => row.Driver.driverId === id && (!teamId || row.Constructor.constructorId === teamId))];
+    const standing = driverStandings.find(row => row.Driver.driverId === id);
+    return { name: `${standing.Driver.givenName} ${standing.Driver.familyName}`,
+      wins: rows.filter(row => row.position === '1').length,
+      podiums: rows.filter(row => Number(row.position) <= 3).length,
+      poles: rows.filter(row => row.grid === '1').length,
+      dnfs: rows.filter(row => !['Finished', 'Lapped', 'Did not start', 'Withdrawn', 'Disqualified'].includes(row.status) && !/^\+\d+ Laps?$/.test(row.status)).length,
+      points: teamId ? scored.reduce((sum, row) => sum + Number(row.points), 0) : Number(standing.points) };
+  };
+  const winningDriver = driverStandings[0];
+  if (`${winningDriver.Driver.givenName} ${winningDriver.Driver.familyName}` !== champion.name) throw new Error(`Champion mismatch for ${year}`);
+  driverStats[year] = statsFor(winningDriver.Driver.driverId);
+  const team = constructorStandings[0];
+  if (team.Constructor.constructorId !== winningTeam.teamKey) throw new Error(`Constructor mismatch for ${year}`);
+  const ids = [...new Set(results.filter(row => row.Constructor.constructorId === team.Constructor.constructorId).map(row => row.Driver.driverId))];
+  const drivers = ids.map(id => statsFor(id, team.Constructor.constructorId)).sort((a,b) => b.points-a.points);
+  const total = Object.fromEntries(['wins','podiums','poles','dnfs','points'].map(key => [key, drivers.reduce((sum,row) => sum+row[key],0)]));
+  total.points = Number(team.points);
+  constructorStats[year] = { constructorName: team.Constructor.name, drivers, total };
 }
 
 const output = `// Generated by scripts/fetch-f1-champion-stats.mjs from the RaceData F1 archive.\n` +

@@ -3,6 +3,9 @@ import { getRandomFallback, fallbackGeneralFacts } from "../../../utils/facts/fa
 import { createCache } from "../../../utils/cache";
 import { claimFactRefresh } from "../../../utils/facts/refresh";
 
+// Cache provider data in D1, but each click should reach the widget endpoint.
+const json = (body: unknown) => Response.json(body, { headers: { "Cache-Control": "no-store" } });
+
 export const GET: APIRoute = async ({ url, locals }) => {
   const refreshRequested = url.searchParams.get('nocache') === 'true';
   
@@ -13,26 +16,23 @@ export const GET: APIRoute = async ({ url, locals }) => {
   
   try {
     if (refreshRequested && !refreshAllowed) {
-      return new Response(JSON.stringify({
+      return json({
         fact: getRandomFallback(fallbackGeneralFacts),
         source: 'fallback',
         sourceUrl: '',
         needsTranslation: true,
-      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      });
     }
     if (!refreshAllowed && cache) {
       const cached = await cache.get<{ fact: string; source: string; sourceUrl: string; needsTranslation: boolean }>('facts:general');
-      if (cached) {
+      if (cached?.fact?.trim()) {
         console.log('Serving cached general fact');
-        return new Response(JSON.stringify(cached), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
+        return json(cached);
       }
     }
     
     // Fetch from Useless Facts API
-    const res = await fetch('https://uselessfacts.jsph.pl/random.json?language=en');
+    const res = await fetch('https://uselessfacts.jsph.pl/random.json?language=en', { signal: AbortSignal.timeout(6000) });
     
     if (!res.ok) {
       throw new Error(`Useless Facts API returned ${res.status}`);
@@ -40,6 +40,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
     
     const data = await res.json() as { text: string; source_url?: string };
     
+    if (!data.text?.trim()) throw new Error("Empty fact");
     const result = {
       fact: data.text,
       source: data.source_url || 'uselessfacts.jsph.pl',
@@ -52,32 +53,15 @@ export const GET: APIRoute = async ({ url, locals }) => {
       await cache.set('facts:general', result, 90);
     }
     
-    return new Response(
-      JSON.stringify(result),
-      {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json",
-          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
-        },
-      }
-    );
+    return json(result);
   } catch (error) {
     console.error('General facts API error:', error);
     
-    return new Response(
-      JSON.stringify({
+    return json({
         fact: getRandomFallback(fallbackGeneralFacts),
         source: 'fallback',
         sourceUrl: '',
         needsTranslation: true,
-      }),
-      {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
+      });
   }
 };

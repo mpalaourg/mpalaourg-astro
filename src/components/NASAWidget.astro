@@ -67,12 +67,13 @@ const isEl = lang === 'el';
     };
 
     try {
-      const response = await fetch('/api/nasa');
+      const response = await fetch('/api/nasa', { cache: 'no-store' });
       if (!response.ok) throw new Error('NASA data unavailable');
       const data = await response.json();
       link.href = data.pageUrl;
       date.dateTime = data.date;
-      date.textContent = new Date(`${data.date}T12:00:00Z`).toLocaleDateString(isEl ? 'el-GR' : 'en-GB', { day: 'numeric', month: 'short' });
+      date.textContent = new Date(`${data.date}T12:00:00Z`).toLocaleDateString(isEl ? 'el-GR' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+      if (data.stale) date.textContent += isEl ? ' · Αποθηκευμένη εικόνα' : ' · Saved image';
       if (data.credit) {
         credit.textContent = `${isEl ? 'Εικόνα' : 'Image'}: ${data.credit}`;
         credit.classList.remove('hidden');

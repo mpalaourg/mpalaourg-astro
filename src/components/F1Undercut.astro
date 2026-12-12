@@ -1,0 +1,58 @@
+---
+interface Props { lang: "en" | "el" }
+const el = Astro.props.lang === "el";
+const label = el ? "Κέρδος στον γύρο με τα νέα ελαστικά" : "Time gained on fresh tyres";
+---
+<figure class="undercut">
+  <figcaption>
+    <strong>{el ? "Πέτυχε το undercut;" : "Did the undercut work?"}</strong>
+    <output for="gain" data-ahead={el ? "μπροστά" : "ahead"} data-behind={el ? "πίσω" : "behind"} data-level={el ? "Δίπλα δίπλα" : "Level"}>{el ? "0,6 s μπροστά" : "0.6 s ahead"}</output>
+  </figcaption>
+  <div class="track" aria-hidden="true">
+    {["#38bdf8", "#ff5047"].map((color, i) => <div class="lane" style={`color:${color}`}>
+      <span>{i ? (el ? "Εσύ" : "You") : (el ? "Αντίπαλος" : "Rival")}</span>
+      <svg viewBox="0 0 106 40" fill="currentColor">
+        <path fill="#050911" d="M9 1h16v11H9zM9 28h16v11H9zM73 2h14v10H73zM73 28h14v10H73z"/>
+        <path stroke="currentColor" stroke-width="2" d="M16 9v22M80 9v22M69 18l11-8m-11 12 11 8"/>
+        <path d="M1 5h6v30H1zM7 16h15L44 6h18l4 9 31 3v4l-31 3-4 9H44L22 24H7zM92 3h7l5 17-5 17h-7l3-17z"/>
+        <path fill="#0f172a" d="M22 18l22-8h14l-13 5zm0 4 22 8h14l-13-5z"/>
+        <ellipse cx="57" cy="20" rx="9" ry="5" fill="#0f172a"/><circle cx="55" cy="20" r="3" fill="white"/>
+      </svg>
+    </div>)}
+  </div>
+  <label for="gain">{label} <b>{el ? "2,0" : "2.0"} s</b></label>
+  <input id="gain" type="range" min="0" max="3" step="0.1" value="2" />
+  <p>{el ? "Υποθέτουμε ότι έχεις καθαρή πίστα και χάνετε τον ίδιο χρόνο στα pits." : "Assume clear track and equal time lost in the pits."}</p>
+</figure>
+<script>
+  const figure = document.querySelector<HTMLElement>(".undercut");
+  if (figure) {
+    const gain = figure.querySelector("input")!;
+    const result = figure.querySelector("output")!;
+    const value = figure.querySelector("b")!;
+    const seconds = new Intl.NumberFormat(document.documentElement.lang, {minimumFractionDigits: 1});
+    function update() {
+      const delta = Math.round(gain.valueAsNumber * 10) - 14;
+      value.textContent = seconds.format(gain.valueAsNumber) + " s";
+      gain.setAttribute("aria-valuetext", value.textContent);
+      result.value = delta === 0 ? result.dataset.level! :
+        seconds.format(Math.abs(delta) / 10) + " s " + (delta > 0 ? result.dataset.ahead : result.dataset.behind);
+      gain.closest("figure")!.style.setProperty("--gap", delta * 2 + "%");
+    }
+    gain.addEventListener("input", update);
+    update();
+  }
+</script>
+<style>
+  figure { margin: 0; padding: 1.15rem; background: var(--panel); border: 1px solid var(--line); border-radius: .9rem; font-variant-numeric: tabular-nums; }
+  figcaption, label { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; flex-wrap: wrap; }
+  output { color: var(--accent); font-weight: 700; }
+  .track { margin: .85rem 0; padding: .3rem .6rem; background: #101827; border-radius: .55rem; }
+  .lane { height: 2.45rem; position: relative; display: flex; align-items: center; font-size: .75rem; font-weight: 700; }
+  .lane + .lane { border-top: 1px dashed #475569; }
+  svg { position: absolute; left: 58%; width: 20%; max-width: 5.5rem; transform: translateX(-50%); }
+  .lane + .lane svg { left: calc(58% + var(--gap, 12%)); }
+  label { font-size: .875rem; }
+  input { display: block; width: 100%; height: 2rem; cursor: pointer; accent-color: var(--accent); }
+  p { color: var(--muted); font-size: .8rem; }
+</style>

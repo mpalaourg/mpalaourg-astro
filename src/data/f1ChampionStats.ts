@@ -88,7 +88,7 @@ export const driverSeasonStats: Record<number, ChampionSeasonStats> = {
     "wins": 5,
     "podiums": 5,
     "poles": 3,
-    "dnfs": 2,
+    "dnfs": 1,
     "points": 43
   },
   "1961": {
@@ -96,15 +96,15 @@ export const driverSeasonStats: Record<number, ChampionSeasonStats> = {
     "wins": 2,
     "podiums": 6,
     "poles": 5,
-    "dnfs": 5,
+    "dnfs": 0,
     "points": 34
   },
   "1962": {
     "name": "Graham Hill",
     "wins": 4,
-    "podiums": 9,
+    "podiums": 6,
     "poles": 1,
-    "dnfs": 3,
+    "dnfs": 1,
     "points": 42
   },
   "1963": {
@@ -168,7 +168,7 @@ export const driverSeasonStats: Record<number, ChampionSeasonStats> = {
     "wins": 5,
     "podiums": 5,
     "poles": 3,
-    "dnfs": 5,
+    "dnfs": 4,
     "points": 45
   },
   "1971": {
@@ -184,7 +184,7 @@ export const driverSeasonStats: Record<number, ChampionSeasonStats> = {
     "wins": 5,
     "podiums": 8,
     "poles": 3,
-    "dnfs": 9,
+    "dnfs": 3,
     "points": 61
   },
   "1973": {
@@ -192,7 +192,7 @@ export const driverSeasonStats: Record<number, ChampionSeasonStats> = {
     "wins": 5,
     "podiums": 8,
     "poles": 3,
-    "dnfs": 2,
+    "dnfs": 1,
     "points": 71
   },
   "1974": {
@@ -216,7 +216,7 @@ export const driverSeasonStats: Record<number, ChampionSeasonStats> = {
     "wins": 6,
     "podiums": 8,
     "poles": 8,
-    "dnfs": 6,
+    "dnfs": 5,
     "points": 69
   },
   "1977": {
@@ -264,7 +264,7 @@ export const driverSeasonStats: Record<number, ChampionSeasonStats> = {
     "wins": 1,
     "podiums": 6,
     "poles": 1,
-    "dnfs": 4,
+    "dnfs": 3,
     "points": 44
   },
   "1983": {
@@ -288,7 +288,7 @@ export const driverSeasonStats: Record<number, ChampionSeasonStats> = {
     "wins": 5,
     "podiums": 11,
     "poles": 2,
-    "dnfs": 4,
+    "dnfs": 3,
     "points": 73
   },
   "1986": {
@@ -296,7 +296,7 @@ export const driverSeasonStats: Record<number, ChampionSeasonStats> = {
     "wins": 4,
     "podiums": 11,
     "poles": 1,
-    "dnfs": 4,
+    "dnfs": 3,
     "points": 72
   },
   "1987": {
@@ -304,7 +304,7 @@ export const driverSeasonStats: Record<number, ChampionSeasonStats> = {
     "wins": 3,
     "podiums": 11,
     "poles": 4,
-    "dnfs": 4,
+    "dnfs": 3,
     "points": 73
   },
   "1988": {
@@ -312,7 +312,7 @@ export const driverSeasonStats: Record<number, ChampionSeasonStats> = {
     "wins": 8,
     "podiums": 11,
     "poles": 13,
-    "dnfs": 3,
+    "dnfs": 2,
     "points": 90
   },
   "1989": {
@@ -360,7 +360,7 @@ export const driverSeasonStats: Record<number, ChampionSeasonStats> = {
     "wins": 8,
     "podiums": 10,
     "poles": 6,
-    "dnfs": 4,
+    "dnfs": 2,
     "points": 92
   },
   "1995": {
@@ -384,7 +384,7 @@ export const driverSeasonStats: Record<number, ChampionSeasonStats> = {
     "wins": 7,
     "podiums": 8,
     "poles": 10,
-    "dnfs": 6,
+    "dnfs": 5,
     "points": 81
   },
   "1998": {
@@ -406,41 +406,41 @@ export const driverSeasonStats: Record<number, ChampionSeasonStats> = {
   "2000": {
     "name": "Michael Schumacher",
     "wins": 9,
-    "podiums": 15,
+    "podiums": 12,
     "poles": 9,
-    "dnfs": 12,
+    "dnfs": 4,
     "points": 108
   },
   "2001": {
     "name": "Michael Schumacher",
-    "wins": 12,
-    "podiums": 19,
-    "poles": 12,
-    "dnfs": 9,
+    "wins": 9,
+    "podiums": 14,
+    "poles": 11,
+    "dnfs": 2,
     "points": 123
   },
   "2002": {
     "name": "Michael Schumacher",
-    "wins": 12,
-    "podiums": 23,
+    "wins": 11,
+    "podiums": 17,
     "poles": 7,
-    "dnfs": 5,
+    "dnfs": 0,
     "points": 144
   },
   "2003": {
     "name": "Michael Schumacher",
-    "wins": 8,
-    "podiums": 11,
-    "poles": 8,
-    "dnfs": 3,
+    "wins": 6,
+    "podiums": 8,
+    "poles": 5,
+    "dnfs": 1,
     "points": 93
   },
   "2004": {
     "name": "Michael Schumacher",
     "wins": 13,
-    "podiums": 16,
-    "poles": 9,
-    "dnfs": 7,
+    "podiums": 15,
+    "poles": 8,
+    "dnfs": 1,
     "points": 148
   },
   "2005": {
@@ -448,7 +448,7 @@ export const driverSeasonStats: Record<number, ChampionSeasonStats> = {
     "wins": 7,
     "podiums": 15,
     "poles": 6,
-    "dnfs": 2,
+    "dnfs": 1,
     "points": 133
   },
   "2006": {
@@ -608,8 +608,16 @@ export const driverSeasonStats: Record<number, ChampionSeasonStats> = {
     "wins": 7,
     "podiums": 18,
     "poles": 7,
-    "dnfs": 3,
+    "dnfs": 2,
     "points": 423
+  },
+  "2026": {
+    "name": "Andrea Kimi Antonelli",
+    "wins": 10,
+    "podiums": 18,
+    "poles": 7,
+    "dnfs": 1,
+    "points": 442
   }
 };
 
@@ -617,6 +625,14 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
   "1958": {
     "constructorName": "Vanwall",
     "drivers": [
+      {
+        "name": "Stirling Moss",
+        "wins": 3,
+        "podiums": 4,
+        "poles": 3,
+        "dnfs": 5,
+        "points": 33
+      },
       {
         "name": "Tony Brooks",
         "wins": 3,
@@ -626,19 +642,19 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "points": 24
       },
       {
-        "name": "Stirling Moss",
-        "wins": 3,
-        "podiums": 4,
-        "poles": 3,
+        "name": "Stuart Lewis-Evans",
+        "wins": 0,
+        "podiums": 2,
+        "poles": 1,
         "dnfs": 5,
-        "points": 24
+        "points": 11
       }
     ],
     "total": {
       "wins": 6,
-      "podiums": 7,
-      "poles": 4,
-      "dnfs": 11,
+      "podiums": 9,
+      "poles": 5,
+      "dnfs": 16,
       "points": 48
     }
   },
@@ -651,7 +667,15 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 5,
         "poles": 1,
         "dnfs": 2,
-        "points": 16
+        "points": 34
+      },
+      {
+        "name": "Maurice Trintignant",
+        "wins": 0,
+        "podiums": 2,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 19
       },
       {
         "name": "Stirling Moss",
@@ -659,7 +683,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 2,
         "poles": 4,
         "dnfs": 4,
-        "points": 16
+        "points": 18
       },
       {
         "name": "Bruce McLaren",
@@ -667,14 +691,134 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 2,
         "poles": 0,
         "dnfs": 3,
-        "points": 8
+        "points": 16.5
+      },
+      {
+        "name": "Masten Gregory",
+        "wins": 0,
+        "podiums": 2,
+        "poles": 0,
+        "dnfs": 3,
+        "points": 10
+      },
+      {
+        "name": "Alain de Changy",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Bill Moss",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Giorgio Scarlatti",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Harry Schell",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Henry Taylor",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Ivor Bueb",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Jack Fairman",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Jean Lucienbonnet",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Keith Greene",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Lucien Bianchi",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Mike Taylor",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Peter Ashdown",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Tim Parnell",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Trevor Taylor",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
       }
     ],
     "total": {
       "wins": 5,
-      "podiums": 9,
+      "podiums": 13,
       "poles": 5,
-      "dnfs": 9,
+      "dnfs": 15,
       "points": 40
     }
   },
@@ -686,8 +830,8 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 5,
         "podiums": 5,
         "poles": 3,
-        "dnfs": 2,
-        "points": 40
+        "dnfs": 1,
+        "points": 43
       },
       {
         "name": "Bruce McLaren",
@@ -695,14 +839,174 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 6,
         "poles": 0,
         "dnfs": 1,
-        "points": 8
+        "points": 37
+      },
+      {
+        "name": "Olivier Gendebien",
+        "wins": 0,
+        "podiums": 2,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 10
+      },
+      {
+        "name": "Tony Brooks",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 3,
+        "points": 7
+      },
+      {
+        "name": "Henry Taylor",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 3
+      },
+      {
+        "name": "Lucien Bianchi",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 2,
+        "points": 1
+      },
+      {
+        "name": "Phil Hill",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 1
+      },
+      {
+        "name": "Chris Bristow",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 3,
+        "points": 0
+      },
+      {
+        "name": "Bruce Halford",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Roy Salvadori",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Stirling Moss",
+        "wins": 0,
+        "podiums": 1,
+        "poles": 1,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Arthur Owen",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Carel Godin de Beaufort",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Chuck Daigh",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Harry Schell",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Jack Fairman",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Lance Reventlow",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Maurice Trintignant",
+        "wins": 0,
+        "podiums": 1,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Piero Drogo",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Ron Flockhart",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Vic Wilson",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Wolfgang Seidel",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
       }
     ],
     "total": {
       "wins": 6,
-      "podiums": 11,
-      "poles": 3,
-      "dnfs": 3,
+      "podiums": 15,
+      "poles": 4,
+      "dnfs": 19,
       "points": 48
     }
   },
@@ -715,7 +1019,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 6,
         "poles": 5,
         "dnfs": 0,
-        "points": 18
+        "points": 38
       },
       {
         "name": "Wolfgang von Trips",
@@ -723,7 +1027,15 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 4,
         "poles": 1,
         "dnfs": 3,
-        "points": 18
+        "points": 33
+      },
+      {
+        "name": "Richie Ginther",
+        "wins": 0,
+        "podiums": 3,
+        "poles": 0,
+        "dnfs": 2,
+        "points": 16
       },
       {
         "name": "Giancarlo Baghetti",
@@ -732,13 +1044,37 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "poles": 0,
         "dnfs": 2,
         "points": 9
+      },
+      {
+        "name": "Olivier Gendebien",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 3
+      },
+      {
+        "name": "Ricardo Rodríguez",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Willy Mairesse",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
       }
     ],
     "total": {
       "wins": 5,
-      "podiums": 11,
+      "podiums": 14,
       "poles": 6,
-      "dnfs": 5,
+      "dnfs": 9,
       "points": 45
     }
   },
@@ -751,14 +1087,54 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 6,
         "poles": 1,
         "dnfs": 1,
-        "points": 42
+        "points": 52
+      },
+      {
+        "name": "Richie Ginther",
+        "wins": 0,
+        "podiums": 2,
+        "poles": 0,
+        "dnfs": 4,
+        "points": 10
+      },
+      {
+        "name": "Tony Marsh",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Jackie Lewis",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Bruce Johnstone",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Gerry Ashmore",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
       }
     ],
     "total": {
       "wins": 4,
-      "podiums": 6,
+      "podiums": 8,
       "poles": 1,
-      "dnfs": 1,
+      "dnfs": 5,
       "points": 42
     }
   },
@@ -771,14 +1147,126 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 9,
         "poles": 7,
         "dnfs": 1,
-        "points": 54
+        "points": 73
+      },
+      {
+        "name": "Trevor Taylor",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 5,
+        "points": 1
+      },
+      {
+        "name": "André Pilette",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Bernard Collomb",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Pedro Rodríguez",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 2,
+        "points": 0
+      },
+      {
+        "name": "Peter Arundell",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Ernie Pieterse",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Jack Brabham",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Maurice Trintignant",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Mike Hailwood",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Mike Spence",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Neville Lederle",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Thomas Monarch",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Tim Parnell",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Walt Hansgen",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
       }
     ],
     "total": {
       "wins": 7,
       "podiums": 9,
       "poles": 7,
-      "dnfs": 1,
+      "dnfs": 11,
       "points": 54
     }
   },
@@ -791,7 +1279,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 6,
         "poles": 2,
         "dnfs": 4,
-        "points": 36
+        "points": 40
       },
       {
         "name": "Lorenzo Bandini",
@@ -799,7 +1287,23 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 4,
         "poles": 0,
         "dnfs": 4,
-        "points": 9
+        "points": 23
+      },
+      {
+        "name": "Pedro Rodríguez",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 1
+      },
+      {
+        "name": "Ludovico Scarfiotti",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
       }
     ],
     "total": {
@@ -820,13 +1324,85 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "poles": 6,
         "dnfs": 3,
         "points": 54
+      },
+      {
+        "name": "Mike Spence",
+        "wins": 0,
+        "podiums": 1,
+        "poles": 0,
+        "dnfs": 3,
+        "points": 10
+      },
+      {
+        "name": "Moisés Solana",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Paul Hawkins",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 2,
+        "points": 0
+      },
+      {
+        "name": "Brian Gubby",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Clive Puzey",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Ernie Pieterse",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Gerhard Mitter",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Giacomo Russo",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Neville Lederle",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
       }
     ],
     "total": {
       "wins": 6,
-      "podiums": 6,
+      "podiums": 7,
       "poles": 6,
-      "dnfs": 3,
+      "dnfs": 11,
       "points": 54
     }
   },
@@ -839,14 +1415,22 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 5,
         "poles": 3,
         "dnfs": 3,
-        "points": 42
+        "points": 45
+      },
+      {
+        "name": "Denny Hulme",
+        "wins": 0,
+        "podiums": 4,
+        "poles": 0,
+        "dnfs": 3,
+        "points": 18
       }
     ],
     "total": {
       "wins": 4,
-      "podiums": 5,
+      "podiums": 9,
       "poles": 3,
-      "dnfs": 3,
+      "dnfs": 6,
       "points": 42
     }
   },
@@ -854,27 +1438,35 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
     "constructorName": "Brabham-Repco",
     "drivers": [
       {
-        "name": "Jack Brabham",
-        "wins": 2,
-        "podiums": 6,
-        "poles": 2,
-        "dnfs": 2,
-        "points": 36
-      },
-      {
         "name": "Denny Hulme",
         "wins": 2,
         "podiums": 8,
         "poles": 0,
         "dnfs": 2,
-        "points": 27
+        "points": 51
+      },
+      {
+        "name": "Jack Brabham",
+        "wins": 2,
+        "podiums": 6,
+        "poles": 2,
+        "dnfs": 2,
+        "points": 48
+      },
+      {
+        "name": "Guy Ligier",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 2,
+        "points": 1
       }
     ],
     "total": {
       "wins": 4,
       "podiums": 14,
       "poles": 2,
-      "dnfs": 4,
+      "dnfs": 6,
       "points": 63
     }
   },
@@ -887,7 +1479,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 6,
         "poles": 2,
         "dnfs": 5,
-        "points": 42
+        "points": 48
       },
       {
         "name": "Jo Siffert",
@@ -895,7 +1487,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 1,
         "poles": 1,
         "dnfs": 7,
-        "points": 9
+        "points": 12
       },
       {
         "name": "Jim Clark",
@@ -910,15 +1502,39 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 0,
         "podiums": 1,
         "poles": 0,
-        "dnfs": 7,
-        "points": 2
+        "dnfs": 6,
+        "points": 6
+      },
+      {
+        "name": "Bill Brack",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Mario Andretti",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 1,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Moisés Solana",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
       }
     ],
     "total": {
       "wins": 5,
       "podiums": 9,
-      "poles": 4,
-      "dnfs": 19,
+      "poles": 5,
+      "dnfs": 21,
       "points": 62
     }
   },
@@ -939,14 +1555,22 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 3,
         "poles": 0,
         "dnfs": 3,
-        "points": 3
+        "points": 21
+      },
+      {
+        "name": "Johnny Servoz-Gavin",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 1
       }
     ],
     "total": {
       "wins": 6,
       "podiums": 10,
       "poles": 2,
-      "dnfs": 6,
+      "dnfs": 7,
       "points": 66
     }
   },
@@ -958,7 +1582,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 5,
         "podiums": 5,
         "poles": 3,
-        "dnfs": 5,
+        "dnfs": 4,
         "points": 45
       },
       {
@@ -966,31 +1590,71 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 1,
         "podiums": 1,
         "poles": 0,
-        "dnfs": 2,
-        "points": 9
+        "dnfs": 1,
+        "points": 12
       },
       {
         "name": "Graham Hill",
         "wins": 0,
         "podiums": 0,
         "poles": 0,
-        "dnfs": 7,
-        "points": 3
+        "dnfs": 6,
+        "points": 7
+      },
+      {
+        "name": "Reine Wisell",
+        "wins": 0,
+        "podiums": 1,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 4
       },
       {
         "name": "John Miles",
         "wins": 0,
         "podiums": 0,
         "poles": 0,
-        "dnfs": 7,
+        "dnfs": 4,
         "points": 2
+      },
+      {
+        "name": "Pete Lovely",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "Alex Soler-Roig",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Dave Charlton",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
+      },
+      {
+        "name": "John Love",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
       }
     ],
     "total": {
       "wins": 6,
-      "podiums": 6,
+      "podiums": 7,
       "poles": 3,
-      "dnfs": 21,
+      "dnfs": 18,
       "points": 59
     }
   },
@@ -1003,7 +1667,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 7,
         "poles": 6,
         "dnfs": 2,
-        "points": 60
+        "points": 62
       },
       {
         "name": "François Cevert",
@@ -1011,14 +1675,22 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 4,
         "poles": 0,
         "dnfs": 4,
-        "points": 13
+        "points": 26
+      },
+      {
+        "name": "Peter Revson",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
       }
     ],
     "total": {
       "wins": 7,
       "podiums": 11,
       "poles": 6,
-      "dnfs": 6,
+      "dnfs": 7,
       "points": 73
     }
   },
@@ -1032,13 +1704,37 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "poles": 3,
         "dnfs": 3,
         "points": 61
+      },
+      {
+        "name": "David Walker",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 5,
+        "points": 0
+      },
+      {
+        "name": "Dave Charlton",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 3,
+        "points": 0
+      },
+      {
+        "name": "Reine Wisell",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
       }
     ],
     "total": {
       "wins": 5,
       "podiums": 8,
       "poles": 3,
-      "dnfs": 3,
+      "dnfs": 12,
       "points": 61
     }
   },
@@ -1046,27 +1742,35 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
     "constructorName": "Lotus-Ford/Cosworth",
     "drivers": [
       {
-        "name": "Ronnie Peterson",
-        "wins": 4,
-        "podiums": 7,
-        "poles": 9,
-        "dnfs": 7,
-        "points": 48
-      },
-      {
         "name": "Emerson Fittipaldi",
         "wins": 3,
         "podiums": 8,
         "poles": 1,
         "dnfs": 5,
-        "points": 44
+        "points": 55
+      },
+      {
+        "name": "Ronnie Peterson",
+        "wins": 4,
+        "podiums": 7,
+        "poles": 9,
+        "dnfs": 7,
+        "points": 52
+      },
+      {
+        "name": "Dave Charlton",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
       }
     ],
     "total": {
       "wins": 7,
       "podiums": 15,
       "poles": 10,
-      "dnfs": 12,
+      "dnfs": 13,
       "points": 92
     }
   },
@@ -1079,7 +1783,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 7,
         "poles": 2,
         "dnfs": 3,
-        "points": 54
+        "points": 55
       },
       {
         "name": "Denny Hulme",
@@ -1087,7 +1791,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 2,
         "poles": 0,
         "dnfs": 5,
-        "points": 15
+        "points": 20
       },
       {
         "name": "Mike Hailwood",
@@ -1095,7 +1799,31 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 1,
         "poles": 0,
         "dnfs": 4,
-        "points": 4
+        "points": 12
+      },
+      {
+        "name": "David Hobbs",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Jochen Mass",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Dave Charlton",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
       }
     ],
     "total": {
@@ -1115,22 +1843,22 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 8,
         "poles": 9,
         "dnfs": 1,
-        "points": 57.5
+        "points": 64.5
       },
       {
         "name": "Clay Regazzoni",
         "wins": 1,
         "podiums": 3,
         "poles": 0,
-        "dnfs": 6,
-        "points": 15
+        "dnfs": 5,
+        "points": 25
       }
     ],
     "total": {
       "wins": 6,
       "podiums": 11,
       "poles": 9,
-      "dnfs": 7,
+      "dnfs": 6,
       "points": 72.5
     }
   },
@@ -1143,22 +1871,30 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 9,
         "poles": 3,
         "dnfs": 3,
-        "points": 59
+        "points": 68
       },
       {
         "name": "Clay Regazzoni",
         "wins": 1,
         "podiums": 4,
         "poles": 1,
-        "dnfs": 4,
-        "points": 24
+        "dnfs": 3,
+        "points": 31
+      },
+      {
+        "name": "Carlos Reutemann",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
       }
     ],
     "total": {
       "wins": 6,
       "podiums": 13,
       "poles": 4,
-      "dnfs": 7,
+      "dnfs": 6,
       "points": 83
     }
   },
@@ -1171,7 +1907,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 10,
         "poles": 2,
         "dnfs": 3,
-        "points": 66
+        "points": 72
       },
       {
         "name": "Carlos Reutemann",
@@ -1179,14 +1915,22 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 6,
         "poles": 0,
         "dnfs": 4,
-        "points": 29
+        "points": 42
+      },
+      {
+        "name": "Gilles Villeneuve",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 2,
+        "points": 0
       }
     ],
     "total": {
       "wins": 4,
       "podiums": 16,
       "poles": 2,
-      "dnfs": 7,
+      "dnfs": 9,
       "points": 95
     }
   },
@@ -1207,14 +1951,30 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "podiums": 7,
         "poles": 3,
         "dnfs": 5,
-        "points": 22
+        "points": 51
+      },
+      {
+        "name": "Hector Rebaque",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 5,
+        "points": 1
+      },
+      {
+        "name": "Jean-Pierre Jarier",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 1,
+        "dnfs": 2,
+        "points": 0
       }
     ],
     "total": {
       "wins": 8,
       "podiums": 14,
-      "poles": 11,
-      "dnfs": 9,
+      "poles": 12,
+      "dnfs": 16,
       "points": 86
     }
   },
@@ -1264,6 +2024,38 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "poles": 0,
         "dnfs": 3,
         "points": 49
+      },
+      {
+        "name": "Rupert Keegan",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Desiré Wilson",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Geoff Lees",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
+      },
+      {
+        "name": "Kevin Cogan",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
       }
     ],
     "total": {
@@ -1310,7 +2102,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 2,
         "podiums": 6,
         "poles": 2,
-        "dnfs": 4,
+        "dnfs": 2,
         "points": 39
       },
       {
@@ -1318,7 +2110,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 1,
         "podiums": 3,
         "poles": 0,
-        "dnfs": 2,
+        "dnfs": 1,
         "points": 25
       },
       {
@@ -1326,7 +2118,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 0,
         "podiums": 1,
         "poles": 0,
-        "dnfs": 4,
+        "dnfs": 2,
         "points": 6
       },
       {
@@ -1342,7 +2134,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
       "wins": 3,
       "podiums": 11,
       "poles": 3,
-      "dnfs": 11,
+      "dnfs": 6,
       "points": 74
     }
   },
@@ -1410,7 +2202,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 5,
         "podiums": 11,
         "poles": 2,
-        "dnfs": 4,
+        "dnfs": 3,
         "points": 76
       },
       {
@@ -1420,13 +2212,21 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "poles": 0,
         "dnfs": 11,
         "points": 14
+      },
+      {
+        "name": "John Watson",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 0,
+        "points": 0
       }
     ],
     "total": {
       "wins": 6,
       "podiums": 12,
       "poles": 2,
-      "dnfs": 15,
+      "dnfs": 14,
       "points": 90
     }
   },
@@ -1466,7 +2266,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 3,
         "podiums": 11,
         "poles": 4,
-        "dnfs": 4,
+        "dnfs": 3,
         "points": 76
       },
       {
@@ -1474,15 +2274,23 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 6,
         "podiums": 7,
         "poles": 8,
-        "dnfs": 6,
+        "dnfs": 5,
         "points": 61
+      },
+      {
+        "name": "Riccardo Patrese",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "dnfs": 1,
+        "points": 0
       }
     ],
     "total": {
       "wins": 9,
       "podiums": 18,
       "poles": 12,
-      "dnfs": 10,
+      "dnfs": 9,
       "points": 137
     }
   },
@@ -1502,7 +2310,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 8,
         "podiums": 11,
         "poles": 13,
-        "dnfs": 3,
+        "dnfs": 2,
         "points": 94
       }
     ],
@@ -1510,7 +2318,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
       "wins": 15,
       "podiums": 25,
       "poles": 15,
-      "dnfs": 5,
+      "dnfs": 4,
       "points": 199
     }
   },
@@ -1530,7 +2338,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 6,
         "podiums": 7,
         "poles": 13,
-        "dnfs": 8,
+        "dnfs": 7,
         "points": 60
       }
     ],
@@ -1538,7 +2346,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
       "wins": 10,
       "podiums": 18,
       "poles": 15,
-      "dnfs": 11,
+      "dnfs": 10,
       "points": 141
     }
   },
@@ -1680,13 +2488,21 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "poles": 1,
         "dnfs": 2,
         "points": 13
+      },
+      {
+        "name": "Ayrton Senna",
+        "wins": 0,
+        "podiums": 0,
+        "poles": 3,
+        "dnfs": 3,
+        "points": 0
       }
     ],
     "total": {
       "wins": 7,
       "podiums": 13,
-      "poles": 3,
-      "dnfs": 9,
+      "poles": 6,
+      "dnfs": 12,
       "points": 118
     }
   },
@@ -1754,7 +2570,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 7,
         "podiums": 8,
         "poles": 10,
-        "dnfs": 6,
+        "dnfs": 5,
         "points": 81
       },
       {
@@ -1770,7 +2586,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
       "wins": 8,
       "podiums": 15,
       "poles": 11,
-      "dnfs": 12,
+      "dnfs": 11,
       "points": 123
     }
   },
@@ -1910,7 +2726,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 4,
         "podiums": 10,
         "poles": 3,
-        "dnfs": 5,
+        "dnfs": 3,
         "points": 77
       }
     ],
@@ -1918,7 +2734,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
       "wins": 15,
       "podiums": 27,
       "poles": 10,
-      "dnfs": 5,
+      "dnfs": 3,
       "points": 221
     }
   },
@@ -1986,7 +2802,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 7,
         "podiums": 15,
         "poles": 6,
-        "dnfs": 2,
+        "dnfs": 1,
         "points": 133
       },
       {
@@ -1994,7 +2810,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 1,
         "podiums": 3,
         "poles": 1,
-        "dnfs": 6,
+        "dnfs": 5,
         "points": 58
       }
     ],
@@ -2002,7 +2818,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
       "wins": 8,
       "podiums": 18,
       "poles": 7,
-      "dnfs": 8,
+      "dnfs": 6,
       "points": 191
     }
   },
@@ -2050,7 +2866,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 3,
         "podiums": 10,
         "poles": 6,
-        "dnfs": 2,
+        "dnfs": 1,
         "points": 94
       }
     ],
@@ -2058,7 +2874,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
       "wins": 9,
       "podiums": 22,
       "poles": 9,
-      "dnfs": 4,
+      "dnfs": 3,
       "points": 204
     }
   },
@@ -2554,7 +3370,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 7,
         "podiums": 18,
         "poles": 7,
-        "dnfs": 3,
+        "dnfs": 2,
         "points": 423
       },
       {
@@ -2562,7 +3378,7 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
         "wins": 7,
         "podiums": 16,
         "poles": 5,
-        "dnfs": 2,
+        "dnfs": 1,
         "points": 410
       }
     ],
@@ -2570,8 +3386,36 @@ export const constructorSeasonStats: Record<number, ConstructorSeasonStats> = {
       "wins": 14,
       "podiums": 34,
       "poles": 12,
-      "dnfs": 5,
+      "dnfs": 3,
       "points": 833
+    }
+  },
+  "2026": {
+    "constructorName": "Mercedes",
+    "drivers": [
+      {
+        "name": "Andrea Kimi Antonelli",
+        "wins": 10,
+        "podiums": 18,
+        "poles": 7,
+        "dnfs": 1,
+        "points": 442
+      },
+      {
+        "name": "George Russell",
+        "wins": 3,
+        "podiums": 9,
+        "poles": 6,
+        "dnfs": 3,
+        "points": 294
+      }
+    ],
+    "total": {
+      "wins": 13,
+      "podiums": 27,
+      "poles": 13,
+      "dnfs": 4,
+      "points": 736
     }
   }
 };
