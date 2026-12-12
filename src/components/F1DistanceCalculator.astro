@@ -1,0 +1,115 @@
+---
+import { grandPrixPoints, racePoints } from "../utils/f1/points";
+interface Props { lang: "en" | "el" }
+const { lang } = Astro.props;
+const el = lang === "el";
+const initial = racePoints(44, 60, true);
+---
+<figure class="distance">
+  <figcaption>{el ? "Πόσους βαθμούς δίνει ο αγώνας;" : "How many points does the race pay?"}</figcaption>
+  <div class="controls">
+    <div class="format">
+      <label><input type="radio" name="format" value="race" checked /><span>Grand Prix</span></label>
+      <label><input type="radio" name="format" value="sprint" /><span>Sprint</span></label>
+    </div>
+    <label class="scheduled">{el ? "Προγραμματισμένοι γύροι" : "Scheduled laps"}
+      <input type="number" min="2" max="200" value="60" required />
+    </label>
+    <label for="laps">{el ? "Γύροι του επικεφαλής" : "Laps completed by the leader"}
+      <output for="laps"></output>
+    </label>
+    <input id="laps" type="range" min="0" max="60" value="44" />
+    <label class="green">
+      <input type="checkbox" checked />
+      {el ? "Δύο συνεχόμενοι πλήρεις γύροι χωρίς Safety Car ή VSC" : "Two consecutive full laps without a Safety Car or VSC"}
+    </label>
+  </div>
+  <div class="awards">
+    <strong aria-live="polite"></strong>
+    <div class="bars">
+      {grandPrixPoints.map((_, i) => (
+        <div style={`--value:${initial[i]}`}><b>{initial[i]}</b><span>P{i+1}</span></div>
+      ))}
+    </div>
+  </div>
+</figure>
+
+<script>
+  import { racePoints } from "../utils/f1/points";
+  const calculator = document.querySelector<HTMLElement>(".distance");
+  if (calculator) {
+    const scheduled = calculator.querySelector<HTMLInputElement>('[type="number"]')!;
+    const laps = calculator.querySelector<HTMLInputElement>('#laps')!;
+    const green = calculator.querySelector<HTMLInputElement>('[type="checkbox"]')!;
+    const sprint = calculator.querySelector<HTMLInputElement>('[value="sprint"]')!;
+    const output = calculator.querySelector("output")!;
+    const message = calculator.querySelector("strong")!;
+    const bars = calculator.querySelectorAll<HTMLElement>(".bars div");
+    const el = document.documentElement.lang === "el";
+    const percent = new Intl.NumberFormat(document.documentElement.lang, {style: "percent", maximumFractionDigits: 1});
+    function update() {
+      if (!scheduled.validity.valid) {
+        message.textContent = el ? "Δώσε ακέραιο αριθμό από 2 έως 200." : "Enter a whole number from 2 to 200.";
+        output.value = "";
+        laps.disabled = true;
+        bars.forEach(bar => bar.hidden = true);
+        return;
+      }
+      laps.disabled = false;
+      const total = scheduled.valueAsNumber;
+      laps.max = scheduled.value;
+      const done = laps.valueAsNumber;
+      const scores = racePoints(done, total, green.checked, sprint.checked);
+      output.value = `${done} / ${total} · ${percent.format(done / total)}`;
+      if (done < 2 || !green.checked) {
+        message.textContent = el ? "Χωρίς τους δύο απαιτούμενους γύρους δεν δίνονται βαθμοί." : "No points without the two required laps.";
+      } else if (sprint.checked && !scores.length) {
+        message.textContent = el ? "Κάτω από το 50% του Sprint δεν δίνονται βαθμοί." : "No points below 50% of the Sprint.";
+      } else {
+        const band = sprint.checked ? "≥ 50%" : ["< 25%", "25% – < 50%", "50% – < 75%", "≥ 75%"][Math.min(3, Math.floor(done * 4 / total))];
+        message.textContent = (el ? "Βαθμοί ανά θέση" : "Points by position") + " · " + band;
+      }
+      bars.forEach((bar, i) => {
+        bar.hidden = sprint.checked && i >= 8;
+        bar.style.setProperty("--value", String(scores[i] ?? 0));
+        bar.querySelector("b")!.textContent = String(scores[i] ?? 0);
+      });
+    }
+    calculator.addEventListener("input", event => {
+      if (event.target instanceof HTMLInputElement && event.target.type === "radio") {
+        scheduled.value = sprint.checked ? "20" : "60";
+        laps.max = scheduled.value;
+        laps.value = sprint.checked ? "10" : "44";
+      }
+      update();
+    });
+    update();
+  }
+</script>
+
+<style>
+  .distance { margin: 1.5rem 0; display: grid; grid-template-columns: 2fr 3fr; gap: 1rem 2rem; background: var(--panel); border: 1px solid var(--line); border-radius: .9rem; padding: clamp(.85rem, 2vw, 1.3rem); }
+  figcaption { grid-column: 1/-1; font-weight: 700; }
+  .controls, .awards { min-width: 0; font-size: .9rem; }
+  label, .format { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+  .format label { position: relative; flex: 1; cursor: pointer; }
+  .format input { position: absolute; opacity: 0; }
+  .format span { width: 100%; padding: .55rem; text-align: center; border: 1px solid var(--line); border-radius: .5rem; font-weight: 600; }
+  .format input:checked + span { background: var(--ink); color: var(--paper); }
+  .format input:focus-visible + span { outline: 2px solid var(--link); outline-offset: 2px; }
+  .scheduled { margin: 1rem 0 .75rem; }
+  input { accent-color: var(--accent); cursor: pointer; }
+  input[type="number"] { width: 4.7rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--paper); padding: .35rem; cursor: text; }
+  output { white-space: nowrap; color: var(--link); font-weight: 700; }
+  #laps { width: 100%; height: 2rem; }
+  .green { justify-content: start; color: var(--muted); cursor: pointer; }
+  .green input { width: 1rem; height: 1rem; flex: none; }
+  .awards { display: flex; flex-direction: column; justify-content: space-between; }
+  .bars { display: flex; align-items: end; gap: clamp(.2rem, .6vw, .5rem); min-height: 10.25rem; }
+  .bars div { flex: 1; text-align: center; font-size: .8rem; }
+  .bars b::after { content: ""; display: block; height: calc(var(--value) * .28rem); margin: .25rem 0; border-radius: .25rem .25rem 0 0; background: #38bdf8; }
+  .bars div:first-child b::after { background: #ef4444; }
+  .bars span { color: var(--muted); }
+  @media (prefers-reduced-motion: no-preference) { .bars b::after { transition: height .16s; } }
+  @media (max-width: 800px) { .distance { grid-template-columns: 1fr; } .bars div { font-size: .72rem; } }
+</style>

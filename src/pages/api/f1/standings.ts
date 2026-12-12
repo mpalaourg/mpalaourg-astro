@@ -1,3 +1,4 @@
+import { cacheAgeMs } from "../../../utils/f1/cache";
 import type { APIRoute } from "astro";
 import {
   getStandingsFromDb,
@@ -7,11 +8,6 @@ import {
 import { getChampionshipStandings } from "../../../utils/f1/api";
 
 const STANDINGS_TTL_MS = 15 * 60 * 1000;
-
-function cacheAgeMs(fetchedAt: string): number {
-  const time = new Date(`${fetchedAt.replace(" ", "T")}Z`).getTime();
-  return Number.isFinite(time) ? Date.now() - time : Number.POSITIVE_INFINITY;
-}
 
 function json(data: unknown, status = 200, browserTtl = 15): Response {
   return new Response(JSON.stringify(data), {
@@ -49,9 +45,17 @@ export const GET: APIRoute = async ({ url, locals }) => {
 
   let latestComplete = 0;
   let cached: Awaited<ReturnType<typeof getStandingsFromDb>> = null;
+  let cachedRows: unknown[] = [];
   try {
     latestComplete = await getLatestCompleteRound(db, season);
-    cached = await getStandingsFromDb(db, season, type);
+    const row = await getStandingsFromDb(db, season, type);
+    if (row) {
+      const parsed = JSON.parse(row.standings_json);
+      if (Array.isArray(parsed) && parsed.length && parsed.every(item => item && typeof item === "object")) {
+        cachedRows = parsed;
+        cached = row;
+      }
+    }
   } catch (error) {
     console.error("F1 standings cache read failed:", error);
   }
@@ -59,7 +63,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
     cacheAgeMs(cached.fetched_at) < STANDINGS_TTL_MS) {
     return respond({
       source: "cache",
-      standings: JSON.parse(cached.standings_json),
+      standings: cachedRows,
       afterRound: cached.after_round, fetchedAt: cached.fetched_at,
     });
   }
@@ -67,13 +71,8 @@ export const GET: APIRoute = async ({ url, locals }) => {
   try {
     const snapshot = await getChampionshipStandings(season, type);
     if (cached && snapshot.round < cached.after_round) {
-      const standings = JSON.parse(cached.standings_json);
-      try {
-        await upsertStandings(db, season, type, cached.after_round, standings);
-      } catch (error) {
-        console.error("F1 standings cache write failed:", error);
-      }
-      return respond({ source: "cache", standings, afterRound: cached.after_round, fetchedAt: new Date().toISOString() });
+      return respond({ source: "stale_cache", standings: cachedRows, afterRound: cached.after_round,
+        fetchedAt: cached.fetched_at }, 5);
     }
     try {
       await upsertStandings(db, season, type, snapshot.round, snapshot.standings);
@@ -83,7 +82,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
     return respond({ source: "upstream", standings: snapshot.standings, afterRound: snapshot.round, fetchedAt: new Date().toISOString() });
   } catch {
     if (cached) {
-      return respond({ source: "stale_cache", standings: JSON.parse(cached.standings_json), afterRound: cached.after_round, fetchedAt: cached.fetched_at }, 5);
+      return respond({ source: "stale_cache", standings: cachedRows, afterRound: cached.after_round, fetchedAt: cached.fetched_at }, 5);
     }
     return err("Failed to fetch standings", 502);
   }

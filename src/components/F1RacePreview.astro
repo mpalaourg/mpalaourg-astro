@@ -27,19 +27,21 @@ const isEl = lang === 'el';
 
     async function load() {
       try {
-        const season = new Date().getFullYear();
-        const response = await fetch(`/api/f1/schedule?season=${season}`);
-        if (!response.ok) throw new Error('Schedule unavailable');
-        const data = await response.json();
-        const races = Array.isArray(data.races) ? data.races : [];
-        const today = new Date().toISOString().slice(0, 10);
-        const next = races.find((race: { date: string }) => race.date >= today);
+        const season = new Date().getUTCFullYear();
+        async function nextRace(year: number) {
+          const response = await fetch(`/api/f1/schedule?season=${year}`, { signal: AbortSignal.timeout(6500) });
+          if (!response.ok) return null;
+          const data = await response.json();
+          return data.races?.find((race: { date: string; time?: string }) =>
+            Date.parse(`${race.date}T${race.time ?? "00:00:00Z"}`) > Date.now());
+        }
+        const next = await nextRace(season) ?? await nextRace(season + 1);
         if (!next) {
           if (label) label.textContent = isEl ? 'Σεζόν Formula 1' : 'Formula 1 season';
           if (name) name.textContent = isEl ? 'Δείτε το πλήρες ημερολόγιο' : 'Explore the full calendar';
           return;
         }
-        const date = new Date(`${next.date}T12:00:00Z`).toLocaleDateString(isEl ? 'el-GR' : 'en-GB', { day: 'numeric', month: 'long' });
+        const date = new Date(`${next.date}T${next.time ?? '00:00:00Z'}`).toLocaleDateString(isEl ? 'el-GR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
         if (name) name.textContent = next.raceName;
         if (detail) detail.textContent = `${next.Circuit?.circuitName ?? ''} · ${date}`;
       } catch {

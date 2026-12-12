@@ -59,7 +59,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
   if (requestedUsername && requestedUsername !== MUSIC_USERNAME) {
     return new Response(JSON.stringify({ error: "Unknown music profile" }), {
       status: 400,
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
     });
   }
   const username = MUSIC_USERNAME;
@@ -69,21 +69,9 @@ export const GET: APIRoute = async ({ url, locals }) => {
   const apiKey = runtime.env.LASTFM_API_KEY;
   
   if (!apiKey) {
-    // Return dummy data if no API key configured
-    return new Response(
-      JSON.stringify({
-        tracks: [{
-          track: "No API Key",
-          artist: "Configure LASTFM_API_KEY",
-          album: "",
-          cover: null,
-          isPlaying: false,
-          timeAgo: "",
-        }],
-        scrobbles: 0,
-      }),
-      { status: 200, headers: { "Content-Type": "application/json" } }
-    );
+    return Response.json({ error: "Music service unavailable" }, {
+      status: 503, headers: { "Cache-Control": "no-store" },
+    });
   }
   
   // Create cache instance
@@ -99,12 +87,13 @@ export const GET: APIRoute = async ({ url, locals }) => {
         // Fetch recent tracks (last 8)
         const recentUrl = new URL('https://ws.audioscrobbler.com/2.0/');
         recentUrl.search = new URLSearchParams({ method: 'user.getrecenttracks', user: username, api_key: apiKey, format: 'json', limit: '8' }).toString();
-        const res = await fetch(recentUrl);
+        const res = await fetch(recentUrl, { signal: AbortSignal.timeout(6000) });
         
         if (!res.ok) throw new Error(`Last.fm API error: ${res.status}`);
         
         const data = await res.json() as LastFmRecentTracks;
-        const tracks = data.recenttracks?.track || [];
+        const tracks = data.recenttracks?.track;
+        if (!Array.isArray(tracks)) throw new Error("Invalid Last.fm response");
         
         if (!tracks.length) {
           return { tracks: [], scrobbles: 0 };
@@ -132,7 +121,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
         try {
           const userUrl = new URL('https://ws.audioscrobbler.com/2.0/');
           userUrl.search = new URLSearchParams({ method: 'user.getinfo', user: username, api_key: apiKey, format: 'json' }).toString();
-          const userRes = await fetch(userUrl);
+          const userRes = await fetch(userUrl, { signal: AbortSignal.timeout(3000) });
           
           if (userRes.ok) {
             const userData = await userRes.json() as LastFmUserInfo;
@@ -142,7 +131,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
           // Ignore user info fetch errors
         }
         
-        return { tracks: formattedTracks, scrobbles };
+        return { tracks: formattedTracks, scrobbles, checkedAt: Date.now() };
       },
       30 // Cache for 30 seconds
     );
@@ -151,7 +140,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
       status: 200,
       headers: {
         "Content-Type": "application/json",
-        "Cache-Control": "public, max-age=30",
+        "Cache-Control": "no-store",
       },
     });
   } catch (error) {
@@ -161,7 +150,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
         error: "Failed to fetch music data",
         tracks: []
       }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
+      { status: 500, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } }
     );
   }
 };

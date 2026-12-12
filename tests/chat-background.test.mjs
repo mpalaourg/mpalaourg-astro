@@ -51,7 +51,13 @@ test('live citation evidence is dated, attributed, bounded to reviewed papers an
 });
 
 test('expired citation evidence is explicitly older and never silently presented as current',async()=>{
- const DB={prepare(query){return{bind(){return this},async first(){return query.includes('expires_at >')?null:{data:JSON.stringify({citationCount:12,source:'Semantic Scholar',cachedAt:'2026-09-01T10:00:00Z'})};}}}};
+ // Model a row just beyond its normal TTL, within the outage grace period.
+ const expiredAt=Date.now()-60000;
+ const DB={prepare(){return {bind(_key,cutoff){return {
+   async first(){
+     return expiredAt>cutoff ? {data:JSON.stringify({citationCount:12,source:'Semantic Scholar',cachedAt:'2026-09-01T10:00:00Z'})} : null;
+   },
+ };}};}};
  globalThis.fetch=async()=>new Response('',{status:503});
  const rows=await citationCountSources(DB,['ism2021'],[]);
  assert.match(rows[0].body,/citation count: 12/);

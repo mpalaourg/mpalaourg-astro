@@ -89,15 +89,19 @@ const T = t[lang];
 </style>
 
 <script is:inline>
+  const quoteRequests = new WeakMap();
   async function fetchQuote(widget) {
+    const request = {};
+    quoteRequests.set(widget, request);
     try {
       const previous = widget.dataset.currentQuote ? JSON.parse(widget.dataset.currentQuote).quote : '';
-      const query = new URLSearchParams({ t: String(Date.now()) });
+      const query = new URLSearchParams();
       if (previous) query.set('exclude', previous);
-      const res = await fetch(`/api/quotes?${query}`);
+      const res = await fetch(`/api/quotes?${query}`, { cache: "no-store" });
       if (!res.ok) throw new Error('Failed to fetch');
       const data = await res.json();
 
+      if (quoteRequests.get(widget) !== request) return;
       widget.dataset.currentQuote = JSON.stringify(data);
 
       const previewEl = widget.querySelector('.quote-preview');
@@ -136,6 +140,7 @@ const T = t[lang];
         }
       }
     } catch (err) {
+      if (quoteRequests.get(widget) !== request || widget.dataset.currentQuote) return;
       console.error('Quote fetch error:', err);
       const previewEl = widget.querySelector('.quote-preview');
       if (previewEl) previewEl.textContent = 'Leave me alone...';

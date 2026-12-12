@@ -167,7 +167,13 @@ const T = t[lang];
     return { text: null, success: false, source: null };
   }
 
+  const factRequests = new WeakMap();
   async function fetchFact(widget, category) {
+    const request = {};
+    factRequests.set(widget, request);
+    const superseded = () => factRequests.get(widget) !== request;
+    widget.querySelector('.fact-source')?.replaceChildren();
+    widget.querySelector('.fact-translation-note')?.classList.add('hidden');
     const lang = widget.dataset.lang;
 
     const previewEl = widget.querySelector('.fact-preview');
@@ -188,10 +194,10 @@ const T = t[lang];
         endpoint = `/api/facts/sports${skipCache ? '?nocache=true' : ''}`;
       }
 
-      const separator = endpoint.includes('?') ? '&' : '?';
-      const res = await fetch(`${endpoint}${separator}t=${Date.now()}`);
+      const res = await fetch(endpoint, { cache: 'no-store' });
       if (!res.ok) throw new Error(`Failed to fetch: ${res.status}`);
       const data = await res.json();
+      if (superseded()) return;
 
       let factText = '';
       let needsTranslation = data.needsTranslation && lang === 'el';
@@ -203,11 +209,13 @@ const T = t[lang];
 
         if (needsTranslation) {
           const qTranslation = await translateText(question, 'el');
+          if (superseded()) return;
           if (qTranslation.success) {
             question = qTranslation.text;
             isTranslated = true;
           }
           const aTranslation = await translateText(answer, 'el');
+          if (superseded()) return;
           if (aTranslation.success) answer = aTranslation.text;
         }
 
@@ -243,6 +251,7 @@ const T = t[lang];
         factText = data.fact;
         if (needsTranslation) {
           const translation = await translateText(factText, 'el');
+          if (superseded()) return;
           if (translation.success) {
             factText = translation.text;
             isTranslated = true;
@@ -286,6 +295,7 @@ const T = t[lang];
         translationNoteEl.classList.toggle('hidden', !(isTranslated && lang === 'el'));
       }
     } catch (err) {
+      if (superseded()) return;
       console.error('Fact fetch error:', err);
       const sourceEl = widget.querySelector('.fact-source');
       if (previewEl) previewEl.textContent = lang === 'el' ? 'Σφάλμα' : 'Error';

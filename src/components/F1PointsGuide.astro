@@ -1,0 +1,325 @@
+---
+import F1DistanceCalculator from "./F1DistanceCalculator.astro";
+import { grandPrixPoints as full } from "../utils/f1/points";
+import F1GuideNav from "./F1GuideNav.astro";
+interface Props { lang: "en" | "el" }
+const { lang } = Astro.props;
+const el = lang === "el";
+const t = (en: string, gr: string) => el ? gr : en;
+const base = el ? "/el/formula/" : "/formula/";
+const ids = ["history", "teams", "fastest", "sprint", "classification", "ties"];
+const labels = el
+  ? ["Από το 1950", "Κατασκευαστές", "Ταχύτερος γύρος", "Sprint", "Κατάταξη", "Ισοβαθμίες"]
+  : ["Since 1950", "Constructors", "Fastest lap", "Sprint", "Classification", "Ties"];
+const scales = [
+  ["1950–1959", [8,6,4,3,2]],
+  ["1960", [8,6,4,3,2,1]],
+  ["1961–1990", [9,6,4,3,2,1]],
+  ["1991–2002", [10,6,4,3,2,1]],
+  ["2003–2009", [10,8,6,5,4,3,2,1]],
+  ["2010–2026", full],
+] as const;
+const results = [
+  { driver: "Senna", scores: [9,9,9,9,9,9,9,9,6,6,6,3,1,0,0,0] },
+  { driver: "Prost", scores: [9,9,9,9,9,9,9,6,6,6,6,6,6,6,0,0] },
+];
+const fia = "https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_a_general_provisions_-_iss_03_-_2026-06-25.pdf";
+const sporting = "https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_b_sporting_-_iss_09_-_2026-10-01.pdf";
+---
+<article class="points mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+  <header>
+    <div>
+      <a href={base + "articles/"}>← {t("All articles", "Όλα τα άρθρα")}</a>
+      <h1 class="text-4xl font-bold">{t("How Formula 1 points work", "Πώς μετράνε οι βαθμοί στη Formula 1")}</h1>
+      <p>{t("At the last race of 1988 in Adelaide, ", "Στην Adelaide, στον τελευταίο αγώνα του 1988, ο ")}<strong>Alain Prost</strong>{t(" took his seventh win of the season. ", " πήρε την έβδομη νίκη του στη σεζόν. Ο ")}<strong>Ayrton Senna</strong>{t(" finished second, two weeks after securing his first World Championship at Suzuka.", " τερμάτισε δεύτερος, δύο εβδομάδες αφότου είχε κατακτήσει το πρώτο του πρωτάθλημα στη Suzuka.")}</p>
+      <p>{t("A win was worth nine points and second place six. By Sunday evening both McLaren drivers had added ", "Η νίκη έδινε εννέα βαθμούς και η δεύτερη θέση έξι. Το βράδυ της Κυριακής και οι δύο οδηγοί της McLaren είχαν προσθέσει από ")}<strong>{t("three points", "τρεις βαθμούς")}</strong>{t(" to their championship totals.", " στη βαθμολογία τους.")}</p>
+      <a href={base + "champions/constructors/1980/#season-1988"}>{t("See McLaren’s 1988 card", "Δες την κάρτα της McLaren του 1988")} →</a>
+    </div>
+    <figure class="duel">
+      <figcaption>McLaren Honda · 1988</figcaption>
+      {results.map(({driver, scores}) => (
+        <div class="driver" data-scores={scores.join(",")}>
+          <div><strong>{driver}</strong><b>{scores.slice(0,11).reduce((a,b) => a+b)}</b></div>
+          <div class="results" aria-hidden="true">{scores.map((score,i) =>
+            <span class:list={{ dropped: i >= 11 }}>{score}</span>)}</div>
+        </div>
+      ))}
+      <label for="count">{t("Best results counted", "Πόσα αποτελέσματα μετράνε")} <output for="count">11 / 16</output></label>
+      <input id="count" type="range" min="11" max="16" value="11" />
+      <p aria-live="polite" class="verdict">{t("Senna leads by 3 points", "Ο Senna προηγείται με 3 βαθμούς")}</p>
+      <small>{t("1988 standings based on the best 11 results from 16 Grands Prix.", "Το 1988 μετρούσαν τα 11 καλύτερα αποτελέσματα από τα 16 Grand Prix.")}</small>
+    </figure>
+  </header>
+
+  <F1GuideNav lang={lang} ids={ids} labels={labels} />
+  <section id="history">
+    <h2>{t("How Prost lost 18 points", "Πώς έχασε ο Prost 18 βαθμούς")}</h2>
+    <p>{t("By the time the teams arrived in Australia, Prost already had six wins and more second places than he could use. Only his best eleven results counted. To make room for the win in Adelaide he had to drop a second place. Senna’s six points replaced the three he had earned for fourth in Spain.", "Όταν οι ομάδες έφτασαν στην Αυστραλία, ο Prost είχε ήδη έξι νίκες και επτά δεύτερες θέσεις. Στη βαθμολογία μετρούσαν τα έντεκα καλύτερα αποτελέσματα κάθε οδηγού. Για να χωρέσει η νίκη στην Adelaide, ο Γάλλος έπρεπε να διαγράψει μια δεύτερη θέση. Το εξάρι του Senna πήρε τη θέση των τριών βαθμών που είχε κερδίσει με την τέταρτη θέση στην Ισπανία.")}</p>
+    <p>{t("Prost finished the season with seven wins and seven second places. Three of those second places cost him ", "Ο Prost έκλεισε τη χρονιά με επτά νίκες και επτά δεύτερες θέσεις. Από τις τρεις δεύτερες θέσεις που περίσσευαν έχασε ")}<strong>{t("18 points", "18 βαθμούς")}</strong>{t(" in dropped scores. Senna gave up just four, from Spain and Portugal. Add up all sixteen races and Prost leads 105 to 94. In the ", ". Ο Senna έχασε μόλις τέσσερις, από την Ισπανία και την Πορτογαλία. Στο άθροισμα των 16 αγώνων ο Prost προηγείται με 105 βαθμούς έναντι 94. Στην ")}<a href="https://www.formula1.com/en/results/1988/drivers">{t("official standings", "τελική βαθμολογία")}</a>{t(", Senna won ", " ο Senna πήρε το πρωτάθλημα με ")}<strong>90–87</strong>.</p>
+    <p>{t("One more result would have brought them level on 93. Even then Senna had the advantage, with eight wins to Prost’s seven.", "Αν μετρούσε ένα ακόμη αποτέλεσμα, οι δύο οδηγοί θα ισοβαθμούσαν στους 93 βαθμούς. Ακόμη κι έτσι, ο Senna είχε το πλεονέκτημα με οκτώ νίκες έναντι επτά του Prost.")}</p>
+    <h3>{t("How much was a win worth?", "Πόσο άξιζε μια νίκη;")}</h3>
+    <p>{t("In 1950 only the best four results from seven rounds counted. Some seasons even split the calendar in two. In 1979 a driver kept four results from the first seven races and four from the last eight. From 1982 to 1990 the limit was eleven. In 1991 every race finally counted and a win went up to ten points.", "Το 1950 μετρούσαν τα τέσσερα καλύτερα αποτελέσματα από τους επτά αγώνες. Κάποιες χρονιές έκοβαν το πρωτάθλημα στα δύο. Το 1979 κάθε οδηγός κρατούσε τέσσερα αποτελέσματα από τους πρώτους επτά αγώνες και τέσσερα από τους τελευταίους οκτώ. Από το 1982 μέχρι το 1990 το όριο ήταν έντεκα. Το 1991 άρχισαν να μετράνε όλοι οι αγώνες και η νίκη έφτασε τους δέκα βαθμούς.")}</p>
+    <table>
+      <caption>{t("Drivers’ points by finishing position, before bonuses", "Βαθμοί οδηγών ανά θέση τερματισμού, χωρίς μπόνους")}</caption>
+      <thead><tr><th scope="col">{t("Season", "Σεζόν")}</th>{full.map((_,i) => <th scope="col">{i+1}</th>)}</tr></thead>
+      <tbody>{scales.map(([period, values]) => <tr><th scope="row">{period}</th>{full.map((_,i) => <td class:list={{ blank: !values[i] }}>{values[i] ?? "·"}</td>)}</tr>)}</tbody>
+    </table>
+    <p>{t("In 2002 a driver who finished second lost four points to the winner. A year later the gap had halved and seventh and eighth places were worth fighting for as well. In 2010 the winner’s share rose from 10 to 25 points. Lewis Hamilton managed to collect twice that many in a single afternoon when Formula 1 awarded double points at the 2014 season finale in Abu Dhabi.", "Το 2002 ο δεύτερος έχανε τέσσερις βαθμούς από τον νικητή. Έναν χρόνο αργότερα η διαφορά έπεσε στους δύο και μπήκαν στη βαθμολογία ο έβδομος και ο όγδοος. Το 2010 η νίκη ανέβηκε από τους 10 στους 25 βαθμούς. Ο Lewis Hamilton κατάφερε να πάρει τους διπλάσιους μέσα σε ένα απόγευμα, όταν η Formula 1 διπλασίασε τους βαθμούς στο φινάλε του 2014 στο Abu Dhabi.")}</p>
+  </section>
+
+  <section id="teams">
+    <h2>{t("What a 1–2 meant for the team", "Πόσο άξιζε το 1–2 για την ομάδα")}</h2>
+    <p>{t("Vanwall won the first Constructors’ Championship in 1958, eight years after the drivers began competing for their own title. For the next two decades a 1–2 paid the constructor exactly as much as a win with the other car parked in the garage. Only the best result counted. The second driver still earned six points and, of course, kept a rival from picking them up.", "Η Vanwall κατέκτησε το πρώτο πρωτάθλημα κατασκευαστών το 1958, οκτώ χρόνια μετά την έναρξη του πρωταθλήματος οδηγών. Μέχρι και το 1978, είτε η ομάδα έκανε το 1–2 είτε κέρδιζε με το δεύτερο μονοθέσιο στο γκαράζ, έπαιρνε τους ίδιους βαθμούς. Μετρούσε μόνο το καλύτερο αποτέλεσμα. Ο δεύτερος οδηγός έπαιρνε κανονικά το εξάρι του και, φυσικά, το στερούσε από κάποιον αντίπαλο.")}</p>
+    <figure class="one-two">
+      <figcaption>{t("The same 1–2 finish under five sets of rules", "Το ίδιο 1–2 με πέντε διαφορετικούς κανονισμούς")}</figcaption>
+      <div class="key"><span>{t("Winner", "Νικητής")}</span><span>{t("Team-mate", "Ομόσταβλος")}</span><strong>{t("Team points", "Βαθμοί ομάδας")}</strong></div>
+      {[[1961,8,0],[1978,9,0],[1979,9,6],[2003,10,8],[2026,25,18]].map(([year,first,second]) => (
+        <div class="stack"><b>{year}</b><div><i style={`width:${100*first/43}%`}>{first}</i>{second > 0 && <i style={`width:${100*second/43}%`}>{second}</i>}</div><strong>{first+second}</strong></div>
+      ))}
+    </figure>
+    <p>{t("In 1961 the very same win was worth nine points to the driver and eight to the constructor. The bigger change came in 1979, when both cars started scoring for the team and every round counted. Drivers went on dropping results until the end of 1990.", "Το 1961 η ίδια νίκη έδινε εννέα βαθμούς στον οδηγό και οκτώ στον κατασκευαστή. Η μεγάλη αλλαγή ήρθε το 1979. Πλέον βαθμολογούνταν και τα δύο μονοθέσια και για την ομάδα μετρούσαν όλοι οι αγώνες. Οι οδηγοί συνέχισαν να διαγράφουν αποτελέσματα μέχρι το τέλος του 1990.")}</p>
+    <p>{t("That explains the third number in McLaren’s 1988 season. The 22 points missing from the drivers’ standings were all there in the ", "Έτσι εξηγείται και η βαθμολογία της McLaren το 1988. Οι 22 βαθμοί που διαγράφηκαν από τη βαθμολογία των δύο οδηγών μέτρησαν κανονικά στο ")}<a href="https://www.formula1.com/en/results/1988/team">{t("Constructors’ Championship", "πρωτάθλημα κατασκευαστών")}</a>. {t("McLaren finished with ", "Η McLaren έκλεισε τη χρονιά με ")}<strong>{t("199 points", "199 βαθμούς")}</strong> (105 + 94).</p>
+    <p>{t("Today a driver who changes teams keeps their points. The old team keeps the points earned in its car, and the new team gets what the driver scores from then on. A substitute scores under their own name. A penalty can also affect just one championship.", "Σήμερα, αν ένας οδηγός αλλάξει ομάδα, παίρνει μαζί του τη βαθμολογία του. Η παλιά ομάδα κρατά τους βαθμούς που κέρδισε με το δικό της μονοθέσιο και η καινούργια παίρνει όσους κερδίσει από εκεί και πέρα. Αν τρέξει αναπληρωματικός, οι βαθμοί γράφονται στο δικό του όνομα. Μια ποινή μπορεί επίσης να αφορά μόνο το ένα πρωτάθλημα.")}</p>
+  </section>
+
+  <section id="fastest">
+    <h2>{t("Ricciardo’s last fastest lap was worth zero", "Ο τελευταίος ταχύτερος γύρος του Ricciardo άξιζε μηδέν βαθμούς")}</h2>
+    <p>{t("Seven drivers shared the fastest lap of the 1954 British Grand Prix at Silverstone. The timekeepers had recorded the same time for all seven, so each went home with one seventh of a point. From 1950 through 1959 that bonus went to the driver, even outside the first five. In 1960 sixth place took over the extra point.", "Στο Βρετανικό Grand Prix του 1954 στο Silverstone οι χρονομέτρες κατέγραψαν τον ίδιο ταχύτερο γύρο για επτά οδηγούς. Ο καθένας έφυγε με το ένα έβδομο του βαθμού. Από το 1950 μέχρι και το 1959 τον βαθμό αυτόν τον έπαιρνε ο οδηγός, ακόμη κι αν τερμάτιζε εκτός πεντάδας. Το 1960 ο βαθμός πέρασε στον έκτο.")}</p>
+    <p>{t("When the bonus came back in 2019, both driver and constructor got the point if the driver was classified in the top ten. If the fastest driver finished lower, nobody got it.", "Όταν το μπόνους επέστρεψε το 2019, ο βαθμός πήγαινε και στον οδηγό και στην ομάδα, αρκεί ο οδηγός να ήταν στην πρώτη δεκάδα της τελικής κατάταξης. Αν έμενε πιο πίσω, ο βαθμός χανόταν.")}</p>
+    <div class="timing">
+      {[
+        [t("Singapore", "Σιγκαπούρη"),"Ricciardo","1:34.486","0","1246/singapore"],
+        [t("Qatar", "Κατάρ"),"Norris","1:22.384","+1","1251/qatar"],
+        [t("Abu Dhabi", "Άμπου Ντάμπι"),"Magnussen","1:25.637","0","1252/abu-dhabi"],
+      ].map(([race,driver,time,points,path]) => (
+        <a href={`https://www.formula1.com/en/results/2024/races/${path}/fastest-laps`}>
+          <span>{race} 2024</span><strong>{driver}</strong><div><b>{time}</b><span>{points} {t("bonus", "μπόνους")}</span></div>
+        </a>
+      ))}
+    </div>
+    <p>{t("In Singapore in 2024, Lando Norris was on course for the win and the extra point. Then Daniel Ricciardo put in a 1:34.486 on lap 60 of his last Grand Prix. Ricciardo finished 18th. Norris won the race and left with 25 points. A driver who scored none had cost him the 26th.", "Στη Σιγκαπούρη το 2024, στον 60ό γύρο του τελευταίου του Grand Prix, ο Daniel Ricciardo πήρε τον ταχύτερο γύρο από τον νικητή Lando Norris. Ο Daniel τερμάτισε 18ος. Η οθόνη έγινε μωβ, ο ίδιος έμεινε στο μηδέν κι ο Norris έφυγε με 25 βαθμούς εκεί που περίμενε 26.")}</p>
+    <p>{t("The last driver to collect the bonus was", "Τον τελευταίο τέτοιο βαθμό τον πήρε ο")} <a href="https://www.formula1.com/en/results/2024/races/1251/qatar/race-result">{t("Norris in Qatar", "Norris στο Κατάρ")}</a>. {t("He finished tenth, so the fastest lap doubled his score. Kevin Magnussen set the quickest lap in Abu Dhabi a week later, outside the top ten. The bonus disappeared in 2025.", "Τερμάτισε δέκατος και ο ταχύτερος γύρος διπλασίασε τη συγκομιδή του. Μία εβδομάδα μετά, στο Άμπου Ντάμπι, ο Kevin Magnussen έκανε τον ταχύτερο γύρο αλλά έμεινε εκτός δεκάδας. Το μπόνους καταργήθηκε το 2025.")}</p>
+  </section>
+
+  <section id="sprint">
+    <h2>{t("How many points can you take home in a weekend?", "Πόσους βαθμούς μπορείς να πάρεις σε ένα τριήμερο;")}</h2>
+    <p>{t("Finish fourth in a Sprint in 2021 and you got the same as the driver who finished last. Only the first three scored, taking 3, 2 and 1. Since 2022 fourth has been worth five points. The scale runs from eight for the winner down to one for eighth, for both championships.", "Αν έβγαινες τέταρτος σε Sprint το 2021, έπαιρνες όσους βαθμούς κι ο τελευταίος. Βαθμολογούνταν οι τρεις πρώτοι με 3, 2 και 1. Από το 2022 η τέταρτη θέση δίνει πέντε βαθμούς. Η κλίμακα ξεκινά από τους οκτώ για τον νικητή και φτάνει μέχρι τον έναν για τον όγδοο, και στα δύο πρωταθλήματα.")}</p>
+    <div class="totals">
+      <div>
+        <strong>{t("One driver · Two wins", "Ένας οδηγός · Δύο νίκες")}</strong>
+        <span>Sprint <b>P1 · 8</b></span>
+        <span>Grand Prix <b>P1 · 25</b></span>
+        <strong>8 + 25 = 33</strong>
+      </div>
+      <div>
+        <strong>{t("One team · Two 1–2 finishes", "Μία ομάδα · Δύο φορές το 1–2")}</strong>
+        <span>Sprint <b>8 + 7 = 15</b></span>
+        <span>Grand Prix <b>25 + 18 = 43</b></span>
+        <strong>15 + 43 = 58</strong>
+      </div>
+    </div>
+    <p>{t("Those are the 2026 maximums. In 2022, 2023 and 2024 you could squeeze out one more point on Sunday with fastest lap. Pole position pays zero.", "Αυτά είναι τα μέγιστα για το 2026. Το 2022, το 2023 και το 2024 χωρούσε κι ένας επιπλέον βαθμός την Κυριακή για τον ταχύτερο γύρο. Η pole position δίνει μηδέν.")}</p>
+  </section>
+
+  <section id="classification">
+    <h2>{t("The car is parked. Can it still score?", "Έμεινε στην άκρη της πίστας. Παίρνει βαθμούς;")}</h2>
+    <p>{t("If the winner completes 57 laps, the 90% cut-off rounds down from 51.3 to ", "Αν ο νικητής συμπληρώσει 57 γύρους, το όριο του 90% με τη στρογγυλοποίηση προς τα κάτω πέφτει από τους 51,3 στους ")}<strong>{t("51 laps", "51 γύρους")}</strong>. {t("A driver who retires after 51 laps can still be classified. Among cars on the same lap, the order across the line on that lap decides the result.", "Ένας οδηγός που εγκαταλείπει έχοντας συμπληρώσει 51 γύρους μπορεί ακόμη να βαθμολογηθεί. Για τα μονοθέσια με τον ίδιο αριθμό γύρων μετρά η σειρά με την οποία πέρασαν τη γραμμή στον τελευταίο τους γύρο.")}</p>
+    <dl class="race-status">
+      <div>
+        <dt>
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="retirement">
+            <path d="M21 7a6 6 0 0 1-7.8 7.3l-6.5 6.5a2.5 2.5 0 0 1-3.5-3.5l6.5-6.5A6 6 0 0 1 17 3l-4 4 4 4z"/>
+          </svg>
+          DNF · Did not finish
+        </dt>
+        <dd>{t("A driver can miss the chequered flag and still score. Tenth in the final classification earns one point in a full-points Grand Prix.", "Κι ας μην είδε την καρό σημαία, ο οδηγός που κατατάσσεται δέκατος σε Grand Prix με πλήρη βαθμολογία παίρνει έναν βαθμό.")}</dd>
+      </div>
+      <div>
+        <dt>
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="start">
+            <rect x="2" y="6" width="20" height="14" rx="3"/>
+            <path d="M7 3v3m10-3v3"/>
+            {[6, 12, 18].map(x => <circle cx={x} cy="13" r="2" fill="currentColor" stroke="none"/>)}
+          </svg>
+          DNS · Did not start
+        </dt>
+        <dd>{t("A driver who misses the start keeps any Sprint points but scores none in the race. A pit-lane start counts as a start.", "Όποιος δεν εκκινήσει κρατά τους βαθμούς του Sprint, αλλά δεν βαθμολογείται στον αγώνα. Η εκκίνηση από το pit lane μετράει κανονικά.")}</dd>
+      </div>
+      <div>
+        <dt>
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="disqualification">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m8.5 8.5 7 7m0-7-7 7"/>
+          </svg>
+          DSQ · Disqualified
+        </dt>
+        <dd>{t("The driver loses the result and any points from that race. Everyone classified behind them moves up a place.", "Ο οδηγός χάνει τη θέση του και τους βαθμούς του συγκεκριμένου αγώνα. Όσοι τον ακολουθούν στην κατάταξη κερδίζουν μια θέση.")}</dd>
+      </div>
+    </dl>
+    <p>{t("Ricciardo had picked up his last championship point four races earlier at", "Ο Ricciardo πήρε τον τελευταίο βαθμό της καριέρας του τέσσερις αγώνες πριν από τη Σιγκαπούρη, στο")} <a href="https://www.formula1.com/en/results/2024/races/1242/belgium/race-result">Spa</a>. {t("He crossed the line eleventh. George Russell won on the road, but his Mercedes came in underweight. Russell was disqualified and Daniel moved up to tenth.", "Πέρασε τη γραμμή ενδέκατος. Ο George Russell είχε τερματίσει πρώτος, αλλά στη ζυγαριά η Mercedes βρέθηκε κάτω από το ελάχιστο βάρος. Ο Russell αποκλείστηκε και ο Daniel ανέβηκε στη δέκατη θέση.")}</p>
+    <h3>{t("What if the race itself ends early?", "Κι αν σταματήσει νωρίτερα ο αγώνας;")}</h3>
+    <p>{t("Four years before losing the title to Senna, Prost won a rain-shortened", "Τέσσερα χρόνια πριν χάσει το πρωτάθλημα από τον Senna, ο Prost κέρδισε στο βροχερό")} <a href="https://www.formula1.com/en/results/1984/races/471/monaco/race-result">{t("Monaco Grand Prix in 1984", "Μονακό το 1984")}</a>. {t("The race stopped after 31 laps. Half points meant 4.5 for winning. Second place in a full race would have paid six. At the end of the year Niki Lauda beat him by", "Ο αγώνας σταμάτησε στους 31 γύρους. Με τους μισούς βαθμούς η νίκη τού έδωσε 4,5. Σε έναν πλήρη αγώνα θα έπαιρνε έξι ακόμη κι αν έβγαινε δεύτερος. Στο τέλος της χρονιάς ο Niki Lauda τού πήρε το πρωτάθλημα για")} <a href="https://www.formula1.com/en/results/1984/drivers">{t("half a point", "μισό βαθμό")}</a>.</p>
+    <p>{t("Spa in 2021 gave us the bizarre sight of Max Verstappen winning 12.5 points behind the Safety Car. From 2022 F1 introduced a sliding scale. Under the 2026 rules the leader must complete at least two consecutive full laps without a Safety Car or Virtual Safety Car for anyone to score. Then check how far the leader got against the scheduled distance.", "Στο Spa το 2021 είδαμε τον Max Verstappen να παίρνει 12,5 βαθμούς για τη νίκη πίσω από το Safety Car. Το 2022 μπήκε η κλιμακωτή βαθμολογία. Με τους κανονισμούς του 2026, για να δοθούν βαθμοί πρέπει ο επικεφαλής να συμπληρώσει τουλάχιστον δύο συνεχόμενους πλήρεις γύρους χωρίς Safety Car ή Virtual Safety Car. Μετά κοιτάμε τι ποσοστό της προγραμματισμένης απόστασης κάλυψε.")}</p>
+    <F1DistanceCalculator lang={lang} />
+    <p>{t("In a 60-lap Grand Prix, the difference between stopping on lap 44 and completing lap 45 is six points for the winner. At 75% distance the full 25 points apply. A Sprint has just one threshold. Once the leader covers half the distance and meets the two-lap requirement, all eight places pay out.", "Σε Grand Prix 60 γύρων, η διαφορά ανάμεσα στους 44 και τους 45 συμπληρωμένους γύρους είναι έξι βαθμοί για τον νικητή. Με τη συμπλήρωση του 75% παίρνει και τους 25. Στο Sprint υπάρχει μόνο ένα όριο. Μόλις ο επικεφαλής καλύψει τη μισή απόσταση και πληροί την προϋπόθεση των δύο γύρων, βαθμολογούνται κανονικά και οι οκτώ πρώτοι.")}</p>
+  </section>
+
+  <section id="ties">
+    <h2>{t("Ties at the finish and in the championship", "Ισοπαλία στη γραμμή ή ισοβαθμία στο πρωτάθλημα;")}</h2>
+    <p>{t("If two cars are officially tied for second at the finish of a full-points Grand Prix, add the points for second and third and split them equally. Each driver gets (18 + 15) ÷ 2 = 16.5. The next car is fourth. Matching times on the TV graphic alone don’t establish a dead heat.", "Αν δύο μονοθέσια μοιραστούν επίσημα τη δεύτερη θέση σε Grand Prix με πλήρη βαθμολογία, προσθέτουμε τους βαθμούς του δεύτερου και του τρίτου και τους μοιράζουμε στα δύο. Ο καθένας παίρνει (18 + 15) ÷ 2 = 16,5. Ο επόμενος είναι τέταρτος. Ο ίδιος χρόνος στο γραφικό της τηλεόρασης από μόνος του δεν αρκεί.")}</p>
+    <p>{t("In the championship, the advantage goes to whoever has won more Grands Prix. If they have the same number of wins, second places decide it, followed by thirds, fourths and so on. This applies to drivers and constructors, even when both have zero points. Sprint points go into the total, but a Sprint win doesn’t count as a Grand Prix win. If every race placing matches, the 2026 rules repeat the comparison with qualifying results.", "Σε περίπτωση ισοβαθμίας στο πρωτάθλημα προηγείται όποιος έχει περισσότερες νίκες σε Grand Prix. Αν οι νίκες είναι ίδιες, μετρούν οι δεύτερες θέσεις, μετά οι τρίτες, οι τέταρτες και ούτω καθεξής. Ισχύει για οδηγούς και κατασκευαστές, ακόμη κι αν έχουν μηδέν βαθμούς. Οι βαθμοί του Sprint μπαίνουν στο σύνολο, αλλά η νίκη στο Sprint δεν μετρά ως νίκη σε Grand Prix. Αν όλες οι θέσεις συμπίπτουν, το 2026 η ίδια διαδικασία επαναλαμβάνεται με τα αποτελέσματα των κατατακτηρίων.")}</p>
+    <figure class="decider">
+      <figcaption>{t("2007 · Who finished second behind Räikkönen?", "2007 · Ποιος βγήκε δεύτερος πίσω από τον Räikkönen;")}</figcaption>
+      <ol>
+        {[
+          { label: t("Points", "Βαθμοί"), hamilton: 109, alonso: 109 },
+          { label: t("Grand Prix wins", "Νίκες σε Grand Prix"), hamilton: 4, alonso: 4 },
+          { label: t("Second places", "Δεύτερες θέσεις"), hamilton: 5, alonso: 4 },
+        ].map(({label, hamilton, alonso}, index) => (
+          <li>
+            <strong><span>0{index + 1}</span> {label}</strong>
+            <div class="duo">
+              <div>Hamilton<b>{hamilton}</b></div>
+              <span aria-hidden="true">{hamilton === alonso ? "=" : ">"}</span>
+              <div>Alonso<b>{alonso}</b></div>
+            </div>
+            <small>{hamilton === alonso ? t("Still tied", "Ισοβαθμία") : t("Hamilton takes second", "Δεύτερος ο Hamilton")}</small>
+          </li>
+        ))}
+      </ol>
+    </figure>
+    <p>{t("Kimi Räikkönen took the title with 110. His two closest rivals drove the same car, scored the same points and won the same number of races. One extra second place put Lewis Hamilton ahead of Fernando Alonso in the", "Ο Kimi Räikkönen πήρε τον τίτλο με 110. Οι δύο που τον κυνηγούσαν είχαν ίδιο μονοθέσιο, ίδιους βαθμούς και ίδιες νίκες. Μια δεύτερη θέση παραπάνω έφερε τον Lewis Hamilton μπροστά από τον Fernando Alonso στην")} <a href="https://www.formula1.com/en/results/2007/drivers">{t("final table", "τελική κατάταξη")}</a>.</p>
+  </section>
+  <footer>
+    <a href={fia + "#page=9"}>{t("FIA · Points and ties", "FIA · Βαθμοί και ισοβαθμίες")} ↗</a>
+    <a href={sporting + "#page=26"}>{t("FIA · Race classification", "FIA · Κατάταξη αγώνα")} ↗</a>
+    <a href={base + "racecraft/"}>{t("How to read an F1 race", "Πώς να διαβάζεις έναν αγώνα")} →</a>
+  </footer>
+</article>
+
+<script>
+  const slider = document.querySelector<HTMLInputElement>(".duel input");
+  if (slider) {
+    const duel = slider.closest("figure")!;
+    const drivers = [...duel.querySelectorAll<HTMLElement>("[data-scores]")];
+    const update = () => {
+      const count = slider.valueAsNumber;
+      duel.querySelector("output")!.value = count + " / 16";
+      const totals = drivers.map(row => {
+        const points = row.dataset.scores!.split(",").map(Number);
+        const total = points.slice(0, count).reduce((a,b) => a+b, 0);
+        row.querySelector("b")!.textContent = String(total);
+        row.querySelectorAll(".results span").forEach((cell, i) => cell.classList.toggle("dropped", i >= count));
+        return total;
+      });
+      const lead = Math.abs(totals[0] - totals[1]);
+      const name = totals[0] > totals[1] ? "Senna" : "Prost";
+      const el = document.documentElement.lang === "el";
+      duel.querySelector(".verdict")!.textContent = lead
+        ? (el ? `Ο ${name} προηγείται με ${lead} βαθμούς` : `${name} leads by ${lead} points`)
+        : (el ? "Ισοβαθμία · 8 νίκες ο Senna, 7 ο Prost" : "Level on points · Senna 8 wins, Prost 7");
+    };
+    slider.addEventListener("input", update);
+    update();
+  }
+</script>
+
+<style>
+  .points {
+    --paper: #fff; --ink: #111827; --muted: #475569; --line: #e2e8f0;
+    --accent: #b91c1c; --link: #0369a1; --panel: #f8fafc; --purple: #7e22ce;
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.dark) .points {
+    --paper: #0f172a; --ink: #f1f5f9; --muted: #cbd5e1; --line: #334155;
+    --accent: #fca5a5; --link: #7dd3fc; --panel: #1e293b; --purple: #d8b4fe;
+  }
+  header { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center; margin-bottom: 2rem; }
+  header > *, .driver, .results { min-width: 0; }
+  a { color: var(--link); font-weight: 600; }
+  a:hover { text-decoration: underline; }
+  header a, footer a { font-size: .92rem; }
+  h1 { margin: 1rem 0; letter-spacing: -.035em; text-wrap: balance; }
+  p, dd { color: var(--muted); line-height: 1.75; }
+  p { margin: 1.25rem 0; }
+  section { margin: 2.5rem 0; scroll-margin-top: 5rem; }
+  @media (min-width: 640px) { header > div p, section > p { text-align: justify; } }
+  p strong { color: var(--ink); font-weight: 600; }
+  h2, h3 { font-weight: 700; line-height: 1.22; text-wrap: balance; letter-spacing: -.025em; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.25rem; margin: 1.6rem 0 .75rem; }
+  figure, .totals > div, .timing a { padding: clamp(.85rem, 2vw, 1.3rem); background: var(--panel); border: 1px solid var(--line); border-radius: .9rem; }
+  figcaption, caption, dt { font-weight: 700; text-align: left; }
+  caption { margin-bottom: .65rem; font-size: .94rem; }
+  .driver { margin-top: .65rem; --colour: #f87171; }
+  .driver + .driver { --colour: #7dd3fc; }
+  .driver > div:first-child, label, .timing a div { display: flex; justify-content: space-between; gap: .4rem; align-items: baseline; }
+  .results { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; margin-top: .2rem; }
+  .results span { padding: .3rem 0; background: var(--colour); color: #0f172a; border-radius: .2rem; text-align: center; font-weight: 700; font-size: .85rem; }
+  .results .dropped { color: var(--muted); background: var(--line); text-decoration: line-through; }
+  label { margin-top: 1rem; font-size: .88rem; }
+  output { white-space: nowrap; font-weight: 700; }
+  input { display: block; width: 100%; height: 2rem; accent-color: var(--accent); cursor: pointer; }
+  .verdict { color: var(--ink); font-size: .95rem; font-weight: 700; margin: .2rem 0; }
+  small { display: block; font-size: .83rem; color: var(--muted); }
+  table { width: 100%; margin: 1.5rem 0; font-size: clamp(.7rem, 2vw, 1rem); }
+  td, th { text-align: center; padding: .7rem .1rem; border-bottom: 1px solid var(--line); }
+  th:first-child { text-align: left; width: 21%; }
+  th { color: var(--muted); font-weight: 600; }
+  tbody tr:nth-child(odd) { background: var(--panel); }
+  tbody td:nth-child(2), .decider strong { color: var(--accent); font-weight: 700; }
+  .blank { color: var(--muted); }
+  .one-two, .decider { margin: 1.5rem 0; }
+  .stack { display: grid; grid-template-columns: 3rem 1fr 1.5rem; gap: .6rem; align-items: center; margin-top: .6rem; font-size: .9rem; }
+  .stack > div { background: var(--line); display: flex; border-radius: .3rem; overflow: hidden; }
+  .stack i { text-align: center; padding-block: .2rem; color: #0f172a; font-weight: 700; font-style: normal; }
+  .key { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .85rem; margin: .75rem 0; font-size: .8rem; color: var(--muted); }
+  .key span::before { content: ""; display: inline-block; width: .65rem; height: .65rem; border-radius: .15rem; margin-right: .4rem; }
+  .key span::before, .stack i { background: #7dd3fc; }
+  .key span + span::before, .stack i + i { background: #fbbf24; }
+  .key strong { margin-left: auto; }
+  .timing, .totals { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .85rem; margin: 1.5rem 0; }
+  .timing a { color: var(--ink); }
+  .timing strong { display: block; font-size: 1.3rem; margin: .2rem 0; }
+  .timing span { color: var(--muted); font-size: .85rem; }
+  .timing b { color: var(--purple); }
+  .totals { grid-template-columns: 1fr 1fr; }
+  .totals span { display: flex; justify-content: space-between; margin-top: .5rem; color: var(--muted); }
+  .totals b { color: var(--ink); }
+  .totals strong:last-child { display: block; color: var(--link); margin-top: .75rem; font-size: 1.5rem; text-align: right; }
+  .race-status { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.25rem 1.75rem; margin: 1.5rem 0; padding: clamp(1rem, 2vw, 1.5rem); background: var(--panel); border: 1px solid var(--line); border-radius: .9rem; }
+  .race-status dt { display: flex; align-items: center; gap: .55rem; margin-bottom: .4rem; }
+  .race-status svg { width: 1.35rem; height: 1.35rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .retirement { color: #b45309; }
+  :global(.dark) .retirement { color: #fbbf24; }
+  .start { color: var(--link); }
+  .disqualification { color: var(--accent); }
+  .race-status dd { font-size: .95rem; line-height: 1.55; }
+  .decider ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem; margin-top: 1rem; }
+  .decider li { position: relative; padding: 1rem .5rem; text-align: center; border-radius: .6rem; background: var(--paper); }
+  .decider li:not(:last-child)::after { content: "→"; position: absolute; top: 50%; left: 100%; width: 1.75rem; transform: translateY(-50%); color: var(--muted); }
+  .decider strong { font-size: .9rem; }
+  .decider strong span { color: var(--accent); margin-right: .25rem; }
+  .duo { display: grid; grid-template-columns: 1fr auto 1fr; margin: .6rem 0; color: var(--muted); font-size: .85rem; }
+  .duo b, .duo span { display: block; font-size: 1.5rem; line-height: 1.3; color: var(--ink); }
+  .duo span { align-self: end; }
+  .decider li:last-child { box-shadow: inset 0 0 0 1px var(--link); }
+  .decider li:last-child .duo div:first-child b, .decider li:last-child small { color: var(--link); font-weight: 700; }
+  @media (max-width: 820px) {
+    .decider ol { grid-template-columns: 1fr; }
+    .decider li:not(:last-child)::after { content: "↓"; top: 100%; left: 50%; line-height: 1.75rem; transform: translateX(-50%); }
+    .decider li { padding: .6rem .4rem; }
+    .duo { margin: .25rem 0; }
+  }
+  footer { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; padding: 1.5rem 0; border-top: 1px solid var(--line); }
+  @media (max-width: 900px) { header { grid-template-columns: 1fr; gap: 1.25rem; } }
+  @media (max-width: 700px) {
+    .timing, .totals { grid-template-columns: 1fr; }
+    .timing a { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+    .timing a div { grid-column: 2; grid-row: 1 / 3; flex-direction: column; align-items: end; }
+    .timing strong { font-size: 1.1rem; }
+    section { margin: 2rem auto; }
+    th:first-child { width: 25%; }
+    .stack { grid-template-columns: 2.4rem 1fr 1.25rem; gap: .4rem; font-size: .8rem; }
+  }
+</style>

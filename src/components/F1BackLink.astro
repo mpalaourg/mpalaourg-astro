@@ -1,0 +1,25 @@
+---
+interface Props { lang: "en" | "el" }
+const el = Astro.props.lang === "el";
+---
+<a data-formula-back href={el ? "/el/formula/" : "/formula/"}
+   class="text-sm font-semibold text-sky-700 hover:underline dark:text-sky-300">
+  ← {el ? "Πίσω στη Formula" : "Back to Formula"}
+</a>
+
+<script>
+  const link = document.querySelector<HTMLAnchorElement>("[data-formula-back]");
+  const from = document.referrer && new URL(document.referrer);
+  // Section anchors and decade changes add history entries inside the same guide.
+  // Keep the original referring page (including any archive filter) as the destination.
+  if (link && from && from.origin === location.origin && from.pathname !== location.pathname) {
+    const el = document.documentElement.lang === "el";
+    const path = from.pathname.replace(/^\/el\//, "/");
+    link.href = from.href;
+    if (path === "/formula/articles/") {
+      link.textContent = el ? "← Πίσω στα άρθρα" : "← Back to articles";
+    } else if (path !== "/formula/") {
+      link.textContent = el ? "← Πίσω" : "← Back";
+    }
+  }
+</script>

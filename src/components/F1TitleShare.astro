@@ -1,0 +1,50 @@
+---
+import { teamColours, type DriverChampion, type ConstructorChampion } from "../data/f1Champions";
+
+interface Props {
+  entries: (DriverChampion | ConstructorChampion)[];
+  lang: "en" | "el";
+}
+const { entries, lang } = Astro.props;
+// The archive is newest first. Use the most recent title colour for multi-team champions.
+const winners = new Map<string, { name: string; years: number[]; colour: string }>();
+const shades = new Map<string, number>();
+for (const entry of entries) {
+  const name = "name" in entry ? entry.name : entry.team;
+  const winner = winners.get(name);
+  if (winner) {
+    winner.years.push(entry.year);
+    continue;
+  }
+  const base = teamColours[entry.teamKey];
+  const index = shades.get(base) ?? 0;
+  shades.set(base, index + 1);
+  const mix = index % 2 ? "white" : "black";
+  const colour = index ? `color-mix(in srgb, ${base}, ${mix} ${Math.ceil(index / 2) * 32}%)` : base;
+  winners.set(name, { name, years: [entry.year], colour });
+}
+const shares = [...winners.values()].sort((a, b) => b.years.length - a.years.length);
+---
+<figure class="title-share" aria-label={lang === "el" ? "Κατανομή τίτλων στη δεκαετία" : "Titles won this decade"}>
+  <div class="bar" aria-hidden="true">
+    {shares.map(({ name, years, colour }) => (
+      <span style={`background:${colour};flex:${years.length}`} title={`${name} · ${years.join(", ")}`}></span>
+    ))}
+  </div>
+  <figcaption>
+    {shares.map(({ name, years, colour }) => (
+      <span title={years.join(", ")}>
+        <i style={`background:${colour}`}></i>{name} <strong>{years.length}</strong>
+      </span>
+    ))}
+  </figcaption>
+</figure>
+<style>
+  .title-share { margin: 0 0 1.25rem; }
+  .bar { display: flex; height: .75rem; gap: 2px; overflow: hidden; border-radius: .4rem; }
+  figcaption { display: flex; flex-wrap: wrap; gap: .35rem 1.2rem; margin-top: .55rem; font-size: .8rem; color: var(--muted); }
+  figcaption span { display: inline-flex; gap: .4rem; align-items: center; }
+  i { width: .65rem; height: .65rem; border-radius: .2rem; flex: none; }
+  strong { color: var(--ink); }
+  @media (max-width: 640px) { figcaption { gap: .25rem .85rem; } }
+</style>

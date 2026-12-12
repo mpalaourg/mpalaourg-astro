@@ -2,6 +2,9 @@ import type { APIRoute } from "astro";
 import { getRandomFallbackObject, fallbackOnThisDayFacts } from "../../../utils/facts/fallbacks";
 import { createCache } from "../../../utils/cache";
 
+// Cache provider data in D1, but each click should reach the widget endpoint.
+const json = (body: unknown) => Response.json(body, { headers: { "Cache-Control": "no-store" } });
+
 export const GET: APIRoute = async ({ request, locals }) => {
   // Create cache instance
   const runtime = locals.runtime as { env: { DB?: D1Database } };
@@ -36,15 +39,12 @@ export const GET: APIRoute = async ({ request, locals }) => {
       if (cached && cached.events && cached.events.length > 0) {
         // Return a random event from cached list
         const randomEvent = cached.events[Math.floor(Math.random() * cached.events.length)];
-        return new Response(JSON.stringify({
+        return json({
           fact: randomEvent.text,
           date: cached.date,
           source: cached.source,
           sourceUrl: cached.sourceUrl,
           needsTranslation: isGreek,
-        }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
         });
       }
     }
@@ -53,6 +53,7 @@ export const GET: APIRoute = async ({ request, locals }) => {
     const apiUrl = `https://api.wikimedia.org/feed/v1/wikipedia/${apiLang}/onthisday/events/${monthStr}/${dayStr}`;
     
     const res = await fetch(apiUrl, {
+      signal: AbortSignal.timeout(6000),
       headers: {
         'User-Agent': 'mpalaourg-astro/1.0 (personal website)',
         'Accept': 'application/json',
@@ -67,7 +68,9 @@ export const GET: APIRoute = async ({ request, locals }) => {
       events?: Array<{ text: string; pages?: Array<{ titles?: { normalized?: string } }> }>
     };
 
-    if (!data.events || data.events.length === 0) {
+    // Wikipedia includes large article metadata that the widget never reads.
+    const events = data.events?.filter(event => event.text?.trim()).map(({text}) => ({text}));
+    if (!events?.length) {
       throw new Error('No events found for this date');
     }
 
@@ -76,7 +79,7 @@ export const GET: APIRoute = async ({ request, locals }) => {
     const wikiUrl = `https://${apiLang}.wikipedia.org/wiki/${dateTitle}`;
 
     const result = {
-      fact: data.events[0].text, // First event as default
+      fact: events[Math.floor(Math.random() * events.length)].text,
       date: `${dayStr}/${monthStr}`,
       source: `wikipedia.org (${apiLang})`,
       sourceUrl: wikiUrl,
@@ -86,39 +89,22 @@ export const GET: APIRoute = async ({ request, locals }) => {
     // Cache the events list for 6 hours (21600 seconds)
     if (cache) {
       await cache.set(cacheKey, {
-        events: data.events,
+        events,
         date: `${dayStr}/${monthStr}`,
         source: `wikipedia.org (${apiLang})`,
         sourceUrl: wikiUrl,
       }, 21600);
     }
 
-    return new Response(
-      JSON.stringify(result),
-      {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json",
-          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
-        },
-      }
-    );
+    return json(result);
   } catch (error) {
     console.error('On This Day API error:', error);
 
     const fallback = getRandomFallbackObject(fallbackOnThisDayFacts);
 
-    return new Response(
-      JSON.stringify({
+    return json({
         ...fallback,
         needsTranslation: false,
-      }),
-      {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
+      });
   }
 };

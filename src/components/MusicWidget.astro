@@ -192,7 +192,6 @@ const T = t[lang];
 </style>
 
 <script is:inline>
-  const failedImages = new Set();
   const musicIconPath = 'M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.369 4.369 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z';
   const placeholderPatterns = [
     '/star.',
@@ -238,7 +237,7 @@ const T = t[lang];
     const row = document.createElement('div');
     row.className = `flex items-center gap-2 py-1.5 ${index < count - 1 ? 'border-b border-gray-100 dark:border-gray-700' : ''}`;
     const cover = safeHttpUrl(track.cover);
-    if (cover && !failedImages.has(cover) && !isPlaceholderImage(cover)) {
+    if (cover && !isPlaceholderImage(cover)) {
       const image = document.createElement('img');
       image.alt = `${lang === 'el' ? 'Εξώφυλλο για το' : 'Cover art for'} ${track.track} ${lang === 'el' ? 'από' : 'by'} ${track.artist}`;
       image.src = cover;
@@ -246,7 +245,6 @@ const T = t[lang];
       const fallback = createMusicFallback();
       fallback.classList.add('hidden');
       image.addEventListener('error', () => {
-        failedImages.add(cover);
         image.classList.add('hidden');
         fallback.classList.remove('hidden');
       });
@@ -272,7 +270,6 @@ const T = t[lang];
   }
 
   function handleImageError(img, fallbackEl) {
-    if (img.src) failedImages.add(img.src);
     img.classList.add('hidden');
     if (fallbackEl) fallbackEl.classList.remove('hidden');
   }
@@ -290,22 +287,36 @@ const T = t[lang];
     const username = widget.dataset.username;
     const lang = widget.dataset.lang;
 
+    const request = String(Number(widget.dataset.musicRequest || 0) + 1);
+    widget.dataset.musicRequest = request;
+    function unavailable(message, empty = false) {
+      for (const selector of ['.music-status', '.music-status-current']) {
+        const label = widget.querySelector(selector);
+        if (label) label.textContent = message;
+      }
+      widget.querySelector('.music-playing-indicator')?.classList.add('hidden');
+      widget.querySelector('.music-waveform')?.classList.add('hidden');
+      if (empty) {
+        for (const selector of ['.music-track-current', '.music-artist-current', '.music-updated', '.music-scrobbles']) {
+          const field = widget.querySelector(selector);
+          if (field) field.textContent = '';
+        }
+        widget.querySelector('.music-recent-list')?.replaceChildren();
+        widget.querySelector('.music-cover-current')?.classList.add('hidden');
+        widget.querySelector('.music-cover-fallback')?.classList.remove('hidden');
+      }
+    }
+
     try {
-      const res = await fetch(`/api/music?username=${username}`);
+      const res = await fetch(`/api/music?username=${username}`, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
       if (!res.ok) throw new Error('Failed to fetch');
       const data = await res.json();
-
-      if (data.error || !data.tracks) {
-        const statusEl = widget.querySelector('.music-status');
-        if (statusEl) statusEl.textContent = lang === 'el' ? 'Κανένα κομμάτι' : 'No tracks';
-        return;
-      }
-
+      if (widget.dataset.musicRequest !== request) return;
+      if (data.error || !Array.isArray(data.tracks)) throw new Error('Invalid music data');
       const tracks = data.tracks;
       const currentTrack = tracks[0];
       if (!currentTrack) {
-        const statusEl = widget.querySelector('.music-status');
-        if (statusEl) statusEl.textContent = lang === 'el' ? 'Κανένα κομμάτι' : 'No tracks';
+        unavailable(lang === 'el' ? 'Κανένα κομμάτι' : 'No tracks', true);
         return;
       }
       const recentTracks = tracks.slice(1, 6);
@@ -332,15 +343,13 @@ const T = t[lang];
 
       const currentCover = safeHttpUrl(currentTrack.cover);
       if (currentCoverEl && currentCover && !isPlaceholderImage(currentCover)) {
-        if (failedImages.has(currentCover)) {
-          handleImageError(currentCoverEl, currentCoverFallback);
-        } else {
-          currentCoverEl.alt = `${lang === 'el' ? 'Εξώφυλλο για το' : 'Cover art for'} ${currentTrack.track} ${lang === 'el' ? 'από' : 'by'} ${currentTrack.artist}`;
-          currentCoverEl.src = currentCover;
-          currentCoverEl.onerror = () => handleImageError(currentCoverEl, currentCoverFallback);
-          currentCoverEl.onload = () => handleImageLoad(currentCoverEl, currentCoverFallback, currentCover);
-        }
+        currentCoverEl.alt = `${lang === 'el' ? 'Εξώφυλλο για το' : 'Cover art for'} ${currentTrack.track} ${lang === 'el' ? 'από' : 'by'} ${currentTrack.artist}`;
+        currentCoverEl.onerror = () => handleImageError(currentCoverEl, currentCoverFallback);
+        currentCoverEl.onload = () => handleImageLoad(currentCoverEl, currentCoverFallback, currentCover);
+        currentCoverEl.src = currentCover;
       } else if (currentCoverEl) {
+        currentCoverEl.onload = null;
+        currentCoverEl.removeAttribute('src');
         handleImageError(currentCoverEl, currentCoverFallback);
       }
 
@@ -362,27 +371,27 @@ const T = t[lang];
 
       const updatedEl = widget.querySelector('.music-updated');
       if (updatedEl) {
-        updatedEl.textContent = `${lang === 'el' ? 'Ενημέρωση' : 'Updated'} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        updatedEl.textContent = `${lang === 'el' ? 'Ενημέρωση' : 'Updated'} ${new Date(data.checkedAt ?? Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
       }
     } catch (err) {
-      const statusEl = widget.querySelector('.music-status');
-      if (statusEl) statusEl.textContent = lang === 'el' ? 'Σφάλμα' : 'Error';
+      if (widget.dataset.musicRequest !== request) return;
+      unavailable(lang === 'el' ? 'Αποτυχία ενημέρωσης' : 'Update failed');
     }
   }
 
   document.querySelectorAll('.music-widget').forEach(widget => {
-    const start = () => {
-      if (widget.dataset.initialized === 'true') return;
-      widget.dataset.initialized = 'true';
-      fetchMusic(widget);
-      setInterval(() => {
-        if (!widget.closest('[data-signal-item]') || widget.closest('[data-signal-item]').dataset.open === 'true') {
-          fetchMusic(widget);
-        }
-      }, 60000);
-    };
     const signalItem = widget.closest('[data-signal-item]');
-    if (signalItem) signalItem.addEventListener('playful-signal:open', start);
-    else start();
+    let lastRequest = -Infinity;
+    function refresh() {
+      if (document.hidden || (signalItem && signalItem.dataset.open !== 'true')) return;
+      if (Date.now() - lastRequest < 30000) return;
+      lastRequest = Date.now();
+      fetchMusic(widget);
+    }
+    signalItem?.addEventListener('playful-signal:open', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', refresh);
+    setInterval(refresh, 30000);
+    refresh();
   });
 </script>

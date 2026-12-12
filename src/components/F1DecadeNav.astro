@@ -1,0 +1,36 @@
+---
+interface Props {
+  links: { href: string; range: string; selected: boolean }[];
+  label: string;
+  bottom?: boolean;
+}
+const { links, label, bottom = false } = Astro.props;
+---
+
+<nav class:list={["decade-nav", { "decade-nav--bottom": bottom }]} aria-label={label}>
+  <span class="decade-nav-label">{label}</span>
+  <div class="decade-links">
+    {links.map(({ href, range, selected }) => (
+      <a class:list={["decade-link", { "is-active": selected }]} href={href} aria-current={selected ? "page" : undefined}>
+        {range}
+      </a>
+    ))}
+  </div>
+</nav>
+
+<style>
+  .decade-nav { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; margin-bottom: 1.25rem; scroll-margin-top: 1.5rem; }
+  .decade-nav-label { color: var(--soft); font-size: .8rem; font-weight: 900; letter-spacing: .02em; }
+  .decade-links { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .decade-link { border-radius: .5rem; display: inline-flex; align-items: center; min-height: 2.25rem; padding: .4rem .7rem; border: 1px solid var(--line); color: var(--muted); font-size: .8rem; font-weight: 800; letter-spacing: .04em; text-decoration: none; transition: color .2s, border-color .2s, background .2s; }
+  .decade-link:hover { border-color: #e10600; color: var(--ink); }
+  .decade-link.is-active { border-color: #e10600; color: #fff; background: #e10600; }
+
+  .decade-link:focus-visible { outline: 2px solid #e10600; outline-offset: 3px; }
+  .decade-nav--bottom { margin-bottom: 0; }
+  @media (max-width: 640px) {
+    .decade-nav:not(.decade-nav--bottom) { margin-bottom: 1rem; }
+    .decade-links { display: grid; width: 100%; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); }
+    .decade-link { justify-content: center; padding-inline: .2rem; min-height: 2.75rem; }
+  }
+</style>

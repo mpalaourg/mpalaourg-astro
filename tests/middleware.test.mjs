@@ -36,3 +36,13 @@ test("site headers can be added to an immutable cached response", async () => {
   assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
   assert.equal(response.headers.get("Content-Security-Policy"), "frame-ancestors 'none'; base-uri 'self'; object-src 'none'");
 });
+
+test('API responses default to no-store and errors override a public TTL', async () => {
+  const context = { url: new URL('https://example.test/api/widget') };
+  for (const [status, policy, expected] of [[200, null, 'no-store'], [200, 'public, max-age=15', 'public, max-age=15'], [502, 'public, max-age=300', 'no-store']]) {
+    const response = await onRequest(context, async () => new Response('result', {
+      status, headers: policy ? { 'Cache-Control': policy } : {},
+    }));
+    assert.equal(response.headers.get('Cache-Control'), expected);
+  }
+});

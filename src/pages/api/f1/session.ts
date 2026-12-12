@@ -1,3 +1,6 @@
+import calendar2026 from "../../../../public/data/f1/2026-schedule.json";
+import calendar2027 from "../../../../public/data/f1/2027-schedule.json";
+import { cacheAgeMs, cacheTimestamp, transformRace } from "../../../utils/f1/cache";
 import type { APIRoute } from "astro";
 import {
   getSessionFromDb,
@@ -27,7 +30,7 @@ function json(data: unknown, status = 200): Response {
     headers: {
       "Content-Type": "application/json",
       "Access-Control-Allow-Origin": "*",
-      "Cache-Control": "public, max-age=0, must-revalidate",
+      "Cache-Control": status === 200 ? "public, max-age=0, must-revalidate" : "no-store",
     },
   });
 }
@@ -36,15 +39,26 @@ function err(message: string, status = 400): Response {
   return json({ error: message }, status);
 }
 
+async function readSession(db: D1Database, season: number, round: number, type: string) {
+  try {
+    const row = await getSessionFromDb(db, season, round, type);
+    if (!row) return null;
+    const results = row.results_json ? JSON.parse(row.results_json) : null;
+    if (results !== null && !Array.isArray(results)) return null;
+    if (row.status === "complete" && !results?.length) return null;
+    return { ...row, results };
+  } catch (error) {
+    console.error("F1 session cache read failed:", error);
+    return null;
+  }
+}
+
 function isRetryReady(row: SessionResultRow): boolean {
   const backoffMs = Math.min(
     5 * 60 * 1000 * Math.pow(2, row.retry_count),
     60 * 60 * 1000
   );
-  // D1 datetime('now') omits the timezone; parse it as UTC in local previews too.
-  const timestamp = row.last_attempted_at.replace(" ", "T");
-  const lastAttempt = Date.parse(/Z$|[+-]\d{2}:\d{2}$/i.test(timestamp) ? timestamp : `${timestamp}Z`);
-  return !Number.isFinite(lastAttempt) || Date.now() - lastAttempt >= backoffMs;
+  return cacheAgeMs(row.last_attempted_at) >= backoffMs;
 }
 
 async function getClassificationFallback(
@@ -85,9 +99,9 @@ async function getQualifyingPracticeOrder(
   ]) as ReadonlyArray<readonly [string, string]>;
 
   for (const [type, name] of candidates) {
-    const cached = await getSessionFromDb(db, season, round, type);
+    const cached = await readSession(db, season, round, type);
     const rows = cached?.status === "complete" && cached.results_json
-      ? JSON.parse(cached.results_json)
+      ? cached.results
       : (await getOpenF1SessionResults(season, country, name, sessionDate, type === "sprint_qualifying")).results;
     const matching = rows.filter((row: any) =>
       missingNumbers.has(String(row.driverNumber)) &&
@@ -163,7 +177,7 @@ function needsQualifyingRefresh(row: SessionResultRow, results: any[], sessionDa
   if (new Set(positions).size !== positions.length) return true;
   const finalizationTime = new Date(sessionDate).getTime() + 3 * 24 * 60 * 60 * 1000;
   return Number.isFinite(finalizationTime) && Date.now() >= finalizationTime &&
-    new Date(row.completed_at ?? 0).getTime() < finalizationTime;
+    (!row.completed_at || cacheTimestamp(row.completed_at) < finalizationTime);
 }
 
 function hasQualifyingTime(row: any, isSprintQualifying: boolean): boolean {
@@ -231,22 +245,45 @@ export const GET: APIRoute = async ({ url, locals }) => {
 
   const runtime = locals.runtime as { env: Env };
   const db = runtime.env.DB;
-  const race = await getRaceFromDb(db, season, round);
+  // The calendar may be rendered from the published schedule before D1 is warm.
+  // Never take the session date or country from a client query parameter.
+  const row = await getRaceFromDb(db, season, round).catch(error => {
+    console.error("F1 race cache read failed:", error);
+    return null;
+  });
+  const published = season === 2026 ? calendar2026.races : season === 2027 ? calendar2027.races : [];
+  const race = row ? transformRace(row) : published.find(r => Number(r.round) === round);
   if (!race) return err("Race schedule unavailable", 404);
-  const country = race.country;
-  const scheduleFields = sessionType === "sprint_qualifying" ? [race.sq_date, race.sq_time]
-    : sessionType === "race" ? [race.race_date, race.race_time]
-    : [race[`${sessionType}_date` as keyof typeof race], race[`${sessionType}_time` as keyof typeof race]];
-  const sessionDate = String(scheduleFields[0] ?? "");
-  const sessionTime = scheduleFields[1] == null ? null : String(scheduleFields[1]);
+  const country = race.Circuit.Location.country;
+  const session = {
+    race, fp1: race.FirstPractice, fp2: race.SecondPractice, fp3: race.ThirdPractice,
+    qualifying: race.Qualifying, sprint: race.Sprint, sprint_qualifying: race.SprintQualifying,
+  }[sessionType];
+  const sessionDate = session?.date;
+  const sessionTime = session?.time ?? null;
   if (!sessionDate) return err("Session not scheduled", 404);
   const over = isSessionOver({ date: sessionDate, time: sessionTime }, sessionType);
 
-  const cached = await getSessionFromDb(db, season, round, sessionType);
+  const cached = await readSession(db, season, round, sessionType);
 
   if (cached) {
     if (cached.status === "complete" && over) {
-      let results = JSON.parse(cached.results_json!);
+      let results = cached.results;
+
+      // A classification recorded on race day can still change after penalties.
+      // Recheck it once after the weekend, retaining the original on failure.
+      if ((sessionType === "race" || sessionType === "sprint") && cached.completed_at) {
+        const settledAt = Date.parse(sessionDate) + 3 * 86400000;
+        if (Date.now() >= settledAt && cacheTimestamp(cached.completed_at) < settledAt) {
+          const fetchResults = sessionType === "race" ? getJolpicaRaceResults : getJolpicaSprintResults;
+          const revised = await fetchResults(String(season), String(round));
+          if (Array.isArray(revised) && revised.length >= results.length) {
+            results = revised;
+            await upsertSession(db, season, round, sessionType, "jolpica", "complete", results)
+              .catch(error => console.error("F1 classification cache write failed:", error));
+          }
+        }
+      }
 
       if (country && sessionDate && sessionType === "qualifying" &&
         (cached.source !== "jolpica+practice" || needsQualifyingRefresh(cached, results, sessionDate))) {
@@ -313,7 +350,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
 
     if (cached.status === "pending") {
       if (!isRetryReady(cached)) {
-        const cachedResults = cached.results_json ? JSON.parse(cached.results_json) : null;
+        const cachedResults = cached.results;
         if (!cachedResults?.length && cached.source === "jolpica" && over && country &&
           (sessionType === "qualifying" || sessionType === "race")) {
           const fallback = await getClassificationFallback(
@@ -396,7 +433,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
 
     // A failed refresh must not erase an already usable provisional classification.
     if (!results?.length && cached?.source === "openf1-fallback" && cached.results_json) {
-      results = JSON.parse(cached.results_json);
+      results = cached.results;
       source = "openf1-fallback";
     }
 

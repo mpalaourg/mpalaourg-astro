@@ -138,7 +138,9 @@ const labels = isEl
         .then((data) => {
           if (typeof data.citationCount === 'number') {
             const count = data.citationCount.toLocaleString(wrapper.dataset.lang === 'el' ? 'el-GR' : 'en-US');
-            countElement.textContent = `${count} ${wrapper.dataset.lang === 'el' ? 'αναφορές' : 'citations'}`;
+            const greek = wrapper.dataset.lang === 'el';
+            const saved = data.stale ? (greek ? ' · αποθηκευμένη μέτρηση' : ' · saved count') : '';
+            countElement.textContent = `${count} ${greek ? 'αναφορές' : 'citations'}${saved}`;
           }
         })
         .catch(() => {

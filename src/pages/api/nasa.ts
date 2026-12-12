@@ -1,15 +1,14 @@
 import type { APIRoute } from 'astro';
-import { createCache } from '../../utils/cache';
+import { createCache, APOD_KEY as CACHE_KEY } from '../../utils/cache';
 import { normalizeApod, type ApodCard } from '../../utils/nasa';
 
-const CACHE_KEY = 'nasa:apod:latest:v2';
-const CACHE_TTL_SECONDS = 6 * 60 * 60;
+const CACHE_TTL_SECONDS = 60 * 60;
 const NASA_URL = 'https://science.nasa.gov/wp-json/wp/v2/apod-basic/?per_page=1';
 
 function json(data: unknown, status = 200): Response {
   return Response.json(data, {
     status,
-    headers: { 'Cache-Control': 'public, max-age=300, s-maxage=1800, stale-while-revalidate=3600' },
+    headers: { 'Cache-Control': 'no-store' },
   });
 }
 
@@ -28,7 +27,7 @@ export const GET: APIRoute = async ({ locals }) => {
   } catch (error) {
     console.error('NASA APOD request failed:', error);
     const stale = await cache?.getStale<ApodCard>(CACHE_KEY);
-    if (stale) return json(stale);
+    if (stale) return json({ ...stale, stale: true });
     return json({ error: 'NASA image unavailable' }, 502);
   }
 };
