@@ -269,7 +269,7 @@ const navIds = ["weekend", "tyres", "flags", "corner", "strategy", "new-2026"];
         <div class="control-grid"><div><span>01 / VSC</span><p>{copy.vsc}</p></div><div><span>02 / SC</span><p>{copy.safety}</p></div></div>
         <div class="restart-notes"><p><strong>{isEl ? "ΕΠΑΝΕΚΚΙΝΗΣΗ" : "RESTART"}</strong>{copy.restart}</p><p><strong>{isEl ? "ΕΠΙΠΛΕΟΝ ΓΥΡΟΣ" : "EXTRA LAP"}</strong>{copy.extraFormation}</p></div>
       </div>
-      <p class="penalty-note"><strong>↯</strong> {copy.penalties}</p>
+      <p class="penalty-note"><strong>↯</strong> {copy.penalties} <a class="strategy-link" href={isEl ? "/el/formula/penalties/#safety-car" : "/formula/penalties/#safety-car"}>{isEl ? "Πότε εκτίεται η ποινή πίσω από το Safety Car;" : "Which penalties can you serve under the Safety Car?"} →</a></p>
     </section>
 
     <section id="corner" class="guide-section corner-section">

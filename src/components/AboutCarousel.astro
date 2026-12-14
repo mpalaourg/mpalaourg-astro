@@ -37,7 +37,7 @@ const slides = isEl
           type="button"
           class:list={["about-slide-dot h-11 w-11 rounded-full border-[14px] border-transparent bg-clip-padding focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500", index === 0 ? 'bg-orange-400' : 'bg-slate-400']}
           data-index={index}
-          aria-label={slide.name}
+          data-hint aria-label={slide.name}
           aria-pressed={index === 0 ? 'true' : 'false'}
         ></button>
       ))}

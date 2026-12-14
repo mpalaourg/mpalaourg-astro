@@ -308,7 +308,7 @@ const ordinalSuffix = (number: number) => {
                       <span class="flip-hint flip-hint--front" aria-hidden="true">↻ {copy.flipHint}</span>
                       <span class="flip-hint flip-hint--back" aria-hidden="true">↻ {copy.flipFront}</span>
                     </button>
-                    {hasArticle && <a class="card-article-link" href={articlePath(champion.year)} aria-label={`${copy.readArticle}: ${champion.name}, ${champion.year}`} title={copy.readArticle}><span aria-hidden="true">↗</span></a>}
+                    {hasArticle && <a class="card-article-link" href={articlePath(champion.year)} aria-label={`${copy.readArticle}: ${champion.name}, ${champion.year}`} data-hint={copy.readArticle}><span aria-hidden="true">↗</span></a>}
                   </article>
                 );
               })}
@@ -426,7 +426,7 @@ const ordinalSuffix = (number: number) => {
                       <span class="flip-hint flip-hint--front" aria-hidden="true">↻ {copy.flipHint}</span>
                       <span class="flip-hint flip-hint--back" aria-hidden="true">↻ {copy.flipFront}</span>
                     </button>
-                    {hasArticle && <a class="card-article-link" href={articlePath(champion.year)} aria-label={`${copy.readArticle}: ${stats.constructorName}, ${champion.year}`} title={copy.readArticle}><span aria-hidden="true">↗</span></a>}
+                    {hasArticle && <a class="card-article-link" href={articlePath(champion.year)} aria-label={`${copy.readArticle}: ${stats.constructorName}, ${champion.year}`} data-hint={copy.readArticle}><span aria-hidden="true">↗</span></a>}
                   </article>
                 );
               })}
@@ -662,7 +662,6 @@ const ordinalSuffix = (number: number) => {
   .switch-button.is-active { color: var(--on-accent); background: #e10600; }
   .switch-index, .switch-button small { font-size: .62rem; font-weight: 800; letter-spacing: .1em; }
   .switch-button > span:nth-child(2) { font-size: .9rem; font-weight: 700; }
-  .switch-button small { opacity: .9; }
   .switch-button:focus-visible { outline: 2px solid #e10600; outline-offset: 3px; }
   .panel-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1rem; }
   .panel-kicker { color: var(--accent); font-size: .8rem; font-weight: 700; }
@@ -698,7 +697,7 @@ const ordinalSuffix = (number: number) => {
   .card-copy h3 { margin: 0; font-size: 1.32rem; font-weight: 700; letter-spacing: -.035em; line-height: 1.15; overflow-wrap: anywhere; }
   .constructor-card .card-copy h3.is-long-name { font-size: clamp(.92rem, 1.65vw, 1.28rem); line-height: .94; letter-spacing: -.045em; text-wrap: balance; }
   .constructor-card .card-copy h3.is-extra-long-name { font-size: clamp(.8rem, 1.4vw, 1.08rem); }
-  .team-name { display: flex; gap: .45rem; align-items: center; margin: .7rem 0 0; overflow: hidden; color: var(--muted); font-size: .83rem; text-overflow: ellipsis; white-space: nowrap; }
+  .team-name { display: flex; gap: .45rem; align-items: center; margin: .7rem 0 0; overflow-wrap: anywhere; color: var(--muted); font-size: .83rem; }
   .driver-team-logo { display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); width: 1.35rem; height: 1.35rem; flex: 0 0 auto; place-items: center; padding: .12rem; border: 1px solid color-mix(in srgb, var(--team-readable) 38%, #c8c1b5); background: #f8f6f0; border-radius: .4rem; }
   .driver-team-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
   .driver-team-logo--mclaren img,
@@ -787,7 +786,7 @@ const ordinalSuffix = (number: number) => {
   }
   @media (max-width: 380px) {
     .constructor-card { height: 21rem; }
-    .constructor-stat-row { grid-template-columns: minmax(0, 1fr) repeat(4, 1.1rem) 2rem; }
+    .constructor-stat-row { grid-template-columns: minmax(0, 1fr) repeat(4, 1.1rem) 2.5rem; }
     .car-model { display: block; }
     .car-model small { display: block; }
   }

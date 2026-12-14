@@ -10,15 +10,15 @@ const el = lang === 'el';
 const panelId = full ? 'site-chat-page' : 'site-chat-panel';
 ---
 <site-chat data-mode={full ? 'page' : 'bubble'} data-lang={lang}>
-  {!full && <button class="chat-launcher" aria-label={el ? 'Άνοιγμα συνομιλίας' : 'Open AI assistant'} aria-expanded="false" aria-controls={panelId}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 3v-3H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h6"/></svg> {el ? 'Ρωτήστε για μένα' : 'Ask about me'}</button>}
+  {!full && <button class="chat-launcher" aria-label={el ? 'Ρωτήστε για μένα, άνοιγμα συνομιλίας' : 'Ask about me, open AI assistant'} aria-expanded="false" aria-controls={panelId}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 3v-3H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h6"/></svg> {el ? 'Ρωτήστε για μένα' : 'Ask about me'}</button>}
   <section id={panelId} hidden={!full} class:list={['chat-shell', { 'chat-page': full }]} aria-label={el ? 'Βοηθός AI' : 'AI Assistant'}>
     <div class="chat-topbar">
       <div class="chat-header-start">
-        <button data-action="history" aria-label={el ? 'Ιστορικό συνομιλιών' : 'Toggle conversation history'} aria-expanded={full ? 'true' : 'false'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 3v18"/></svg></button>
-        <button type="button" class="chat-header-new" data-action="new" aria-label={el ? 'Νέα συνομιλία' : 'New chat'} title={el ? 'Νέα συνομιλία' : 'New chat'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6"/><path d="m15.5 3.5 5 5M10 14l1-4L18 3a2.1 2.1 0 0 1 3 3l-7 7-4 1Z"/></svg></button>
+        <button data-action="history" data-hint aria-label={el ? 'Ιστορικό συνομιλιών' : 'Toggle conversation history'} aria-expanded={full ? 'true' : 'false'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 3v18"/></svg></button>
+        <button type="button" class="chat-header-new" data-action="new" aria-label={el ? 'Νέα συνομιλία' : 'New chat'} data-hint><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6"/><path d="m15.5 3.5 5 5M10 14l1-4L18 3a2.1 2.1 0 0 1 3 3l-7 7-4 1Z"/></svg></button>
         <div class="chat-brand"><div>{full ? <h1>{el ? 'Βοηθός AI' : 'AI Assistant'}</h1> : <strong>{el ? 'Βοηθός AI' : 'AI Assistant'}</strong>}<span>{el ? 'Για τη δουλειά και τα ενδιαφέροντά μου' : 'A little more about Georgios Balaouras'}</span></div></div>
       </div>
-      <div class="chat-top-actions">{!full && <><a href={el ? '/el/chat/' : '/chat/'} aria-label={el ? 'Άνοιγμα της συνομιλίας σε πλήρη σελίδα' : 'Open full chat page'}>↗</a><button data-action="minimize" aria-label={el ? 'Ελαχιστοποίηση συνομιλίας' : 'Minimize chat'} title={el ? 'Ελαχιστοποίηση' : 'Minimize'}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 16h14"/></svg></button></>}</div>
+      <div class="chat-top-actions">{!full && <><a href={el ? '/el/chat/' : '/chat/'} data-hint aria-label={el ? 'Άνοιγμα της συνομιλίας σε πλήρη σελίδα' : 'Open full chat page'}>↗</a><button data-action="minimize" aria-label={el ? 'Ελαχιστοποίηση συνομιλίας' : 'Minimize chat'} data-hint><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 16h14"/></svg></button></>}</div>
     </div>
     <div class="chat-workspace">
       <aside class="chat-sidebar" aria-label={el ? 'Συνομιλίες' : 'Conversations'}>
@@ -45,13 +45,13 @@ const panelId = full ? 'site-chat-page' : 'site-chat-panel';
           </div>
         </div>
         <div class="chat-challenge" role="group" aria-label={el ? 'Έλεγχος ασφαλείας' : 'Security verification'} hidden></div>
-        <form class="chat-compose"><label class="sr-only" for={full ? 'chat-question-page' : 'chat-question-bubble'}>{el ? 'Η ερώτησή σας' : 'Your question'}</label><textarea id={full ? 'chat-question-page' : 'chat-question-bubble'} name="question" rows="1" maxlength={LIMITS.question} required placeholder={el ? 'Τι θα θέλατε να μάθετε;' : 'What would you like to know?'}></textarea><button class="chat-compose-submit" type="submit" aria-label={el ? 'Αποστολή ερώτησης' : 'Send question'} disabled>↑</button>
+        <form class="chat-compose"><label class="sr-only" for={full ? 'chat-question-page' : 'chat-question-bubble'}>{el ? 'Η ερώτησή σας' : 'Your question'}</label><textarea id={full ? 'chat-question-page' : 'chat-question-bubble'} name="question" rows="1" maxlength={LIMITS.question} required placeholder={el ? 'Τι θα θέλατε να μάθετε;' : 'What would you like to know?'}></textarea><button class="chat-compose-submit" data-hint type="submit" aria-label={el ? 'Αποστολή ερώτησης' : 'Send question'} disabled>↑</button>
         <div class="chat-selected-sources" aria-label={el ? 'Επιλεγμένες πηγές' : 'Attached sources'} hidden></div>
         <div class="chat-mention-menu" id={`${panelId}-sources`} role="listbox" aria-label={el ? 'Σελίδες και αρχεία' : 'Pages and files'} hidden></div>
         <span class="chat-source-status sr-only" role="status"></span>
         <div class="chat-compose-tools">
           <details class="chat-persona-picker">
-            <summary class="chat-tool-tooltip" data-tooltip={el ? 'Επιλέξτε ύφος απάντησης' : 'Choose an answer style'} aria-label={el ? 'Ύφος απάντησης: Απλό' : 'Answer style: Baseline'} aria-controls={`${panelId}-personas`}>
+            <summary class="chat-tool-tooltip" data-tooltip={el ? 'Επιλέξτε ύφος απάντησης' : 'Choose an answer style'} aria-label={el ? 'Ύφος · Απλό' : 'Style · Baseline'} aria-controls={`${panelId}-personas`}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg>
               <span class="chat-persona-caption">{el ? 'Ύφος' : 'Style'}</span>
               <span aria-hidden="true" class="chat-settings-separator">·</span><span class="chat-persona-current">{el ? 'Απλό' : 'Baseline'}</span>
@@ -69,7 +69,7 @@ const panelId = full ? 'site-chat-page' : 'site-chat-panel';
               </label>)}
             </fieldset>
           </details>
-          <button type="button" class="chat-tool chat-tool-tooltip" data-action="mention" aria-label={el ? 'Προσθήκη πηγής' : 'Attach a source'} data-tooltip={el ? 'Προσθήκη σελίδας ή αρχείου με @' : 'Attach a page or file with @'}><span class="chat-tool-at" aria-hidden="true">@</span><span>{el ? 'Πηγές' : 'Sources'}</span></button>
+          <button type="button" class="chat-tool chat-tool-tooltip" data-action="mention" aria-label={el ? 'Πηγές, προσθήκη πηγής' : 'Sources, attach a source'} data-tooltip={el ? 'Προσθήκη σελίδας ή αρχείου με @' : 'Attach a page or file with @'}><span class="chat-tool-at" aria-hidden="true" aria-hidden="true">@</span><span>{el ? 'Πηγές' : 'Sources'}</span></button>
           <button type="button" class="chat-tool chat-tour-trigger chat-tool-tooltip" data-action="tour" aria-label={el ? 'Μια γρήγορη ξενάγηση' : 'A quick tour'} data-tooltip={el ? 'Μια γρήγορη ξενάγηση' : 'A quick tour'}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.3 1.7c-1.3 1-1.8 1.3-1.8 3M12 16.5v1"/></svg><span>{el ? 'Ξενάγηση' : 'Tour'}</span></button>
         </div>
         <div class="chat-compose-meta"><div class="chat-allowances"><span class="chat-session-remaining" hidden></span><span class="chat-quota">{el ? 'Φόρτωση…' : 'Connecting…'}</span></div><span class="chat-length">0 / {LIMITS.question}</span></div></form>
@@ -80,18 +80,6 @@ const panelId = full ? 'site-chat-page' : 'site-chat-panel';
       {['n', 'e', 's', 'w', 'nw', 'ne', 'sw', 'se'].map(edge => <div class={`chat-resize chat-resize-${edge}`} data-resize={edge} aria-hidden="true" />)}
       <button type="button" class="chat-resize-keyboard" aria-label={el ? 'Αλλαγή μεγέθους: χρησιμοποιήστε τα πλήκτρα με τα βέλη' : 'Resize chat: use arrow keys'} title={el ? 'Σύρετε για να αλλάξετε το μέγεθος ή χρησιμοποιήστε τα πλήκτρα με τα βέλη' : 'Drag to resize, or focus and use arrow keys'} data-resize="nw"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 11V3h8M3 3l10 10"/></svg></button>
     </div>}
-    <dialog class="chat-confirm" aria-labelledby={full ? 'chat-confirm-title-page' : 'chat-confirm-title-bubble'} aria-describedby={full ? 'chat-confirm-description-page' : 'chat-confirm-description-bubble'}>
-      <div class="chat-confirm-icon" aria-hidden="true"></div>
-      <h2 id={full ? 'chat-confirm-title-page' : 'chat-confirm-title-bubble'} class="chat-confirm-title"></h2>
-      <p id={full ? 'chat-confirm-description-page' : 'chat-confirm-description-bubble'} class="chat-confirm-description"></p>
-      <p class="chat-confirm-url" hidden></p>
-      <div class="chat-confirm-buttons">
-        <a data-confirm-download hidden></a>
-        <button type="button" data-confirm="cancel" autofocus>{el ? 'Ακύρωση' : 'Cancel'}</button>
-        <button type="button" data-confirm="accept"></button>
-        <a data-confirm-link rel="noopener noreferrer" hidden></a>
-      </div>
-    </dialog>
     <dialog class="chat-tour" aria-labelledby={`${panelId}-tour-title`} aria-describedby={`${panelId}-tour-description`}>
       <div class="chat-tour-visual" aria-hidden="true"></div>
       <p class="chat-tour-step"></p>
@@ -101,7 +89,25 @@ const panelId = full ? 'site-chat-page' : 'site-chat-panel';
       <div class="chat-tour-actions"><button type="button" data-tour="dismiss">{el ? 'Παράλειψη' : 'Dismiss'}</button><button type="button" data-tour="back">{el ? 'Πίσω' : 'Back'}</button><button type="button" data-tour="next">{el ? 'Επόμενο' : 'Next'}</button></div>
     </dialog>
   </section>
+  <!-- Article links also use this dialog while the chat panel is hidden. -->
+  <dialog class="chat-confirm" aria-labelledby={full ? 'chat-confirm-title-page' : 'chat-confirm-title-bubble'} aria-describedby={full ? 'chat-confirm-description-page' : 'chat-confirm-description-bubble'}>
+    <div class="chat-confirm-icon" aria-hidden="true"></div>
+    <h2 id={full ? 'chat-confirm-title-page' : 'chat-confirm-title-bubble'} class="chat-confirm-title"></h2>
+    <p id={full ? 'chat-confirm-description-page' : 'chat-confirm-description-bubble'} class="chat-confirm-description"></p>
+    <p class="chat-confirm-url" hidden></p>
+    <div class="chat-confirm-buttons">
+      <a data-confirm-download hidden></a>
+      <button type="button" data-confirm="cancel" autofocus>{el ? 'Ακύρωση' : 'Cancel'}</button>
+      <button type="button" data-confirm="accept"></button>
+      <a data-confirm-link rel="noopener noreferrer" hidden></a>
+    </div>
+  </dialog>
 </site-chat>
 <script>
   import '../scripts/site-chat';
+  import type { SiteChat } from '../scripts/site-chat';
+  import { enhanceArticleLinks } from '../scripts/article-links';
+
+  const bubble = document.querySelector<SiteChat>('site-chat[data-mode="bubble"]');
+  if (bubble) enhanceArticleLinks(event => { void bubble.followLink(event); });
 </script>

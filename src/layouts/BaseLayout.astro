@@ -9,6 +9,7 @@ interface Props {
   noindex?: boolean;
   hasTranslation?: boolean;
   chatPage?: boolean;
+  previewImage?: string;
   ogImage?: string;
   ogImageAlt?: string;
   ogType?: string;
@@ -35,7 +36,14 @@ const siteUrl = Astro.site ?? new URL("https://mpalaourg.dev");
 const canonicalUrl = new URL(canonicalPath(pathname), siteUrl).href;
 const enUrl = new URL(canonicalPath(enPath), siteUrl).href;
 const elUrl = new URL(canonicalPath(elPath), siteUrl).href;
-const shareImageUrl = new URL(ogImage ?? "/media/share-preview.png", siteUrl).href;
+const champions = enPath.startsWith("/formula/champions/");
+const sharePath = champions ? (isEl ? "/el/formula/champions/" : "/formula/champions/") : canonicalPath(pathname);
+const formulaShare = /^\/formula(?:\/|$)/.test(enPath)
+  ? `${sharePath}share.png` : undefined;
+const shareImageUrl = new URL(ogImage ?? formulaShare ?? "/media/share-preview.png", siteUrl).href;
+const shareAlt = ogImageAlt ?? (champions
+  ? (isEl ? "Η αίθουσα των πρωταθλητών της Formula 1" : "Formula 1 Hall of Champions")
+  : formulaShare ? title.split(" | ")[0] : undefined);
 ---
 
 <!DOCTYPE html>
@@ -62,7 +70,7 @@ const shareImageUrl = new URL(ogImage ?? "/media/share-preview.png", siteUrl).hr
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
-    {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
+    {shareAlt && <meta property="og:image:alt" content={shareAlt} />}
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:locale" content={isEl ? "el_GR" : "en_US"} />
@@ -70,9 +78,10 @@ const shareImageUrl = new URL(ogImage ?? "/media/share-preview.png", siteUrl).hr
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={shareImageUrl} />
+    {shareAlt && <meta name="twitter:image:alt" content={shareAlt} />}
     
     <!-- Theme script (runs before paint) -->
-    <script>
+    <script is:inline>
       const theme = localStorage.getItem("theme");
       if (
         theme === "dark" ||
@@ -87,17 +96,25 @@ const shareImageUrl = new URL(ogImage ?? "/media/share-preview.png", siteUrl).hr
   <body
     data-chat-page={chatPage || undefined}
     class="bg-white text-gray-900
-           dark:bg-slate-900 dark:text-slate-100 transition-colors"
+           dark:bg-slate-900 dark:text-slate-100"
   >
+    <a class="skip-main" href="#main-content">{isEl ? "Μετάβαση στο περιεχόμενο" : "Skip to main content"}</a>
     <header class="relative z-50 border-b border-gray-200 dark:border-gray-800">
       <div
-        class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-y-2 px-4 py-4"
+        class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-y-2 px-4 py-2 md:py-4"
       >
         <a href={homePath} class="whitespace-nowrap font-semibold">Georgios Balaouras</a>
 
-        <nav class="flex w-full flex-wrap items-center gap-x-4 gap-y-2 text-sm sm:w-auto">
+        <button id="nav-toggle" type="button" hidden aria-controls="site-nav" aria-expanded="false"
+          class="min-h-11 rounded-lg border border-gray-300 px-3 text-sm font-medium md:hidden dark:border-gray-700">
+          <span class="menu-open">{isEl ? "Μενού" : "Menu"}</span>
+          <span class="menu-close">{isEl ? "Κλείσιμο" : "Close"}</span>
+          <svg aria-hidden="true" class="ml-1 inline size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path class="menu-open" d="M2 5h16M2 10h16M2 15h16"/><path class="menu-close" d="M4 4l12 12M4 16L16 4"/></svg>
+        </button>
+        <nav id="site-nav" aria-label={isEl ? "Κύριο μενού" : "Main menu"} class="flex w-full flex-wrap items-center gap-x-4 gap-y-2 text-sm sm:w-auto">
             <a
                 href={isEl ? "/el/about/" : "/about/"}
+                aria-current={enPath.startsWith("/about/") ? "location" : undefined}
                 class="text-gray-600 hover:text-gray-900
                     dark:text-gray-300 dark:hover:text-white"
             >
@@ -105,6 +122,7 @@ const shareImageUrl = new URL(ogImage ?? "/media/share-preview.png", siteUrl).hr
             </a>
             <a
                 href={isEl ? "/el/formula/" : "/formula/"}
+                aria-current={enPath.startsWith("/formula/") ? "location" : undefined}
                 class="text-gray-600 hover:text-gray-900
                     dark:text-gray-300 dark:hover:text-white"
             >
@@ -112,6 +130,7 @@ const shareImageUrl = new URL(ogImage ?? "/media/share-preview.png", siteUrl).hr
             </a>
             <a
                 href={isEl ? "/el/projects/" : "/projects/"}
+                aria-current={enPath.startsWith("/projects/") ? "location" : undefined}
                 class="text-gray-600 hover:text-gray-900
                     dark:text-gray-300 dark:hover:text-white"
             >
@@ -119,6 +138,7 @@ const shareImageUrl = new URL(ogImage ?? "/media/share-preview.png", siteUrl).hr
             </a>
             <a
                 href={isEl ? "/el/publications/" : "/publications/"}
+                aria-current={enPath.startsWith("/publications/") ? "location" : undefined}
                 class="text-gray-600 hover:text-gray-900
                     dark:text-gray-300 dark:hover:text-white"
             >
@@ -134,7 +154,7 @@ const shareImageUrl = new URL(ogImage ?? "/media/share-preview.png", siteUrl).hr
             </a>
 
           <!-- Language switcher -->
-          <div class="relative z-50 group">
+          <div class="relative z-50 group hidden md:block">
             <button
               type="button"
               aria-label={isEl ? "Αλλαγή γλώσσας" : "Change language"}
@@ -174,23 +194,41 @@ const shareImageUrl = new URL(ogImage ?? "/media/share-preview.png", siteUrl).hr
             </div>
           </div>
 
+          <div class="nav-settings md:contents">
+          <a class="md:hidden" lang={isEl ? "en" : "el"} hreflang={isEl ? "en" : "el"}
+            href={isEl ? (hasTranslation ? enPath : "/projects/") : (hasTranslation ? elPath : "/el/projects/")}>
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>
+            </svg>
+            {isEl ? "English" : "Ελληνικά"}
+          </a>
           <button
             id="theme-toggle"
             type="button"
-            aria-label={isEl ? "Εναλλαγή σκοτεινής εμφάνισης" : "Toggle dark mode"}
+            data-hint={isEl ? "Αλλαγή θέματος" : "Switch theme"}
             class="cursor-pointer rounded-md border px-2 py-1 text-sm
                     border-gray-300 bg-gray-100 text-gray-800
                     hover:bg-gray-200
                     dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100
                     dark:hover:bg-gray-700"
             >
-            🌓
+            <span class="hidden md:inline" aria-hidden="true">🌓</span>
+            <span class="sr-only max-md:hidden">{isEl ? "Αλλαγή θέματος" : "Switch theme"}</span>
+            <span class="flex items-center gap-2 dark:hidden md:hidden">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+              {isEl ? "Σκούρο" : "Dark"}
+            </span>
+            <span class="hidden items-center gap-2 dark:flex md:dark:hidden">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+              {isEl ? "Φωτεινό" : "Light"}
+            </span>
           </button>
+          </div>
         </nav>
       </div>
     </header>
 
-    <main>
+    <main id="main-content" tabindex="-1" data-preview-image={Astro.props.previewImage}>
       <slot />
     </main>
 
@@ -199,6 +237,35 @@ const shareImageUrl = new URL(ogImage ?? "/media/share-preview.png", siteUrl).hr
     {!/^\/(?:el\/)?chat(?:\/|$)/.test(pathname) && <SiteChat lang={isEl ? "el" : "en"} />}
 
     <script>
+      import "../scripts/hints";
+      const menu = document.getElementById("nav-toggle")!;
+      const nav = document.getElementById("site-nav")!;
+      const main = document.getElementById("main-content")!;
+      menu.hidden = false;
+      function setMenu(open: boolean) {
+        menu.setAttribute("aria-expanded", String(open));
+        main.inert = open;
+      }
+      menu.addEventListener("click", () => setMenu(menu.getAttribute("aria-expanded") !== "true"));
+      function dismissOutside(event: Event) {
+        if (!menu.contains(event.target as Node) && !nav.contains(event.target as Node)) setMenu(false);
+      }
+      document.addEventListener("click", dismissOutside);
+      window.addEventListener("scroll", () => {
+        if (main.inert && menu.getBoundingClientRect().bottom <= 0) setMenu(false);
+      }, { passive: true });
+      document.addEventListener("focusin", dismissOutside);
+      nav.addEventListener("click", event => {
+        if ((event.target as Element).closest("a")) setMenu(false);
+      });
+      matchMedia("(min-width: 48rem)").addEventListener("change", () => setMenu(false));
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+          setMenu(false);
+          menu.focus();
+        }
+      });
+
       const toggle = document.getElementById("theme-toggle");
       toggle?.addEventListener("click", () => {
         const root = document.documentElement;

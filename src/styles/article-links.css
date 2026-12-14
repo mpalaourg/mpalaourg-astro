@@ -1,0 +1,90 @@
+/* Inline boxes can wrap with the sentence, including long Greek citations. */
+main a[data-article-link="text"] {
+  --tint: #e6f2f8;
+  --hover: #cce8f6;
+  --label: #075675;
+  padding: .08em .32em .12em;
+  border-radius: .36em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background: var(--tint);
+  color: var(--label);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background-color .15s ease;
+}
+.dark main a[data-article-link="text"] {
+  --tint: #203d54;
+  --hover: #295372;
+  --label: #bae6fd;
+}
+main a[data-article-link="text"]:is(:hover, :focus-visible) {
+  background: var(--hover);
+  color: var(--label);
+  text-decoration: underline;
+  text-underline-offset: .17em;
+}
+main a[data-article-link]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+main a[data-article-link]:not([data-article-link="card"])::before,
+main a[data-article-link="card"] > [data-link-label]::before,
+#article-preview span::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 1.08em;
+  height: 1.08em;
+  margin-inline-end: .3em;
+  vertical-align: -.16em;
+  border-radius: .25em;
+  background: #fff var(--article-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23075675' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M14 3h7v7M21 3 10 14M10 3H3v18h18v-7'/%3E%3C/svg%3E")) center / 85% no-repeat;
+}
+
+#article-preview {
+  position: fixed;
+  z-index: 70;
+  width: min(21rem, calc(100vw - 24px));
+  padding: 1rem 1.1rem;
+  background: white;
+  color: #172033;
+  border: 1px solid #dbe5ed;
+  border-radius: .95rem;
+  box-shadow: 0 12px 36px #0f172a24, 0 2px 6px #0f172a0a;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.dark #article-preview { background: #19273b; color: #f1f5f9; border-color: #3a5069; box-shadow: 0 12px 36px #02061766; }
+#article-preview div { display: flex; align-items: center; justify-content: space-between; gap: .6rem; color: #075675; font-size: .81rem; font-weight: 600; }
+.dark #article-preview div { color: #9bdcfc; }
+#article-preview span::before { font-size: 1.45em; vertical-align: middle; margin-right: .45em; }
+#article-preview b { background: #e6f2f8; padding: .12rem .45rem; border-radius: .35rem; white-space: nowrap; font-size: .76rem; }
+.dark #article-preview b { background: #203d54; }
+#article-preview strong, #article-preview p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+#article-preview strong { margin-top: .65rem; line-height: 1.35; letter-spacing: -.015em; }
+#article-preview p { margin-top: .35rem; color: #475569; font-size: .86rem; line-height: 1.5; }
+.dark #article-preview p { color: #cbd5e1; }
+#article-preview p:empty { display: none; }
+#article-preview img:not([hidden]) {
+  display: block;
+  width: 100%;
+  height: 9rem;
+  object-fit: cover;
+  margin-top: .8rem;
+  border-radius: .55rem;
+  background: #e2e8f0;
+}
+#article-preview.document-preview img:not([hidden]) {
+  float: right;
+  width: 5.5rem;
+  height: 7.25rem;
+  object-fit: contain;
+  margin: .8rem 0 0 .85rem;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: .25rem;
+}
+#article-preview.document-preview { display: flow-root; }
+#article-preview[hidden] { display: none; }

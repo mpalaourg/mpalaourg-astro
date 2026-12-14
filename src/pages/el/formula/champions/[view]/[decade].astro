@@ -17,9 +17,9 @@ export function getStaticPaths() {
 }
 
 const { view, decade } = Astro.props;
-const range = `${decade}s`;
+const category = view === "drivers" ? "Οδηγών" : "Κατασκευαστών";
 ---
 
-<BaseLayout title={`Πρωταθλητές Formula 1 της δεκαετίας ${range} | Γιώργος Μπαλαούρας`} description={`Δείτε τους πρωταθλητές ${view === "drivers" ? "Οδηγών" : "Κατασκευαστών"} της Formula 1 της δεκαετίας ${range}, τις ομάδες και τα στατιστικά τους.`}>
+<BaseLayout title={`Πρωταθλητές ${category} στη Formula 1 τη δεκαετία του ${decade} | Γιώργος Μπαλαούρας`} description={`Δείτε τους πρωταθλητές ${category} στη Formula 1 τη δεκαετία του ${decade}, τις ομάδες και τα στατιστικά τους.`}>
   <F1ChampionsArchive lang="el" view={view} decade={decade} />
 </BaseLayout>

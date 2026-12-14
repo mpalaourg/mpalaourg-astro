@@ -1,79 +1,132 @@
-# Georgios Balaouras — personal site
+# Georgios Balaouras | Personal site
 
-Source for [mpalaourg.dev](https://mpalaourg.dev), a bilingual portfolio with projects, publications, Formula 1 writing, and an About page. English pages live at `/`; Greek pages live at `/el/`.
+[mpalaourg.dev](https://mpalaourg.dev) is a bilingual portfolio covering machine learning projects, research publications, professional experience and Formula 1. English pages start at `/` and Greek pages at `/el/`.
 
-## Stack
-
-- Astro 5 with the Cloudflare adapter and server rendering
-- Tailwind CSS 4, MDX, and Astro content collections
-- Cloudflare Pages Functions and D1 for API caching and translation limits
+[Local setup](#run-locally) · [Manual F1 season close](#manual-f1-season-close) · [Content](#editing-content) · [Site guide](#ai-site-guide) · [Checks and deployment](#checks-and-deployment)
 
 ## Run locally
 
-Requires Node.js and npm. From the project root:
+Use Node.js 24 and npm. The tests use `node:sqlite` and require Node.js 22.13 or later. Run commands from the repository root.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-`npm run dev` serves the site at `http://localhost:4321`. For the Cloudflare runtime and D1 bindings, use:
+Open [localhost:4321](http://localhost:4321) for page and content edits. Use Wrangler to test Cloudflare Pages Functions with a local D1 database.
 
 ```sh
 npm run db:migrate:local
 npm run dev:local
 ```
 
-The Cloudflare preview runs at `http://localhost:8789`. `dev:local` builds the site before starting Wrangler. Run it again after changing a server route or component.
+Wrangler serves the built site at [localhost:8789](http://localhost:8789). Restart `npm run dev:local` after changing a route or component. [Chat setup](#ai-site-guide) also requires a local content index.
 
-## Configuration
+## Manual F1 season close
 
-`wrangler.jsonc` defines the Cloudflare Pages build directory and the `DB` D1 binding. The runtime also reads these secrets:
+**Run this yourself after the final Grand Prix.** There is no scheduled archive job. The live widget works without a season archive.
 
-| Secret | Purpose |
-| --- | --- |
-| `DEEPL_API_KEY` | English to Greek translation of fact widget text |
-| `LASTFM_API_KEY` | Recent music from Last.fm |
+The [grid generator](scripts/generate-f1-grids.py) uses `uv` to run Python 3.10+ and install PyMuPDF in an isolated environment. It reads the published calendar from `public/data/f1/<year>-schedule.json`. Use the year of the completed season. The steps below use the 2027 finale as an example.
 
-Store secrets in the Cloudflare Pages project settings in production. For local Wrangler preview, use your existing untracked `.env`; `.dev.vars.example` lists the required settings. An untracked `.dev.vars` is an optional alternative and takes precedence over `.env`, so use one local secrets file. Do not commit credentials.
+1. Download the FIA final starting grids and compare them with Jolpica race and sprint results.
 
-Apply D1 migrations before deploying API changes:
+   ```sh
+   uv run scripts/generate-f1-grids.py 2027
+   ```
 
-```sh
-npm run db:migrate:local
-npm run db:migrate:production
-```
+2. Review the reported pit-lane starts and any discrepancies. A successful audit writes a candidate under `.cache/f1-grids/2027/`. Missing documents, roster mismatches or conflicting numbered positions stop installation. Use `--refresh` to fetch corrected source data. If an FIA filename differs, pass `--urls path/to/urls.json` with a JSON object mapping keys such as `14/qualifying` or `4/sprint_qualifying` to final FIA PDF URLs.
+3. Install the validated archive. This command repeats the audit using cached downloads, so you can also run it directly.
 
-Chat deployment settings live in `wrangler.jsonc`: local/preview use development
-resources and production uses its own Pinecone index and LangSmith project. Each
-block contains one `PINECONE_INDEX_HOST`, `LANGSMITH_PROJECT` and
-`LANGSMITH_SAMPLE_RATE`. Local secrets files override these values, so use only
-development resources there. Local D1 is simulated separately; preview chat stays
-disabled until its own remote D1 database is bound and initialized. Local chat
-limits remain enabled. See [chat configuration](docs/chatbot.md) and
-[Pinecone deployment](docs/chat-pinecone.md).
+   ```sh
+   uv run scripts/generate-f1-grids.py 2027 --write
+   ```
 
-The translation endpoint caches successful translations for 30 days and limits each request to 400 characters. D1 enforces 12 uncached requests per visitor per minute and a global budget of 12,000 uncached characters per UTC day. If D1 or the DeepL key is unavailable, the widget uses its existing fallback translation path.
+4. Review and include both `src/utils/f1/2027-grids.json` and [grid-archives.ts](src/utils/f1/grid-archives.ts) in the same commit. The generator stops if its candidate differs from an existing verified archive. Run the [checks](#checks-and-deployment) and spot-check a sprint weekend and a pit-lane start in both languages.
+
+The [2026 archive](src/utils/f1/2026-grids.json) contains 23 Grand Prix grids and six sprint grids. Each entry links to the FIA document and lists car numbers in starting order, with pit-lane starts stored separately.
+
+## Formula 1
+
+The [Formula 1 page](https://mpalaourg.dev/formula/) combines a weekend calendar, practice and qualifying results, race and sprint classifications, and championship standings. The widget currently pairs the 2027 calendar with 2026 results and standings. The section also includes season reviews from 2020 through 2026, a champions archive and interactive guides to points, starting grids, racecraft and penalties.
+
+### How the cards work
+
+- [F1RaceWidget.astro](src/components/F1RaceWidget.astro) reads `/api/f1/schedule`, `/api/f1/session` and `/api/f1/standings`. The routes use D1 caches and published calendars alongside Jolpica and OpenF1.
+- [Classification rules](src/utils/f1/classification.ts) separate qualifying position, starting grid and finishing status. A driver without a valid qualifying lap can appear as NC and still have a grid slot. A classified retirement can retain a numbered finish and points. The cards use reported points and show a dash when the feed omits them.
+- [Starting grids](src/utils/f1/starting-grid.ts) use the verified FIA archive first, then OpenF1 for the corresponding qualifying session, then Jolpica after the race or sprint. Feed grids carry a provisional label. If neither source supplies a usable grid, the column stays hidden. Reopening the popup after a minute rechecks missing or provisional grids.
+- **Pit-lane assignments require FIA confirmation.** Both feeds can assign a number to a pit-lane starter. At the 2026 Spanish Grand Prix, Bearman and Stroll were unclassified in qualifying. The [final grid](https://www.fia.com/system/files/decision-document/2026_spanish_grand_prix_-_final_starting_grid.pdf) put Stroll at P21 and Bearman in the pit lane.
+
+### Calendar and article maintenance
+
+The archive command updates starting grids only. When rolling the widget forward, check the calendar imports and standings year in [F1RaceWidget.astro](src/components/F1RaceWidget.astro) and the calendar fallbacks in the [F1 API routes](src/pages/api/f1/). The [calendar fetcher](scripts/fetch-f1-calendar.py) currently targets 2027 and includes a season-specific circuit list.
+
+Regenerate season charts separately with `python3 scripts/generate-f1-season-charts.py 2026`, replacing the year as needed. Review the generated SVGs under `public/formula/<year>-season/` alongside both versions of the article.
 
 ## Editing content
 
-- `src/content/projects/` and `src/content/projects-el/`: projects
-- `src/content/publications/` and `src/content/publications-el/`: publications
-- `src/content/formula/` and `src/content/formula-el/`: Formula 1 posts
-- `src/pages/` and `src/pages/el/`: page layouts and language variants
-- `src/components/`: shared widgets and page sections
-- `public/`: directly served images and files
+Astro 5 uses MDX, Tailwind CSS 4 and the Cloudflare adapter. Public pages use prerendering, while Pages Functions handle runtime requests. [astro.config.mjs](astro.config.mjs) configures the build and bilingual sitemap.
 
-The schemas for content frontmatter are in `src/content/config.ts`. When adding a post, add its translated counterpart with the same slug if it should be available through the language switcher.
+| Content | English | Greek |
+| --- | --- | --- |
+| Projects | [projects](src/content/projects/) | [projects-el](src/content/projects-el/) |
+| Publications | [publications](src/content/publications/) | [publications-el](src/content/publications-el/) |
+| Formula 1 articles | [formula](src/content/formula/) | [formula-el](src/content/formula-el/) |
+| Pages | [src/pages](src/pages/) | [src/pages/el](src/pages/el/) |
 
-## Checks
+Use matching slugs across languages and check the [frontmatter schemas](src/content/config.ts). Preserve publication abstracts and their existing translations. Shared widgets and interactive guides live in [src/components](src/components/). Place directly served images, downloads and data in [public](public/).
 
-```sh
-npm run build
-```
+## Configuration
 
-The production build checks content schemas and creates the Cloudflare output. For a runtime check, use `npm run dev:local` and visit the English and Greek pages, a missing route, and the API endpoints.
+[wrangler.jsonc](wrangler.jsonc) defines the Pages output directory, D1 binding `DB` and environment-specific settings. Use one ignored local secrets file. Wrangler gives `.dev.vars` precedence over `.env`. Several chat maintenance commands explicitly load `.env`. Keep credentials out of Git and store production secrets in Cloudflare Pages.
+
+| Setting | Purpose |
+| --- | --- |
+| `DEEPL_API_KEY` | English-to-Greek fact translations |
+| `LASTFM_API_KEY` | Recent music from Last.fm |
+| `OPENROUTER_API_KEY`, `CHAT_IP_SECRET` | Site guide model access and visitor limits |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Public widget key and server-side verification secret |
+| `PINECONE_API_KEY`, `LANGSMITH_API_KEY` | Retrieval and tracing for the configured environment |
+
+The [translation endpoint](src/pages/api/translate.ts) caches successful translations for 30 days. It accepts up to 400 characters per request and limits uncached traffic to 12 requests per visitor per minute and 12,000 characters globally per UTC day. The fact widget has a fallback when D1 or DeepL is unavailable.
 
 ## AI site guide
 
-The chatbot is available at `/chat/` and `/el/chat/`, with a bubble on other pages. It uses OpenRouter and a Cloudflare D1 public-content index, with private anonymous history and atomic daily limits. Answering is disabled by default until secrets, Turnstile, and the index are configured. See [setup, deployment, policy, and evaluation](docs/chatbot.md).
+The guide runs at `/chat/` and `/el/chat/` and opens as a resizable panel elsewhere. It answers from indexed site content and approved documents, provides citations, and can display F1 results saved with the answer. D1 stores the content index, anonymous conversation history and usage limits.
+
+Local and production configuration enable chat and require Turnstile. Preview chat is disabled. Local and preview settings use development Pinecone and LangSmith resources. Production has separate resources. Use [.dev.vars.example](.dev.vars.example) as a checklist and follow the [chat operations guide](docs/chatbot.md) for keys, local Turnstile settings, reviewed answers, tracing and evaluation.
+
+After configuring local secrets, prepare the local index and start Wrangler.
+
+```sh
+npm run db:migrate:local
+npm run build
+npm run chat:index:local
+npm run dev:local
+```
+
+The build generates `.chat/index.sql`. Repeat the build and index import after changing indexed content. See the [Pinecone guide](docs/chat-pinecone.md) for vector synchronization and environment checks.
+
+## Checks and deployment
+
+```sh
+npm test
+npm run test:workers
+npx tsc --noEmit
+npm run build
+```
+
+The build produces `dist/`, verifies metadata and images, and generates the chat index. For a runtime check, use Wrangler to visit both languages, a missing route, the F1 results popup and the chat panel.
+
+### Article link previews
+
+The site's own sharing images are static assets tracked in Git. Formula 1 uses 1200 × 630 PNGs under `public/formula/` and `public/el/formula/`. All archive decades use the Champions image for their language. Open Graph, Twitter and internal hover previews reference these files directly. The build verifies the tags, dimensions and file contents without regenerating the images.
+
+To deliberately update Formula 1 artwork, run `node scripts/generate-formula-share-previews.mjs` with the original illustrations in `scripts/assets/formula-covers.png` and the season photographs in `public/formula/`. Review the PNG changes and commit them with the relevant pages. This manual step follows the project and publication artwork workflow.
+
+`npm run build` creates a link catalogue, downloaded favicons, external preview images and PDF thumbnails under `public/link-previews/`. Git ignores this cache and `dist/`.
+
+The first build downloads public metadata and may take longer. Subsequent builds reuse cached external entries, including fallbacks. Run `npm run previews:refresh` after a build to retry unavailable sources or refresh publisher metadata. Local development uses the most recent catalogue. Before the first build, links still show their labels and open the confirmation dialog.
+
+The generator requests publisher pages and assets at build time. If an icon is unavailable, it requests a favicon from Google using only the public hostname. Hovering uses the site's own files. A blocked or missing destination falls back to the article's link text.
+
+**Production operations are separate.** Apply pending D1 migrations with `npm run db:migrate:production` before deploying routes that require them. A build alone leaves the remote chat index unchanged. Follow the [production release steps](docs/chatbot.md#production-release) to coordinate `npm run chat:index:remote` with the matching build and keep answering disabled during the import.

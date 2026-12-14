@@ -115,7 +115,7 @@ const sectionClass = lang === "en" ? "playful-signals--en" : "playful-signals--e
         </button>
 
         <div class="signal-detail" id="signal-panel-music" aria-hidden="true">
-          <button type="button" class="signal-detail__close" data-signal-close aria-label={T.controls.closeLabel}>
+          <button type="button" class="signal-detail__close" data-signal-close data-hint aria-label={T.controls.closeLabel}>
             <span aria-hidden="true">×</span>
           </button>
           <div class="signal-detail__body">
@@ -143,7 +143,7 @@ const sectionClass = lang === "en" ? "playful-signals--en" : "playful-signals--e
         </button>
 
         <div class="signal-detail" id="signal-panel-fact" aria-hidden="true">
-          <button type="button" class="signal-detail__close" data-signal-close aria-label={T.controls.closeLabel}>
+          <button type="button" class="signal-detail__close" data-signal-close data-hint aria-label={T.controls.closeLabel}>
             <span aria-hidden="true">×</span>
           </button>
           <div class="signal-detail__body">
@@ -171,7 +171,7 @@ const sectionClass = lang === "en" ? "playful-signals--en" : "playful-signals--e
         </button>
 
         <div class="signal-detail" id="signal-panel-quote" aria-hidden="true">
-          <button type="button" class="signal-detail__close" data-signal-close aria-label={T.controls.closeLabel}>
+          <button type="button" class="signal-detail__close" data-signal-close data-hint aria-label={T.controls.closeLabel}>
             <span aria-hidden="true">×</span>
           </button>
           <div class="signal-detail__body">
@@ -199,7 +199,7 @@ const sectionClass = lang === "en" ? "playful-signals--en" : "playful-signals--e
         </button>
 
         <div class="signal-detail" id="signal-panel-joke" aria-hidden="true">
-          <button type="button" class="signal-detail__close" data-signal-close aria-label={T.controls.closeLabel}>
+          <button type="button" class="signal-detail__close" data-signal-close data-hint aria-label={T.controls.closeLabel}>
             <span aria-hidden="true">×</span>
           </button>
           <div class="signal-detail__body">
@@ -356,7 +356,6 @@ const sectionClass = lang === "en" ? "playful-signals--en" : "playful-signals--e
 
   @media (min-width: 768px) {
     .playful-signals--en .signal-summary__title {
-      white-space: nowrap;
       font-size: clamp(1.35rem, 1.55vw, 2.05rem);
     }
   }
