@@ -1,14 +1,19 @@
+---
+const greek = Astro.url.pathname.startsWith('/el/');
+---
 <div class="table-wrapper">
-  <button class="copy-btn" aria-label="Copy table as text" title="Copy table">
+  <button class="copy-btn" data-hint aria-label={greek ? "Αντιγραφή πίνακα" : "Copy table"}>
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
     </svg>
-    <span class="copy-label">Copy</span>
+    <span class="copy-label" aria-live="polite">{greek ? "Αντιγραφή" : "Copy"}</span>
   </button>
-  <table>
-    <slot />
-  </table>
+  <div class="table-scroll">
+    <table>
+      <slot />
+    </table>
+  </div>
 </div>
 
 <style>
@@ -40,7 +45,7 @@
     color: #e2e8f0;
   }
 
-  .table-wrapper:hover .copy-btn {
+  .table-wrapper:hover .copy-btn, .copy-btn:focus-visible {
     opacity: 1;
   }
 
@@ -80,6 +85,68 @@
   :global(.dark table tbody tr:hover) {
     background-color: #334155;
   }
+
+  .table-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  @media (width < 40rem) {
+    .table-scroll table {
+      margin-block: .5rem 1rem;
+      overflow-wrap: normal;
+    }
+    table:not([data-stacked]) :global(:is(th, td)) {
+      padding: .5rem;
+      line-height: 1.45;
+    }
+    table:not([data-stacked]) :global(:is(th, td):first-child) {
+      position: sticky;
+      left: 0;
+      background: #f1f5f9;
+      box-shadow: 1px 0 #cbd5e1;
+    }
+    :global(.dark) table:not([data-stacked]) :global(:is(th, td):first-child) {
+      background: #1e293b;
+      box-shadow: 1px 0 #475569;
+    }
+    .copy-btn {
+      position: static;
+      min-height: 2.5rem;
+      margin-left: auto;
+      opacity: 1;
+    }
+    table[data-stacked] {
+      display: block;
+      margin-block: 1rem;
+    }
+    table[data-stacked] :global(thead) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    table[data-stacked] :global(tbody) { display: block; }
+    table[data-stacked] :global(tbody tr) {
+      display: grid;
+      gap: .25rem;
+      padding: .75rem;
+    }
+    table[data-stacked] :global(td) {
+      display: grid;
+      grid-template-columns: 35% minmax(0, 1fr);
+      gap: .5rem;
+      padding: 0;
+      text-align: left !important; /* Markdown sets inline column alignment. */
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    table[data-stacked] :global(td)::before {
+      content: attr(data-label);
+      font-weight: 600;
+    }
+  }
 </style>
 
 <script>
@@ -89,6 +156,30 @@
     const label = btn?.querySelector<HTMLSpanElement>('.copy-label');
 
     if (!btn || !table || !label) return;
+
+    const scroller = wrapper.querySelector<HTMLElement>('.table-scroll')!;
+    const greek = document.documentElement.lang === 'el';
+    const resize = new ResizeObserver(() => {
+      if (scroller.scrollWidth > scroller.clientWidth) {
+        scroller.tabIndex = 0;
+        scroller.setAttribute('role', 'region');
+        scroller.setAttribute('aria-label', greek ? 'Πίνακας με οριζόντια κύλιση' : 'Horizontally scrollable table');
+      } else {
+        scroller.removeAttribute('tabindex');
+        scroller.removeAttribute('role');
+        scroller.removeAttribute('aria-label');
+      }
+    });
+    resize.observe(scroller);
+    resize.observe(table);
+
+    if (wrapper.closest('.season-calendar') && table.tHead) {
+      const headers = Array.from(table.tHead.rows[0].cells, cell => cell.textContent?.trim());
+      for (const row of table.tBodies[0].rows) {
+        for (const cell of row.cells) cell.dataset.label = headers[cell.cellIndex];
+      }
+      table.dataset.stacked = '';
+    }
 
     btn.addEventListener('click', () => {
       const rows = Array.from(table.querySelectorAll('tr'));
@@ -101,9 +192,9 @@
         .join('\n');
 
       navigator.clipboard.writeText(text).then(() => {
-        label.textContent = 'Copied!';
+        label.textContent = greek ? 'Αντιγράφηκε!' : 'Copied!';
         setTimeout(() => {
-          label.textContent = 'Copy';
+          label.textContent = greek ? 'Αντιγραφή' : 'Copy';
         }, 2000);
       });
     });

@@ -19,7 +19,7 @@ type ChatMessage = { id: string; question: string; answer: string | null; source
 type Turnstile = { render: (target: HTMLElement, options: Record<string, unknown>) => string; reset: (id: string) => void; remove: (id: string) => void };
 declare global { interface Window { turnstile?: Turnstile } }
 class ChatRequestError extends Error { constructor(message: string, public recorded = false) { super(message); } }
-class SiteChat extends HTMLElement {
+export class SiteChat extends HTMLElement {
   private threads: Thread[] = [];
   private active = '';
   private archived = false;
@@ -155,10 +155,10 @@ class SiteChat extends HTMLElement {
     if (hasChatConsent()) { try { this.active = sessionStorage.getItem('site-chat-active') || ''; } catch {} }
     this.applyConsent();
     window.addEventListener('site-cookie-choice', this.onConsentChange);
-    this.addEventListener('click', event => { void this.followChatLink(event); });
-    this.addEventListener('auxclick', event => { if (event.button === 1) void this.followChatLink(event); });
+    this.addEventListener('click', event => { void this.followLink(event); });
+    this.addEventListener('auxclick', event => { if (event.button === 1) void this.followLink(event); });
     this.addEventListener('keydown', event => {
-      if (event.key === 'Enter' && (event.target as Element).closest('a[data-chat-href]')) void this.followChatLink(event);
+      if (event.key === 'Enter' && (event.target as Element).closest('a[data-chat-href]')) void this.followLink(event);
     });
     this.addEventListener('click', e => {
       const target = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
@@ -268,6 +268,13 @@ class SiteChat extends HTMLElement {
     clearTimeout(this.sourceTimer); this.sourceRequest?.abort(); this.sourceRange = null;
     this.q('.chat-mention-menu').hidden = true; this.input.setAttribute('aria-expanded', 'false'); this.input.removeAttribute('aria-activedescendant');
   }
+  private sourceMessage(text: string) {
+    const message = this.node('p', 'chat-source-empty', text);
+    message.setAttribute('role', 'option');
+    message.setAttribute('aria-disabled', 'true');
+    this.q('.chat-mention-menu').replaceChildren(message);
+    this.q('.chat-source-status').textContent = text;
+  }
   private updateSources() {
     const range = mentionAt(this.input.value, this.input.selectionStart);
     if (!range || this.input.disabled || !hasChatConsent()) { this.closeSources(); return; }
@@ -276,7 +283,7 @@ class SiteChat extends HTMLElement {
     this.closeMenus();
     const menu = this.q('.chat-mention-menu'); menu.hidden = false;
     menu.style.maxHeight = `${Math.max(120, Math.min(380, this.q('.chat-compose').getBoundingClientRect().top - this.q('.chat-workspace').getBoundingClientRect().top - 12))}px`;
-    menu.replaceChildren(this.node('p', 'chat-source-empty', this.t('Finding pages and files…', 'Αναζήτηση σελίδων και αρχείων…')));
+    this.sourceMessage(this.t('Finding pages and files…', 'Αναζήτηση σελίδων και αρχείων…'));
     this.input.setAttribute('aria-expanded', 'true'); this.input.removeAttribute('aria-activedescendant');
     this.sourceTimer = setTimeout(() => { void this.findSources(range); }, 160);
   }
@@ -288,6 +295,10 @@ class SiteChat extends HTMLElement {
       const data = await response.json() as { sources: ChatSource[] };
       if (controller.signal.aborted || this.sourceRange !== range || !hasChatConsent()) return;
       this.sourceResults = data.sources.filter(source => isIndexedSource(source.url) && !this.attached.some(s => s.url === source.url)); this.sourceIndex = 0;
+      if (!this.sourceResults.length) {
+        this.sourceMessage(this.t('No matching pages or files.', 'Δεν βρέθηκαν σελίδες ή αρχεία.'));
+        return;
+      }
       const menu = this.q('.chat-mention-menu'); menu.replaceChildren();
       const header = this.node('div', 'chat-source-heading'); this.add(header, this.node('strong', '', this.t('Bring a source into the chat', 'Επιλέξτε πηγή για την ερώτησή σας')), this.node('small', '', this.t('Type after @ to filter · ↑ ↓ browse · Enter attach', 'Γράψτε μετά το @ για αναζήτηση · ↑ ↓ επιλογή · Enter προσθήκη'))); this.add(menu, header);
       for (const kind of ['page', 'file'] as const) {
@@ -304,11 +315,10 @@ class SiteChat extends HTMLElement {
         });
         this.add(menu, group);
       }
-      if (!this.sourceResults.length) this.add(menu, this.node('p', 'chat-source-empty', this.t('No matching pages or files.', 'Δεν βρέθηκαν σελίδες ή αρχεία.')));
       this.q('.chat-source-status').textContent = this.sourceResults.length === 1 ? this.t('One source found.', 'Βρέθηκε μία πηγή.') : this.t(`${this.sourceResults.length} sources found.`, `Βρέθηκαν ${this.sourceResults.length} πηγές.`);
       this.highlightSource();
     } catch {
-      if (!controller.signal.aborted && this.sourceRange === range) this.q('.chat-mention-menu').replaceChildren(this.node('p', 'chat-source-empty', this.t('Sources could not load. Try typing @ again.', 'Δεν φορτώθηκαν οι πηγές. Δοκιμάστε ξανά με @.')));
+      if (!controller.signal.aborted && this.sourceRange === range) this.sourceMessage(this.t('Sources could not load. Try typing @ again.', 'Δεν φορτώθηκαν οι πηγές. Δοκιμάστε ξανά με @.'));
     }
   }
   private highlightSource() {
@@ -332,7 +342,7 @@ class SiteChat extends HTMLElement {
       const chip = this.node('span', 'chat-source-chip'); chip.title = source.title;
       this.add(chip, this.icon(source.kind === 'file' ? 'file' : 'page'), this.node('span', '', source.title));
       const remove = this.node('button', '', '×') as HTMLButtonElement; remove.type = 'button'; remove.dataset.removeSource = source.url; remove.disabled = this.busy;
-      remove.setAttribute('aria-label', this.t(`Remove ${source.title}`, `Αφαίρεση: ${source.title}`)); this.add(chip, remove); this.add(area, chip);
+      remove.dataset.hint = ''; remove.setAttribute('aria-label', this.t(`Remove ${source.title}`, `Αφαίρεση: ${source.title}`)); this.add(chip, remove); this.add(area, chip);
     }
   }
   private openMention() {
@@ -574,7 +584,7 @@ class SiteChat extends HTMLElement {
     const selected = PERSONAS.find(item => item.id === this.persona)!;
     const name = selected.name[this.el ? 'el' : 'en'];
     this.q('.chat-persona-current').textContent = name;
-    this.q('.chat-persona-picker summary').setAttribute('aria-label', this.t(`Answer style: ${name}`, `Ύφος απάντησης: ${name}`));
+    this.q('.chat-persona-picker summary').setAttribute('aria-label', this.t(`Style · ${name}`, `Ύφος · ${name}`));
     for (const input of this.querySelectorAll<HTMLInputElement>('.chat-persona-options input')) input.checked = input.value === this.persona;
   }
   private async choosePersona(persona: Persona) {
@@ -622,7 +632,7 @@ class SiteChat extends HTMLElement {
         status.title = this.t('Answering', 'Η απάντηση ετοιμάζεται'); this.add(row, status);
       }
       const menu = this.node('details', 'chat-thread-menu');
-      const summary = this.node('summary', '', '···'); summary.setAttribute('aria-label', this.t('Conversation actions', 'Επιλογές συνομιλίας')); this.add(menu, summary);
+      const summary = this.node('summary', '', '···'); summary.dataset.hint = ''; summary.setAttribute('aria-label', this.t('Conversation actions', 'Επιλογές συνομιλίας')); this.add(menu, summary);
       const options = this.node('div', 'chat-menu-options');
       for (const [action, label] of [['rename', this.t('Rename', 'Μετονομασία')], ['archive', thread.archived ? this.t('Restore', 'Επαναφορά') : this.t('Archive', 'Αρχειοθέτηση')], ['delete', this.t('Delete', 'Διαγραφή')]]) {
         const button = this.node('button', '', '') as HTMLButtonElement; button.disabled = this.running.has(thread.id);
@@ -681,7 +691,7 @@ class SiteChat extends HTMLElement {
         if(latest&&!this.threads.find(thread=>thread.id===this.active)?.archived){
           const edit=this.node('button','chat-message-edit') as HTMLButtonElement;
           edit.type='button';edit.dataset.action='edit-message';edit.dataset.id=message.id;edit.disabled=this.busy||this.editSending;
-          edit.setAttribute('aria-label',this.t('Edit last question','Επεξεργασία τελευταίας ερώτησης'));edit.title=this.t('Edit last question','Επεξεργασία τελευταίας ερώτησης');this.add(edit,this.icon('rename'));this.add(question,edit);
+          edit.setAttribute('aria-label',this.t('Edit last question','Επεξεργασία τελευταίας ερώτησης'));edit.dataset.hint='';this.add(edit,this.icon('rename'));this.add(question,edit);
         }
       }
       if (message.context_sources?.length) {
@@ -747,7 +757,7 @@ class SiteChat extends HTMLElement {
     }
     this.resizeMessageEdit();
     this.syncThinking();
-    area.scrollTo({ top: follow ? area.scrollHeight : scroll, behavior: 'instant' });
+    area.scrollTo({ top: this.messages.length ? (follow ? area.scrollHeight : scroll) : 0, behavior: 'instant' });
     this.updateControls();
   }
   private updateControls() {
@@ -763,7 +773,7 @@ class SiteChat extends HTMLElement {
     send.classList.toggle('chat-compose-stop',pending);
     send.textContent=pending?'':'↑';
     const sendLabel=pending?(this.running.get(this.active)?.stopping?this.t('Stopping…','Σταματάει…'):this.t('Stop response','Διακοπή απάντησης')):this.t('Send question','Αποστολή ερώτησης');
-    send.setAttribute('aria-label',sendLabel);send.title=sendLabel;
+    send.setAttribute('aria-label',sendLabel);
     if(pending)send.dataset.action='stop';else delete send.dataset.action;
     send.disabled=pending?!!this.running.get(this.active)?.stopping:locked||!this.input.value.trim()||!!this.challengeKey&&!this.challengeToken;
     this.q<HTMLButtonElement>('[data-action="mention"]').disabled = locked;
@@ -838,6 +848,10 @@ class SiteChat extends HTMLElement {
     if (action === 'cancel-rename') { this.cancelRename(); return; }
     if (action === 'suggest') { this.input.value = id || ''; this.input.dispatchEvent(new Event('input')); this.input.focus(); return; }
     if (action === 'active' || action === 'archived') { this.editingId = ''; this.archived = action === 'archived'; this.renderThreads(); return; }
+    if ((action === 'new' || action === 'select') && globalThis.matchMedia?.('(max-width: 600px)').matches) {
+      this.classList.add('chat-hide-history');
+      this.q('[data-action="history"]').setAttribute('aria-expanded', 'false');
+    }
     if (action === 'new') {
       this.saveDraft(); this.drafts.delete(''); this.input.value = '';
       this.attached = []; this.renderAttachments(); this.closeSources();
@@ -1002,10 +1016,10 @@ class SiteChat extends HTMLElement {
     const acceptLabel = action === 'clear' ? this.t('Delete all', 'Διαγραφή όλων') : destructive ? this.t('Delete', 'Διαγραφή') : this.t('Archive', 'Αρχειοθέτηση');
     return this.confirmDialog(title, description, destructive ? 'delete' : 'archive', acceptLabel, destructive);
   }
-  private async followChatLink(event: MouseEvent | KeyboardEvent) {
+  async followLink(event: MouseEvent | KeyboardEvent) {
     const link = (event.target as Element).closest<HTMLAnchorElement>('a[href],a[data-chat-href]');
     if (!link || link.hasAttribute('data-confirm-link') || link.hasAttribute('data-confirm-download')) return;
-    const href = safeChatLink(link.dataset.chatHref || link.getAttribute('href') || '');
+    const href = safeChatLink(this.contains(link) ? link.dataset.chatHref || link.getAttribute('href') || '' : link.href);
     if (!href) { event.preventDefault(); return; }
     const destination = externalChatDestination(href);
     if (!destination) return;
@@ -1088,7 +1102,7 @@ class SiteChat extends HTMLElement {
       const label = action === 'save' ? this.t('Save title', 'Αποθήκευση τίτλου') : this.t('Cancel rename', 'Ακύρωση μετονομασίας');
       const button = this.node('button', '', '') as HTMLButtonElement;
       button.type = action === 'save' ? 'submit' : 'button'; button.disabled = this.renameSaving;
-      button.setAttribute('aria-label', label); button.title = label;
+      button.setAttribute('aria-label', label); button.dataset.hint = '';
       if (action === 'cancel') button.dataset.action = 'cancel-rename';
       this.add(button, this.icon(action)); this.add(controls, button);
     }

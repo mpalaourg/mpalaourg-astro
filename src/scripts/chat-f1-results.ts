@@ -1,7 +1,7 @@
 import {f1Snapshots,f1PreviewMetrics,type ChatCitation,type F1Snapshot,type F1Row} from '../lib/chat/f1-results-data';
 const labels={
- en:{race:'Race',qualifying:'Qualifying',sprint:'Sprint',sprint_qualifying:'Sprint qualifying',fp1:'Practice 1',fp2:'Practice 2',fp3:'Practice 3',drivers:'Drivers’ standings',constructors:'Constructors’ standings',results:'F1 results',full:'Full classification',close:'Close results',swipe:'Scroll sideways for all columns.',position:'Pos',driver:'Driver',constructor:'Constructor',team:'Team',points:'Pts',time:'Time / gap',standings:'Standings snapshot',final:'Final classification',provisional:'Provisional',stale:'Cached snapshot',asOf:'Retrieved',round:'Round',after:'After round',source:'Formula page',snapshot:'Results saved with this answer.'},
- el:{race:'Αγώνας',qualifying:'Κατατακτήριες',sprint:'Sprint',sprint_qualifying:'Sprint qualifying',fp1:'Ελεύθερες δοκιμές 1',fp2:'Ελεύθερες δοκιμές 2',fp3:'Ελεύθερες δοκιμές 3',drivers:'Βαθμολογία οδηγών',constructors:'Βαθμολογία κατασκευαστών',results:'Αποτελέσματα F1',full:'Όλη η κατάταξη',close:'Κλείσιμο αποτελεσμάτων',swipe:'Σύρετε οριζόντια για όλες τις στήλες.',position:'Θέση',driver:'Οδηγός',constructor:'Κατασκευαστής',team:'Ομάδα',points:'Βαθ.',time:'Χρόνος / διαφορά',standings:'Στιγμιότυπο βαθμολογίας',final:'Τελική κατάταξη',provisional:'Προσωρινά αποτελέσματα',stale:'Αποθηκευμένα δεδομένα',asOf:'Ανάκτηση',round:'Γύρος',after:'Μετά τον γύρο',source:'Σελίδα Formula',snapshot:'Τα αποτελέσματα αποθηκεύτηκαν μαζί με την απάντηση.'},
+ en:{race:'Race',qualifying:'Qualifying',sprint:'Sprint',sprint_qualifying:'Sprint qualifying',fp1:'Practice 1',fp2:'Practice 2',fp3:'Practice 3',drivers:'Drivers’ standings',constructors:'Constructors’ standings',results:'F1 results',full:'Full classification',close:'Close results',position:'Pos',driver:'Driver',constructor:'Constructor',team:'Team',points:'Pts',time:'Time / gap',standings:'Standings snapshot',final:'Final classification',provisional:'Provisional',stale:'Cached snapshot',asOf:'Retrieved',round:'Round',after:'After round',source:'Formula page',snapshot:'Results saved with this answer.'},
+ el:{race:'Αγώνας',qualifying:'Κατατακτήριες',sprint:'Sprint',sprint_qualifying:'Sprint qualifying',fp1:'Ελεύθερες δοκιμές 1',fp2:'Ελεύθερες δοκιμές 2',fp3:'Ελεύθερες δοκιμές 3',drivers:'Βαθμολογία οδηγών',constructors:'Βαθμολογία κατασκευαστών',results:'Αποτελέσματα F1',full:'Όλη η κατάταξη',close:'Κλείσιμο αποτελεσμάτων',position:'Θέση',driver:'Οδηγός',constructor:'Κατασκευαστής',team:'Ομάδα',points:'Βαθ.',time:'Χρόνος / διαφορά',standings:'Στιγμιότυπο βαθμολογίας',final:'Τελική κατάταξη',provisional:'Προσωρινά αποτελέσματα',stale:'Αποθηκευμένα δεδομένα',asOf:'Ανάκτηση',round:'Γύρος',after:'Μετά τον γύρο',source:'Σελίδα Formula',snapshot:'Τα αποτελέσματα αποθηκεύτηκαν μαζί με την απάντηση.'},
 };
 function node<K extends keyof HTMLElementTagNameMap>(tag:K,className='',text=''){const element=document.createElement(tag);element.className=className;element.textContent=text;return element;}
 function add(parent:Node,...children:Node[]){for(const child of children)parent.appendChild(child);}
@@ -12,7 +12,7 @@ function badge(snapshot:F1Snapshot,lang:'en'|'el'){
  const provisional=snapshot.provisional||snapshot.status==='pending'||snapshot.status==='live';
  return node('span',`chat-f1-badge${stale||provisional?' is-caution':''}`,stale?labels[lang].stale+(provisional?' · '+labels[lang].provisional:''):provisional?labels[lang].provisional:snapshot.kind==='drivers'||snapshot.kind==='constructors'?labels[lang].standings:labels[lang].final);
 }
-function position(row:F1Row){return row.dsq?'DSQ':row.dns?'DNS':row.noResult||row.positionReported===false||row.qualifyingPositionKnown===false?'·':row.position||'·';}
+function position(row:F1Row){return row.dsq?'DSQ':row.dns?'DNS':row.position==='NC'?'NC':row.noResult||row.positionReported===false||row.qualifyingPositionKnown===false?'·':row.position||'·';}
 function resultTime(row:F1Row){return row.dsq?'DSQ':row.dns?'DNS':row.dnf?'DNF':row.status?.toLowerCase()==='lapped'?'Lapped':row.time||row.lapTime||row.gapToLeader||row.status||'·';}
 function metadata(snapshot:F1Snapshot,lang:'en'|'el'){
  const copy=labels[lang];return [copy[snapshot.kind],date(snapshot.sessionDate||snapshot.raceDate,lang),snapshot.afterRound?`${copy.after} ${snapshot.afterRound}`:snapshot.round?`${copy.round} ${snapshot.round}`:''].filter(Boolean).join(' · ');
@@ -20,7 +20,7 @@ function metadata(snapshot:F1Snapshot,lang:'en'|'el'){
 function openResults(owner:HTMLElement,opener:HTMLButtonElement,snapshot:F1Snapshot,url:string,lang:'en'|'el'){
  const copy=labels[lang],dialog=node('dialog','chat-f1-dialog'),title=node('h2','',heading(snapshot,lang));title.id=`chat-f1-title-${crypto.randomUUID()}`;
  dialog.setAttribute('aria-labelledby',title.id);
- const header=node('header','chat-f1-dialog-heading'),close=node('button','chat-f1-close','×');close.type='button';close.setAttribute('aria-label',copy.close);close.title=copy.close;
+ const header=node('header','chat-f1-dialog-heading'),close=node('button','chat-f1-close','×');close.type='button';close.setAttribute('aria-label',copy.close);close.dataset.hint='';
  const intro=node('div');add(intro,node('p','chat-f1-kicker',copy.results),title,node('p','chat-f1-meta',metadata(snapshot,lang)));
  add(header,intro,close);add(dialog,header,badge(snapshot,lang));
  const scroller=node('div','chat-f1-table-wrap');scroller.tabIndex=0;scroller.setAttribute('role','region');scroller.setAttribute('aria-label',copy.full);
@@ -31,9 +31,14 @@ function openResults(owner:HTMLElement,opener:HTMLButtonElement,snapshot:F1Snaps
  const head=node('thead'),headRow=node('tr');for(const label of columns){const cell=node('th','',label);cell.scope='col';add(headRow,cell);}add(head,headRow);add(table,head);
  const body=node('tbody');
  for(const row of snapshot.classification){const tr=node('tr');const values=[position(row),row.name||'·',...(!constructors?[row.team||'·']:[]),...(qualifying?[row.Q1||'·',row.Q2||'·',row.Q3||'·']:[]),...(hasTime?[resultTime(row)]:[]),...(hasPoints?[row.points||'·']:[])];
-  for(const [index,value]of values.entries()){if(index===1){const th=node('th','',value);th.scope='row';add(tr,th);}else add(tr,node('td','',value));}add(body,tr);
+  for(const [index,value]of values.entries()){if(index===1){const th=node('th','',value);th.scope='row';add(tr,th);}else {
+    const cell=node('td','',value);
+    cell.dataset.label=columns[index];
+    if(index===2&&!constructors)cell.className='chat-f1-team';
+    add(tr,cell);
+  }}add(body,tr);
  }
- add(table,body);add(scroller,table);add(dialog,node('p','chat-f1-scroll-hint',`↔ ${copy.swipe}`),scroller);
+ add(table,body);add(scroller,table);add(dialog,scroller);
  const footer=node('footer','chat-f1-dialog-footer');const info=node('div');add(info,node('p','',copy.snapshot),node('p','chat-f1-meta',`${copy.asOf} ${date(snapshot.observedAt,lang,true)}`));
  const link=node('a','',`${copy.source} ↗`);link.href=url;link.target='_blank';link.rel='noopener noreferrer';add(footer,info,link);add(dialog,footer);
  close.addEventListener('click',()=>dialog.close());

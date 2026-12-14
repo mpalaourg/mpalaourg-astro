@@ -26,11 +26,10 @@ export function formulaGuides(lang: "en" | "el") {
       summary: el ? "Δοκίμασε το undercut, σύγκρινε γραμμές στη στροφή και δες πότε συμφέρει να μπεις στα pits." : "Try an undercut, compare racing lines and see how a Safety Car changes the cost of a pit stop.",
     },
     {
-      slug: "penalties", tags: ["formula1", "guides", "penalties"],
-      comingSoon: true,
-      label: el ? "ΠΡΟΣΕΧΩΣ" : "COMING SOON",
+      slug: "penalties", tags: ["formula1", "guides", "penalties", "lando-norris", "george-russell"],
+      label: el ? "ΑΓΩΝΟΔΙΚΕΣ · 2026" : "STEWARDS · 2026",
       title: el ? "Οι ποινές στη Formula 1" : "How F1 penalties work",
-      summary: el ? "Πότε χάνεις θέσεις στην εκκίνηση, πότε σου προσθέτουν δευτερόλεπτα και πότε πρέπει να περάσεις από τα pits;" : "When do you lose places on the grid, get seconds added to your race time or have to drive through the pits?",
+      summary: el ? "Ο Norris πέρασε τη γραμμή 0,743 δευτερόλεπτα μπροστά από τον Russell. Πώς έχασε η McLaren την τρίτη θέση στους κατασκευαστές;" : "Norris crossed the line 0.743 seconds ahead of Russell. How did McLaren lose third in the constructors’ championship?",
     },
   ];
 }

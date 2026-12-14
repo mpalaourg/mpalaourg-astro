@@ -180,21 +180,21 @@ const experiences = [
         {experiences.map((exp, idx) => (
           <div class="experience-item relative mb-8 last:mb-0">
             <div class={`flex flex-col md:flex-row gap-6 ${idx % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
-              <div class="flex-1 pl-12 md:pl-0">
+              <div class="flex-1 min-w-0 wrap-anywhere pl-10 sm:pl-12 md:pl-0">
                 <div class={`bg-white dark:bg-slate-800 rounded-xl p-5 shadow-sm hover:shadow-lg transition-all duration-300 ${exp.prominent ? 'border-2 border-blue-500 dark:border-blue-400 ring-2 ring-blue-100 dark:ring-blue-900' : exp.gapYear ? 'border-2 border-dashed border-amber-400 dark:border-amber-600' : exp.education ? 'border-2 border-emerald-500 dark:border-emerald-400 ring-2 ring-emerald-100 dark:ring-emerald-900' : 'border border-gray-200 dark:border-gray-700'}`}>
                   {exp.prominent && (
                     <div class="flex items-center gap-2 mb-3">
                       <span class="text-xs px-2 py-1 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 text-white font-bold">CURRENT</span>
                     </div>
                   )}
-                  <div class="flex items-center gap-3 mb-2">
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2">
                     {exp.education && (
-                      <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg>
+                      <svg class="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg>
                     )}
                     {exp.company_url ? (
-                      <a id={exp.prominent ? "current-company" : undefined} href={exp.company_url} target="_blank" class={`font-semibold text-lg hover:underline ${exp.prominent ? 'text-blue-600 dark:text-blue-400' : exp.education ? 'text-emerald-600 dark:text-emerald-400' : ''}`}>{exp.company}</a>
+                      <a id={exp.prominent ? "current-company" : undefined} href={exp.company_url} target="_blank" class={`font-semibold text-lg hover:underline ${exp.prominent ? 'text-blue-600 dark:text-blue-400' : exp.education ? 'text-emerald-700 dark:text-emerald-400' : ''}`}>{exp.company}</a>
                     ) : (
-                      <span class={`font-semibold text-lg ${exp.education ? 'text-emerald-600 dark:text-emerald-400' : ''}`}>{exp.company}</span>
+                      <span class={`font-semibold text-lg ${exp.education ? 'text-emerald-700 dark:text-emerald-400' : ''}`}>{exp.company}</span>
                     )}
                     {!exp.prominent && (
                       <span class={`text-xs px-2 py-1 rounded-full font-medium ${exp.education ? 'bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300' : exp.gapYear ? 'bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300' : 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300'}`}>

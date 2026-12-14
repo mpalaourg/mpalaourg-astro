@@ -71,6 +71,7 @@ export interface ClassificationFallbackRow {
   Q3?: string;
   noResult?: boolean;
   qualifyingPositionKnown?: boolean;
+  dns?: boolean;
   dsq?: boolean;
   positionText?: string;
   laps?: string;

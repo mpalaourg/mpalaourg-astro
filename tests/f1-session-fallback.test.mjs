@@ -292,3 +292,73 @@ test("a slower standings refresh cannot overwrite a newer completed round", asyn
   assert.equal(row.after_round, 23);
   assert.equal(JSON.parse(row.standings_json)[0].points, "736");
 });
+
+const { classifySession } = await loadModule("src/utils/f1/classification.ts");
+
+test("qualifying preserves gaps, ties and later-stage no-times without promoting the roster", () => {
+  for (const kind of ["qualifying", "sprint_qualifying"]) {
+    const key = kind === "qualifying" ? "Q1" : "q1";
+    const results = classifySession([
+      { position: 11, [key]: "1:30.000" },
+      { position: 10, [key]: "1:30.000" },
+      { position: 4, dsq: true, [key]: "1:29.000" },
+      { position: 20, dns: true, noResult: true },
+      { position: 21, [key]: "—", qualifyingPositionKnown: true },
+      { position: 22, [key]: "1:33.000", positionReported: false },
+    ], 2026, 1, kind);
+    assert.deepEqual(results.map(r => r.position), [10, 11, "DNS", "NC", "—", "DSQ"]);
+  }
+});
+
+test("2026 steward decisions are scoped to the session, including wet São Paulo", () => {
+  const pos = (round, number, Q1 = "", kind = "qualifying", year = 2026) =>
+    classifySession([{ position: "22", number, Q1 }], year, round, kind)[0].position;
+  assert.equal(pos(4, "6"), "DSQ");
+  assert.equal(pos(17, "6"), "NC");
+  assert.equal(pos(19, "30"), "DSQ");
+  assert.equal(pos(4, "14", "1:41.311", "sprint_qualifying"), "NC");
+  assert.equal(pos(20, "5", "1:41.564"), "22");
+  assert.equal(pos(21, "87", "1:48.005"), "NC");
+  assert.equal(pos(21, "87", "1:48.005", "qualifying", 2027), "22");
+});
+
+test("race and sprint separate the 90% cutoff, retirement, points and starting status", () => {
+  for (const kind of ["race", "sprint"]) {
+    const results = classifySession([
+      { position: "10", positionText: "10", status: "Retired", laps: "51", points: "1" },
+      { position: "1", status: "Finished", laps: "57" },
+      { position: "11", positionText: "R", status: "Lapped", laps: "50" },
+      { position: "12", positionText: "R", status: "Accident", laps: "0" },
+      { position: "13", positionText: "W", laps: "0" },
+      { position: "14", positionText: "D", laps: "57" },
+    ], 2026, 1, kind);
+    assert.deepEqual(results.map(r => r.position), ["1", "10", "NC", "NC", "DNS", "DSQ"]);
+    assert.equal(results[1].points, "1");
+    assert.equal(results[1].dnf, true);
+    assert.equal(results[2].dnf, undefined);
+    assert.equal(results[3].dnf, true);
+    assert.equal(results[0].points, undefined);
+  }
+});
+
+test("old complete caches and pending fallbacks also hide feed-only sort keys", async () => {
+  for (const status of ["complete", "pending"]) {
+    const db = makeDb();
+    db.seedSession("race", { status, source: "openf1-fallback", results: [
+      { position: "1", laps: "58" },
+      { position: "17", positionText: "R", status: "Lapped", laps: "43" },
+      { position: "18", positionReported: false, laps: "57" },
+    ] });
+    assert.deepEqual((await request(db, "race")).results.map(r => r.position), ["1", "NC", "—"]);
+  }
+});
+
+test("OpenF1 preserves the reported place of a classified retirement", async () => {
+  mockFeeds({ drivers: [...drivers, driver(23, "Alex", "Albon", "Williams")], raceResults: [
+    ...raceResults, { ...flags, driver_number: 23, position: 4, number_of_laps: 49, dnf: true, points: 12 },
+  ] });
+  const result = (await request(makeDb(), "race")).results.at(-1);
+  assert.equal(result.position, "4");
+  assert.equal(result.dnf, true);
+  assert.equal(result.points, "12");
+});

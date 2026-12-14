@@ -1,3 +1,5 @@
+import { startingGridFor } from "../../../utils/f1/starting-grid";
+import { classifySession } from "../../../utils/f1/classification";
 import calendar2026 from "../../../../public/data/f1/2026-schedule.json";
 import calendar2027 from "../../../../public/data/f1/2027-schedule.json";
 import { cacheAgeMs, cacheTimestamp, transformRace } from "../../../utils/f1/cache";
@@ -106,7 +108,7 @@ async function getQualifyingPracticeOrder(
     const matching = rows.filter((row: any) =>
       missingNumbers.has(String(row.driverNumber)) &&
       row.lapTime && row.lapTime !== "—" &&
-      Number.isFinite(Number(row.position))
+      row.positionReported !== false && !row.dsq && !row.dns && Number(row.position) > 0
     );
     if (matching.length === missingNumbers.size) {
       return new Map(matching.map((row: any) => [String(row.driverNumber), Number(row.position)]));
@@ -129,13 +131,9 @@ async function addMissingQualifyingDrivers(
   const openByNumber = new Map(openResults.map((row) => [String(row.driverNumber), row]));
   results = results.map((row) => {
     const open = openByNumber.get(String(row.number ?? row.Driver?.permanentNumber ?? ""));
-    const hasTime = (value: string | undefined) => Boolean(value && value !== "—");
-    // A deleted Q1 time with retained Q2/Q3 laps and no OpenF1 position is
-    // evidence of a post-session disqualification (for example Miami 2026).
-    const disqualified = open?.dsq || (open?.positionReported === false &&
-      !hasTime(open?.q1) && (hasTime(open?.q2) || hasTime(open?.q3)) &&
-      !hasTime(row.Q1) && !hasTime(row.Q2) && !hasTime(row.Q3));
-    return disqualified ? { ...row, dsq: true, noResult: false } : row;
+    if (open?.dsq) return { ...row, dsq: true, noResult: false };
+    if (open?.dns) return { ...row, dns: true };
+    return row;
   });
   // Jolpica can omit drivers without a recorded lap. OpenF1's driver list is
   // scoped to this exact session, unlike the season championship standings.
@@ -163,6 +161,8 @@ async function addMissingQualifyingDrivers(
         },
         noResult: true,
         rosterOnly: true,
+        dsq: openByNumber.get(String(driver.driver_number))?.dsq,
+        dns: openByNumber.get(String(driver.driver_number))?.dns,
       };
     });
   return rankNoTimeQualifiers(
@@ -202,7 +202,7 @@ async function rankNoTimeQualifiers(
   const disqualified = results.filter((row) => row.dsq);
   if (!noTime.length) return { results, ranked: true };
 
-  const practiceOrder = await getQualifyingPracticeOrder(
+  const practiceOrder = noTime.length > 1 && await getQualifyingPracticeOrder(
     db, season, round, country, sessionDate,
     new Set(noTime.map(number)), isSprintQualifying,
   );
@@ -218,9 +218,10 @@ async function rankNoTimeQualifiers(
   return {
     results: [
       ...timed,
-      ...noTime.map((row, index) => ({
+      // Practice only orders the unclassified group. It cannot confer a place.
+      ...noTime.map((row) => ({
         ...row,
-        position: isSprintQualifying ? timed.length + index + 1 : String(timed.length + index + 1),
+        position: "NC",
         noResult: true,
         qualifyingPositionKnown: positionKnown,
       })),
@@ -263,6 +264,18 @@ export const GET: APIRoute = async ({ url, locals }) => {
   const sessionTime = session?.time ?? null;
   if (!sessionDate) return err("Session not scheduled", 404);
   const over = isSessionOver({ date: sessionDate, time: sessionTime }, sessionType);
+
+  const respond = async (status: string, results: any[] | null) => {
+    const sprint = sessionType === "sprint_qualifying";
+    const target = sprint ? race.Sprint : race;
+    const startingGrid = (sprint || sessionType === "qualifying") && over && results?.length ? await startingGridFor({
+      season, round, type: sessionType, country, sessionDate,
+      qualifyingCars: results.map(row => Number(row.number ?? row.driverNumber ?? row.Driver?.permanentNumber))
+        .filter(car => Number.isInteger(car) && car > 0).sort((a, b) => a - b),
+      raceOver: !!target && isSessionOver({ date: target.date, time: target.time ?? null }, sprint ? "sprint" : "race"),
+    }) : undefined;
+    return json({ status, startingGrid, results: results && classifySession(results, season, round, sessionType) });
+  };
 
   const cached = await readSession(db, season, round, sessionType);
 
@@ -317,11 +330,13 @@ export const GET: APIRoute = async ({ url, locals }) => {
         }
       }
 
-      if (country && sessionDate && sessionType === "sprint_qualifying" && cached.source !== "openf1+practice") {
-        let sessionResults: any[] | null = cached.source === "openf1+roster" ? results : null;
+      if (country && sessionDate && sessionType === "sprint_qualifying" &&
+        (cached.source !== "openf1+practice" || needsQualifyingRefresh(cached, results, sessionDate))) {
+        let sessionResults: any[] | null = cached.source === "openf1+roster" &&
+          !needsQualifyingRefresh(cached, results, sessionDate) ? results : null;
         if (!sessionResults) {
           const session = await getOpenF1SessionResults(season, country, "Sprint Qualifying", sessionDate, true);
-          if (session.drivers.length && session.results.length) sessionResults = session.results;
+          if (session.drivers.length && session.results.length >= results.length) sessionResults = session.results;
         }
         if (sessionResults?.length) {
           const completed = await rankNoTimeQualifiers(
@@ -336,10 +351,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
         }
       }
 
-      return json({
-        status: "complete",
-        results,
-      });
+      return respond("complete", results);
     }
 
     if (cached.status === "live") {
@@ -362,12 +374,9 @@ export const GET: APIRoute = async ({ url, locals }) => {
           } catch (error) {
             console.error("F1 fallback cache write failed:", error);
           }
-          return json({ status: "pending", results: fallback });
+          return respond("pending", fallback);
         }
-        return json({
-          status: "pending",
-          results: cachedResults,
-        });
+        return respond("pending", cachedResults);
       }
     }
   }
@@ -452,7 +461,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
       console.error("F1 session cache write failed:", error);
     }
 
-    return json({ status, results });
+    return respond(status, results);
 
   } catch (e: any) {
     const msg = e?.message ?? String(e);

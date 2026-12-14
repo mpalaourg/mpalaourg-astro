@@ -165,11 +165,12 @@ export async function getJolpicaSprintResults(season: string, round: string): Pr
 
 // ─── OpenF1 API (Live session results) ─────────────────────────────────────────
 
-async function getOpenF1SessionKey(
+export async function getOpenF1SessionKey(
   year: number,
   countryName: string,
   sessionName: string,
-  expectedDateISO: string
+  expectedDateISO: string,
+  signal?: AbortSignal,
 ): Promise<number | null> {
   try {
     const url = new URL(`${OPENF1_BASE}/sessions`);
@@ -177,10 +178,13 @@ async function getOpenF1SessionKey(
     url.searchParams.set("country_name", countryName);
     url.searchParams.set("session_name", sessionName);
 
-    const res = await fetch(url.toString());
+    const res = await fetch(url.toString(), { signal });
     if (!res.ok) return null;
-    const sessions: any[] = await res.json();
-    if (!Array.isArray(sessions) || !sessions.length) return null;
+    const raw: any = await res.json();
+    if (!Array.isArray(raw)) return null;
+    const sessions = raw.filter(row => row && !row.is_cancelled &&
+      (!row.session_name || row.session_name === sessionName) && Number.isInteger(row.session_key));
+    if (!sessions.length) return null;
 
     // A country can host more than one round, and cancelled sessions can
     // remain listed. Never substitute a session from another race weekend.
@@ -298,9 +302,10 @@ export async function getOpenF1ClassificationFallback(
         row.qualifyingPositionKnown = result.position != null;
       }
       if (result.dsq) row.dsq = true;
+      if (result.dns) row.dns = true;
     } else {
       const lapsDown = winnerLaps - result.number_of_laps;
-      row.positionText = result.dsq ? "D" : result.dns ? "W" : result.dnf ? "R"
+      row.positionText = result.dsq ? "D" : result.dns ? "W" : result.dnf && (result.position == null || result.number_of_laps < Math.floor(winnerLaps * 9 / 10)) ? "R"
         : result.position == null ? "—" : row.position;
       row.laps = String(result.number_of_laps);
       if (result.points != null) row.points = String(result.points);

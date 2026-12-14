@@ -5,9 +5,9 @@ const { lang = 'en' } = Astro.props;
 const el = lang === 'el';
 ---
 <section data-lang={lang} id="cookie-popup" class="cookie-notice" aria-labelledby="cookie-notice-title" hidden>
-  <div class="cookie-notice-heading"><span aria-hidden="true">🍪</span><h2 id="cookie-notice-title">{el ? 'Cookies και προτιμήσεις' : 'Cookies & preferences'}</h2><button type="button" data-cookie-dismiss aria-label={el ? 'Κλείσιμο' : 'Close notice'}>×</button></div>
+  <div class="cookie-notice-heading"><span aria-hidden="true">🍪</span><h2 id="cookie-notice-title">{el ? 'Cookies και προτιμήσεις' : 'Cookies & preferences'}</h2><button type="button" data-cookie-dismiss data-hint aria-label={el ? 'Κλείσιμο' : 'Close notice'}>×</button></div>
   <p>{el ? 'Ο βοηθός χρησιμοποιεί cookies και αποθηκεύει τις συνομιλίες και τις προτιμήσεις σας. Για να συνομιλήσετε, χρειάζεται να τα αποδεχτείτε.' : 'The assistant uses cookies and stores your chats and preferences. Accept them to use the chat.'}</p>
-  <details><summary>{el ? 'Λίγα περισσότερα' : 'A little more'}</summary><div>
+  <details><summary>{el ? 'Λίγα περισσότερα' : 'A little more'}</summary><div tabindex="0" role="region" aria-label={el ? 'Πληροφορίες για τα cookies' : 'Cookie details'}>
     <p>{el ? 'Μπορείτε να διαγράψετε τις συνομιλίες σας όποτε θέλετε. Το ιστορικό λήγει μετά από 30 ημέρες χωρίς δραστηριότητα.' : 'Delete your chats whenever you like. History expires after 30 days of inactivity.'}</p>
     <p>{el ? 'Οι ερωτήσεις και το σχετικό ιστορικό στέλνονται στο OpenRouter και στους παρόχους AI του. Τα ερωτήματα αναζήτησης στέλνονται στο Pinecone. Οι ερωτήσεις και οι απαντήσεις καταγράφονται επίσης στο LangSmith για τη βελτίωση του βοηθού. Μην μοιράζεστε ευαίσθητες πληροφορίες.' : 'Questions and relevant history go to OpenRouter and its AI providers. Search queries go to Pinecone. Questions and replies are also logged in LangSmith to improve the assistant. Keep sensitive details out of the chat.'}</p>
     <p>{el ? 'Μπορείτε να αλλάξετε την επιλογή σας όποτε θέλετε. Αν δεν αποδεχτείτε τα cookies, μπορείτε να περιηγηθείτε κανονικά στον ιστότοπο.' : 'You can change your choice anytime. If you decline, you can still browse the site.'}</p>
@@ -20,7 +20,7 @@ const el = lang === 'el';
   import '../scripts/cookie-consent';
 </script>
 <style>
-  .cookie-notice{position:fixed;z-index:80;left:20px;bottom:20px;width:min(390px,calc(100vw - 40px));padding:20px;border:1px solid #e7d5c3;border-radius:16px;background:#fffdf9;color:#26303a;box-shadow:0 12px 45px #02061722;font-size:12px;line-height:1.7}
+  .cookie-notice{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;position:fixed;z-index:80;left:20px;bottom:20px;width:min(390px,calc(100vw - 40px));padding:20px;border:1px solid #e7d5c3;border-radius:16px;background:#fffdf9;color:#26303a;box-shadow:0 12px 45px #02061722;font-size:12px;line-height:1.7}
   .cookie-notice[hidden],.cookie-notice-reopen[hidden]{display:none}
   .cookie-notice-heading{display:flex;gap:10px;align-items:center;margin-bottom:10px}
   .cookie-notice-heading>span{font-size:23px}
@@ -37,5 +37,6 @@ const el = lang === 'el';
   :global(.dark) .cookie-notice summary{color:#f3a27d}
   :global(.dark) .cookie-choice-button{border-color:#647183}:global(.dark) .cookie-choice-button:hover{background:#26394d}:global(.dark) .cookie-choice-status{color:#f3a27d}
   :global(.dark) .cookie-notice-reopen{background:#0f172aeb;color:#aeb8c4}
-  @media(max-width:600px){.cookie-notice{left:12px;bottom:80px;width:calc(100vw - 24px);padding:16px}.cookie-notice-reopen{left:8px;bottom:8px;font-size:9px}}
+  @media(max-width:600px){.cookie-notice{left:12px;bottom:80px;max-height:calc(100dvh - 92px);width:calc(100vw - 24px);padding:16px}.cookie-notice-reopen{left:8px;bottom:8px;font-size:9px}}
+  @media(max-height:500px){.cookie-notice{bottom:8px;max-height:calc(100dvh - 16px)}.cookie-notice details>div{max-height:none}}
 </style>

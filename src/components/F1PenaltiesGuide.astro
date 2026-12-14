@@ -1,0 +1,268 @@
+---
+import F1GuideNav from "./F1GuideNav.astro";
+import { grandPrixPoints } from "../utils/f1/points";
+import grids from "../utils/f1/2026-grids.json";
+
+interface Props { lang: "en" | "el" }
+const { lang } = Astro.props;
+const el = lang === "el";
+const t = (en: string, gr: string) => el ? gr : en;
+const base = el ? "/el/formula/" : "/formula/";
+const logos = import.meta.env.BASE_URL.replace(/\/$/, "") + "/formula/team-logos/";
+const ids = ["turn-six", "pits", "safety-car", "grid", "licence", "review"];
+const labels = [t("Turn 6", "Στροφή 6"), "Pit stop", "Safety Car", t("The grid", "Εκκίνηση"), "Super Licence", t("Review", "Επανεξέταση")];
+const fia = "https://www.fia.com/system/files/";
+const abu = fia + "decision-document/2026_abu_dhabi_grand_prix_-_";
+const sport = fia + "documents/fia_2026_f1_regulations_-_section_b_sporting_-_iss_09_-_2026-10-01.pdf";
+const general = fia + "documents/fia_2026_f1_regulations_-_section_a_general_provisions_-_iss_03_-_2026-06-25.pdf";
+const review = fia + "documents/doc_67_-_2026_abu_dhai_grand_prix_-_decision_-_mclaren_right_of_review_document_62.pdf";
+const spain = fia + "decision-document/2026_spanish_grand_prix_-_";
+const seconds = (ms: number) => (ms / 1000).toFixed(3).replace(".", el ? "," : ".");
+// The FIA classification includes Norris's five seconds. Reconstruct the finish in milliseconds.
+const decisions = [0, 5000].map(penalty => {
+  const order = [
+    { name: "Norris", gap: 13790 - 5000 + penalty, team: "mclaren" },
+    { name: "Russell", gap: 9533, team: "mercedes" },
+    { name: "Hamilton", gap: 15802, team: "ferrari" },
+  ].sort((a,b) => a.gap - b.gap);
+  const score = 484 - grandPrixPoints[4] + grandPrixPoints[3 + order.findIndex(row => row.name === "Norris")];
+  return { order, score };
+});
+---
+<article class="penalties mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+  <header>
+    <div>
+      <a href={base + "articles/"}>← {t("All articles", "Όλα τα άρθρα")}</a>
+      <h1 class="text-4xl font-bold">{t("How F1 penalties work", "Οι ποινές στη Formula 1")}</h1>
+      <p>{t("At the 2026 Abu Dhabi Grand Prix, Lando Norris crossed the line fourth, ", "Στο Άμπου Ντάμπι, στον τελευταίο αγώνα του 2026, ο Lando Norris πέρασε τη γραμμή τέταρτος, ")}<strong>{seconds(743)} {t("seconds", "δευτερόλεπτα")}</strong>{t(" ahead of George Russell. Those 12 points put McLaren third in the constructors’ championship, one point ahead of Red Bull.", " μπροστά από τον George Russell. Με τους 12 βαθμούς της τέταρτης θέσης η McLaren περνούσε τη Red Bull για έναν βαθμό κι έβγαινε τρίτη στους κατασκευαστές.")}</p>
+      <p>{t("Then the stewards added five seconds to his time. McLaren finished the year one point behind.", "Μετά τον αγώνα οι αγωνοδίκες πρόσθεσαν πέντε δευτερόλεπτα στον χρόνο του Norris. Η McLaren έκλεισε τη χρονιά έναν βαθμό πίσω.")}</p>
+      <a href={base+"2026-season/"}>{t("The 2026 season review", "Η ανασκόπηση του 2026")} →</a>
+    </div>
+    <figure class="finish">
+      <figcaption>{t("Abu Dhabi", "Άμπου Ντάμπι")} · 2026 <span>58 / 58</span></figcaption>
+      <fieldset>
+        <legend class="sr-only">{t("Choose the race result", "Επίλεξε αποτέλεσμα αγώνα")}</legend>
+        <input class="sr-only" type="radio" name="ruling" id="line" checked />
+        <label for="line">{t("At the flag", "Στον τερματισμό")}</label>
+        <input class="sr-only" type="radio" name="ruling" id="ruling" />
+        <label for="ruling">{t("Norris +5s", "Norris +5 δ.")}</label>
+        {decisions.map(({order, score}, i) => (
+          <div class:list={["board", i ? "after" : "before"]}>
+            <div class="timing legend"><span>{t("Pos.", "Θέση")}</span><span>{t("Driver", "Οδηγός")}</span><span>{t("To winner", "Από νικητή")}</span><span>{t("Pts", "Βαθ.")}</span></div>
+            {order.map(({name, gap, team}, index) => (
+              <div class:list={["timing",team]}><b>P{4+index}</b><strong>{name}</strong><span>+{seconds(gap)}</span><b>{grandPrixPoints[index+3]}</b></div>
+            ))}
+            <div class="championship">
+              <small>{t("Constructors", "Κατασκευαστές")}</small>
+              {[{id:"mclaren", name:"McLaren", points:score}, {id:"red_bull", name:"Red Bull", points:485}].sort((a,b) => b.points-a.points).map((team, index) =>
+                <div class={team.id}>
+                  <b>P{index+3}</b>
+                  <span class="badge"><img src={logos+team.id+".webp"} alt="" width="28" height="20" /></span>
+                  <span>{team.name}</span>
+                  <strong>{team.points}</strong>
+                </div>)}
+            </div>
+          </div>
+        ))}
+      </fieldset>
+    </figure>
+  </header>
+
+  <F1GuideNav lang={lang} ids={ids} labels={labels} />
+
+  <section id="turn-six">
+    <h2>{t("Russell had to pass him twice", "Ο Russell χρειάστηκε να τον περάσει δύο φορές")}</h2>
+    <p>{t("At Turn 6, Russell went up the inside of Norris. The stewards accepted that Norris had left the track to avoid a collision. In their view, Russell had already made the pass.", "Στη στροφή 6 ο Russell βούτηξε στην εσωτερική του Norris. Οι αγωνοδίκες δέχτηκαν ότι ο Norris βγήκε εκτός πίστας για να αποφύγει τη σύγκρουση. Έκριναν επίσης ότι ο Russell είχε ήδη ολοκληρώσει το προσπέρασμα.")}</p>
+    <p>{t("When Norris rejoined, he was 1.1 seconds ahead. He asked McLaren if he should let Russell through. McLaren told him to stay ahead.", "Όταν ο Norris ξαναμπήκε στην πίστα, βρέθηκε 1,1 δευτερόλεπτα μπροστά. Ρώτησε τη McLaren αν έπρεπε να αφήσει τον Russell να περάσει. Από τα pits τού είπαν να μείνει μπροστά.")}</p>
+    <p>{t("Over the next seven corners Norris eased off until Russell was just three tenths behind. He’d given back eight tenths, but he’d kept the place. Russell had to overtake him again on the next lap.", "Στις επόμενες επτά στροφές ο Norris έκοψε ρυθμό κι ο Russell πλησίασε στα τρία δέκατα. Η διαφορά είχε μικρύνει κατά οκτώ δέκατα, ο Norris όμως παρέμενε μπροστά. Ο Russell τον προσπέρασε ξανά στον επόμενο γύρο.")}</p>
+    <p>{t("In", "Στην")} <a href={abu+"infringement_-_car_1_-_leaving_the_track_and_gaining_an_advantage.pdf"}>{t("the ruling on Norris", "απόφαση για τον Norris")}</a>{t(", the stewards explained why they reduced the penalty to five seconds. Norris had made an effort to give back the time he’d gained.", " διαβάζουμε γιατί η ποινή μειώθηκε στα πέντε δευτερόλεπτα. Οι αγωνοδίκες έλαβαν υπόψη ότι ο Norris έκοψε ρυθμό για να αφήσει τον Russell να πλησιάσει.")}</p>
+    <aside>
+      <strong>{seconds(5000)} − {seconds(743)} = {seconds(4257)} s</strong>
+      <p>{t("Russell ended up 4.257 seconds ahead of Norris in the", "Στην")} <a href={abu+"final_race_classification.pdf#page=2"}>{t("official Abu Dhabi results", "επίσημη κατάταξη του Άμπου Ντάμπι")}</a>{t(". Hamilton was still 2.012 seconds behind Norris. Dropping to fifth cost McLaren two points.", " ο Russell βρέθηκε 4,257 δευτερόλεπτα μπροστά από τον Norris. Ο Hamilton έμεινε 2,012 δευτερόλεπτα πίσω από τον Norris, οπότε η McLaren έχασε μία θέση στον αγώνα και δύο βαθμούς.")} <a href={abu+"championship_points.pdf#page=4"}>{t("Red Bull 485, McLaren 484", "Red Bull 485, McLaren 484")}</a>.</p>
+    </aside>
+  </section>
+
+  <section id="pits">
+    <h2>{t("Five seconds in the pits", "Πέντε δευτερόλεπτα στα pits")}</h2>
+    <p>{t("Every so often the TV director cuts to a pit stop and the whole crew is standing perfectly still. The tyres are ready, the jacks are out and nobody dares touch the car.", "Καμιά φορά η κάμερα δείχνει ένα pit stop κι όλοι οι μηχανικοί στέκονται ακίνητοι. Έχουν τα λάστιχα στα χέρια, οι γρύλοι είναι στη θέση τους και κανείς δεν αγγίζει το μονοθέσιο.")}</p>
+    <p>{t("A five- or ten-second penalty has to be served at the next pit stop. The clock starts when the car stops. Even touching the nose with the front jack counts as work.", "Μια ποινή πέντε ή δέκα δευτερολέπτων πρέπει να εκτιθεί στο επόμενο pit stop. Ο χρόνος αρχίζει να μετρά μόλις ακινητοποιηθεί το μονοθέσιο. Ακόμη κι αν ο μπροστινός γρύλος ακουμπήσει το ρύγχος, θεωρείται ότι οι μηχανικοί έπιασαν δουλειά.")}</p>
+    <figure>
+      <figcaption>{t("Time in the box · 7.4 seconds", "Χρόνος ακινησίας · 7,4 δευτερόλεπτα")}</figcaption>
+      <div class="stop"><span>5 s</span><span>{t("2.4 s", "2,4 s")}</span></div>
+      <div class="ticks"><span>{t("Car stops", "Ακινητοποίηση")}</span><span>{t("First touch", "Πρώτη επαφή")}</span><span>{t("Release", "Έξοδος")}</span></div>
+      <p>{t("In this example the crew needs 2.4 seconds to change all four tyres. They can start at the five-second mark.", "Στο παράδειγμα οι μηχανικοί χρειάζονται 2,4 δευτερόλεπτα για να αλλάξουν και τα τέσσερα λάστιχα. Ξεκινούν μόλις συμπληρωθούν τα πέντε δευτερόλεπτα.")}</p>
+    </figure>
+    <p>{t("If you’ve already made your last stop, you can stay out. The five or ten seconds go on your race time. That’s often what happens in a Sprint, where a set of tyres can last the whole distance.", "Αν έχεις κάνει το τελευταίο σου pit stop, μπορείς να μείνεις έξω. Τα πέντε ή δέκα δευτερόλεπτα προστίθενται στον χρόνο σου. Στο Sprint αυτό συμβαίνει συχνά, αφού ένα σετ ελαστικών μπορεί να βγάλει όλο τον αγώνα.")}</p>
+    <h3>{t("On the timing screen", "Τι γράφει η οθόνη των χρόνων")}</h3>
+    <dl class="calls">
+      <div><dt>10s time penalty</dt><dd>{t("Wait ten seconds at the next stop, then change tyres.", "Στο επόμενο pit stop περιμένεις δέκα δευτερόλεπτα και μετά αλλάζεις λάστιχα.")}</dd></div>
+      <div><dt>10s stop-and-go</dt><dd>{t("Stop for ten seconds and leave on the same tyres. If you need a fresh set, you’ll have to come in again.", "Σταματάς για δέκα δευτερόλεπτα και φεύγεις με τα ίδια λάστιχα. Αν θέλεις φρέσκο σετ, θα χρειαστεί να ξαναμπείς.")}</dd></div>
+      <div><dt>Drive-through</dt><dd>{t("Drive through the pit lane without stopping.", "Διασχίζεις το pit lane χωρίς να σταματήσεις.")}</dd></div>
+    </dl>
+  </section>
+
+  <section id="safety-car">
+    <h2>{t("A penalty under the Safety Car", "Ποινή πίσω από το Safety Car")}</h2>
+    <p>{t("Under the Safety Car you", "Πίσω από το Safety Car")} <a href={base+"racecraft/#strategy"}>{t("lose less time in the pits", "χάνεις λιγότερο χρόνο στα pits")}</a>{t(". You can take your five seconds while you’re there. A drive-through generally has to wait until racing resumes.", ". Αν χρωστάς πέντε δευτερόλεπτα, μπορείς να τα εκτίσεις εκείνη την ώρα. Για το drive-through συνήθως περιμένεις να ξαναρχίσει ο αγώνας.")}</p>
+    <details>
+      <summary>{t("Following the Safety Car through the pits", "Όταν το Safety Car περνάει μέσα από τα pits")}</summary>
+      <p>{t("If everyone follows it through, you can drive straight out. If you pull into your box, you must serve your five or ten seconds before the crew gets to work. The same applies to a stop under the Virtual Safety Car (VSC).", "Αν όλο το γκρουπ ακολουθήσει το Safety Car στο pit lane, μπορείς να περάσεις κι εσύ και να βγεις. Αν όμως σταματήσεις στους μηχανικούς σου, πρέπει πρώτα να εκτίσεις τα πέντε ή δέκα δευτερόλεπτα. Το ίδιο ισχύει και σε pit stop με Virtual Safety Car (VSC).")}</p>
+      <p>{t("Entering the pits because the race has been red-flagged is also exempt.", "Εξαιρείται και η είσοδος στα pits όταν ο αγώνας διακόπτεται με κόκκινη σημαία.")}</p>
+    </details>
+    <details>
+      <summary>{t("How long you have to serve a drive-through", "Πόσο χρόνο έχεις για το drive-through")}</summary>
+      <p>{t("Once the team gets the message, you may cross the control line on track twice before coming in. Crossings behind the Safety Car or under VSC don’t count towards the two.", "Από τη στιγμή που ειδοποιείται η ομάδα, μπορείς να περάσεις έως δύο φορές από τη γραμμή ελέγχου στην πίστα πριν μπεις στα pits. Τα περάσματα πίσω από το Safety Car ή με VSC δεν μετράνε.")}</p>
+      <p>{t("Under the Safety Car or VSC you have to wait, unless you were already in the pit entry or pit lane to serve the penalty. The same rules apply to a stop-and-go.", "Με Safety Car ή VSC πρέπει να περιμένεις, εκτός αν έχεις ήδη μπει στην είσοδο των pits ή στο pit lane για να εκτίσεις την ποινή. Οι ίδιοι κανόνες ισχύουν και για το stop-and-go.")}</p>
+    </details>
+    <h3>{t("Late calls and retirements", "Στο τέλος του αγώνα")}</h3>
+    <details>
+      <summary>{t("A penalty in the last three laps", "Ποινή στους τρεις τελευταίους γύρους")}</summary>
+      <p>{t("A driver can finish with a drive-through still to serve if it was imposed in those last three laps. It adds", "Αν το drive-through επιβληθεί σε αυτούς τους τρεις γύρους, ο οδηγός μπορεί να τερματίσει και να χρεωθεί")} <strong>20 s</strong>. {t("A stop-and-go adds", "Για το stop-and-go η χρέωση είναι")} <strong>30 s</strong>. {t("The same figures apply after the flag. Five- and ten-second penalties keep their original values.", "Το ίδιο ισχύει αν η απόφαση βγει μετά τον τερματισμό. Οι ποινές των πέντε και δέκα δευτερολέπτων μένουν ως έχουν.")}</p>
+    </details>
+    <details>
+      <summary>{t("You retire before serving the penalty", "Εγκαταλείπεις πριν εκτίσεις την ποινή")}</summary>
+      <p>{t("A retired driver can still be", "Ακόμη κι αν εγκαταλείψεις, μπορεί να")} <a href={base+"points/#classification"}>{t("classified", "μπεις στην κατάταξη")}</a>{t(". That matters for a five- or ten-second penalty. If the driver goes unclassified and can’t serve it, the stewards can drop them down the grid at their next race.", ". Αυτό έχει σημασία για τις ποινές των πέντε και δέκα δευτερολέπτων. Αν μείνεις εκτός κατάταξης και δεν μπορέσεις να εκτίσεις την ποινή, οι αγωνοδίκες μπορούν να σε ρίξουν θέσεις στην εκκίνηση του επόμενου αγώνα σου.")}</p>
+      <p>{t("For an outstanding drive-through or stop-and-go, retirement alone gives the stewards that option.", "Αν εκκρεμεί drive-through ή stop-and-go, η εγκατάλειψη από μόνη της δίνει στους αγωνοδίκες αυτή τη δυνατότητα.")}</p>
+    </details>
+  </section>
+
+  <section id="grid">
+    <h2>{t("The empty grid slot in Madrid", "Η κενή θέση στην εκκίνηση της Μαδρίτης")}</h2>
+    <p>{t("Neither Oliver Bearman nor Lance Stroll set a time in Q1 at the 2026 Spanish Grand Prix. Both appear as NC in qualifying. The stewards cleared them to race, so the first grid the FIA published had Bearman in 21st and Stroll in 22nd.", "Στο ισπανικό Grand Prix του 2026 ο Oliver Bearman και ο Lance Stroll έμειναν χωρίς χρόνο στο Q1. Δίπλα στα ονόματά τους βλέπεις NC. Οι αγωνοδίκες έδωσαν και στους δύο άδεια να αγωνιστούν κι έτσι στην προσωρινή σειρά εκκίνησης ο Bearman ήταν 21ος και ο Stroll 22ος.")}</p>
+    <figure>
+      <figcaption>{t("Spain · The back of the grid", "Ισπανία · Οι τελευταίες θέσεις")}</figcaption>
+      <table>
+        <thead><tr><th>{t("Driver", "Οδηγός")}</th><th>{t("Qualifying", "Κατάταξη")}</th><th>{t("Provisional", "Προσωρινή")}</th><th>{t("Final grid", "Εκκίνηση")}</th></tr></thead>
+        <tbody>
+          <tr><th>Bearman</th><td>NC</td><td>P21</td><td><strong>Pit lane</strong></td></tr>
+          <tr><th>Stroll</th><td>NC</td><td>P22</td><td><strong>P21</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="sources">
+        <a href={spain+"provisional_starting_grid.pdf#page=2"}>{t("Spain · Provisional grid", "Ισπανία · Προσωρινή σειρά")} ↗</a>
+        <a href={grids["14/qualifying"].url+"#page=2"}>{t("Spain · Final grid", "Ισπανία · Τελική σειρά")} ↗</a>
+      </div>
+    </figure>
+    <p>{t("Then Haas", "Στη συνέχεια η Haas")} <a href={spain+"infringement_-_car_87_-_pu_elements_changed_during_parc_ferme.pdf"}>{t("changed power unit components", "άλλαξε εξαρτήματα της μονάδας ισχύος")}</a> {t("on Bearman’s car under parc fermé without the technical delegate’s approval. The stewards ordered a pit-lane start. Stroll moved up to P21 and the last row had just one car.", "στο μονοθέσιο του Bearman υπό καθεστώς parc fermé χωρίς την έγκριση του τεχνικού εκπροσώπου της FIA. Οι αγωνοδίκες τον έστειλαν στο pit lane για την εκκίνηση. Ο Stroll ανέβηκε στην 21η θέση και έμεινε μόνος του στην τελευταία σειρά.")}</p>
+    <p>{t("A few rows ahead, Carlos Sainz had qualified 17th. A three-place penalty for impeding another driver moved him to 20th on the grid. His qualifying result still reads P17.", "Λίγο πιο μπροστά, ο Carlos Sainz είχε κάνει τον 17ο χρόνο. Επειδή εμπόδισε άλλον οδηγό, έχασε τρεις θέσεις στην εκκίνηση. Στις κατατακτήριες παραμένει 17ος, στο grid είναι 20ός.")}</p>
+    <details>
+      <summary>{t("Deleted laps in Q1 and Q3", "Διαγραφή γύρων στο Q1 και στο Q3")}</summary>
+      <p>{t("If you lose your fastest lap, your next best time in the same session counts. Lose every lap in Q1 and you need permission to start.", "Αν σου διαγράψουν τον ταχύτερο γύρο, μετράει ο αμέσως επόμενος σε χρόνο στην ίδια περίοδο. Αν χάσεις όλους τους γύρους στο Q1, χρειάζεσαι άδεια για να εκκινήσεις.")}</p>
+      <p>{t("In Q3 you’ve already earned a place in the top ten. If several drivers finish Q3 without a time, their Q2 order can help decide who starts ahead.", "Στο Q3 έχεις ήδη εξασφαλίσει θέση στη δεκάδα. Αν μείνουν αρκετοί οδηγοί χωρίς χρόνο, η σειρά τους στο Q2 μπορεί να κρίνει ποιος θα βρεθεί μπροστά.")} <a href={base+"grid/#cut"}>{t("How the cut works", "Πώς κρίνεται η πρόκριση")} →</a></p>
+    </details>
+    <details>
+      <summary>{t("Disqualified on Saturday, racing on Sunday", "Ακύρωση το Σάββατο, συμμετοχή την Κυριακή")}</summary>
+      <p>{t("In Miami the stewards", "Στο Μαϊάμι οι αγωνοδίκες")} <a href={fia+"decision-document/2026_miami_grand_prix_-_final_qualifying_classification.pdf#page=2"}>{t("disqualified Isack Hadjar", "ακύρωσαν το αποτέλεσμα του Isack Hadjar")}</a> {t("for a technical infringement. The DSQ applied to qualifying. He still had a place in Sunday’s race.", "για τεχνική παράβαση. Η ακύρωση αφορούσε τις κατατακτήριες. Ο Hadjar αγωνίστηκε κανονικά την Κυριακή.")} <a href={base+"grid/#penalties"}>{t("Try applying two grid drops together", "Δοκίμασε δύο ποινές θέσεων μαζί")} →</a></p>
+    </details>
+  </section>
+
+  <section id="licence">
+    <h2>{t("Penalty points and reprimands", "Βαθμοί ποινής και επιπλήξεις")}</h2>
+    <p>{t("Pick up two penalty points at Monza in September and they’ll still be on your Super Licence at the first race of the new season. They expire the following September. Your", "Αν πάρεις δύο βαθμούς ποινής στη Monza τον Σεπτέμβριο, θα τους έχεις ακόμη στη Super Licence στον πρώτο αγώνα της νέας σεζόν. Σβήνονται τον επόμενο Σεπτέμβριο. Οι")} <a href={base+"points/"}>{t("championship points", "βαθμοί σου στο πρωτάθλημα")}</a> {t("stay exactly where they are.", "μένουν ίδιοι.")}</p>
+    <dl class="calls">
+      <div><dt>{t("12 points in 12 months", "12 βαθμοί σε 12 μήνες")}</dt><dd>{t("You miss the next race weekend. Once you’ve served the suspension, 12 points come off your licence.", "Χάνεις το επόμενο αγωνιστικό τριήμερο. Μόλις εκτίσεις την ποινή, αφαιρούνται 12 βαθμοί από τη Super Licence.")}</dd></div>
+      <div><dt>{t("5 reprimands in a season", "5 επιπλήξεις σε μία σεζόν")}</dt><dd>{t("You lose ten places on the race grid if at least four of the five were for driving offences. If the fifth comes from an incident in the race, the grid drop applies at your next Grand Prix.", "Χάνεις δέκα θέσεις στην εκκίνηση αν τουλάχιστον τέσσερις επιπλήξεις αφορούν την οδήγηση. Αν η πέμπτη οφείλεται σε συμβάν στον αγώνα, η ποινή ισχύει στο επόμενο Grand Prix σου.")}</dd></div>
+    </dl>
+  </section>
+
+  <section id="review">
+    <h2>{t("The view from Norris’s car", "Η στροφή 6 από το μονοθέσιο του Norris")}</h2>
+    <p>{t("McLaren couldn’t appeal the five-second penalty in Abu Dhabi. They could ask the stewards to reopen the case, though, and they had a view of Turn 6 the stewards hadn’t seen at the hearing. It came from the 360° camera on Norris’s car.", "Η McLaren δεν μπορούσε να ασκήσει έφεση για την ποινή των πέντε δευτερολέπτων στο Άμπου Ντάμπι. Ζήτησε όμως επανεξέταση και έφερε μια λήψη που οι αγωνοδίκες δεν είχαν δει στην ακρόαση, από την κάμερα 360° του Norris.")}</p>
+    <p>{t("The stewards agreed the footage was relevant. But McLaren already had access to it at the time, and it added little to what the other cameras and the telemetry had shown.", "Οι αγωνοδίκες δέχτηκαν ότι η λήψη είχε σχέση με το συμβάν. Η McLaren όμως είχε πρόσβαση στο βίντεο από την αρχή και η νέα γωνία δεν πρόσθετε κάτι ουσιαστικό σε όσα είχαν δείξει οι υπόλοιπες κάμερες και η τηλεμετρία.")}</p>
+    <p>{t("On 11 December the stewards", "Στις 11 Δεκεμβρίου οι αγωνοδίκες")} <a href={review}>{t("turned down McLaren’s request", "απέρριψαν το αίτημα της McLaren")}</a>{t(". Red Bull kept third by a single point.", ". Η Red Bull κράτησε την τρίτη θέση για έναν βαθμό.")}</p>
+  </section>
+  <footer>
+    <a href={sport+"#page=14"}>{t("FIA · Incidents and penalties", "FIA · Συμβάντα και ποινές")} ↗</a>
+    <a href={general+"#page=14"}>FIA · Super Licence ↗</a>
+    <a href={base+"articles/"}>{t("All articles", "Όλα τα άρθρα")} →</a>
+  </footer>
+</article>
+
+<style>
+  .penalties {
+    --paper: #fff; --ink: #111827; --muted: #475569; --line: #e2e8f0;
+    --accent: #b91c1c; --link: #0369a1; --panel: #f8fafc;
+    color: var(--ink); font-variant-numeric: tabular-nums;
+  }
+  :global(.dark) .penalties {
+    --paper: #0f172a; --ink: #f1f5f9; --muted: #cbd5e1; --line: #334155;
+    --accent: #fca5a5; --link: #7dd3fc; --panel: #1e293b;
+  }
+  header { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center; margin-bottom: 2rem; }
+  header > *, fieldset { min-width: 0; }
+  a { color: var(--link); font-weight: 600; }
+  a:hover { text-decoration: underline; }
+  header a, footer a, .sources a { font-size: .92rem; }
+  h1 { margin: 1rem 0; letter-spacing: -.035em; text-wrap: balance; }
+  p { color: var(--muted); line-height: 1.75; margin: 1.25rem 0; }
+  p strong, td strong { color: var(--ink); }
+  @media (min-width: 640px) { header > div p, section > p { text-align: justify; } }
+  section { margin: 2.5rem 0; scroll-margin-top: 5rem; }
+  h2, h3 { font-weight: 700; line-height: 1.22; text-wrap: balance; letter-spacing: -.025em; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.25rem; margin: 1.6rem 0 .75rem; }
+  figure, aside { padding: clamp(.85rem, 2vw, 1.3rem); background: var(--panel); border: 1px solid var(--line); border-radius: .9rem; }
+  figcaption { font-weight: 700; }
+  .finish figcaption, .championship div, .ticks, .sources, footer { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+  .finish figcaption span, .ticks, small, .legend { color: var(--muted); font-size: .8rem; }
+  fieldset { display: grid; column-gap: .35rem; grid-template-columns: 1fr 1fr; margin-top: .9rem; }
+  label { background: var(--line); padding: .6rem .25rem; border-radius: .45rem; cursor: pointer; text-align: center; font-size: .9rem; font-weight: 600; }
+  input:checked + label { background: #b91c1c; color: white; }
+  input:focus-visible + label { outline: 2px solid var(--link); outline-offset: 3px; }
+  .board { grid-column: 1/-1; margin-top: .6rem; }
+  #line:checked ~ .after, #ruling:checked ~ .before { display: none; }
+  .timing { display: grid; grid-template-columns: 2.5rem 1fr 6rem 2.6rem; align-items: center; padding: .52rem 0; }
+  .timing span:nth-child(3), .timing :last-child { text-align: right; }
+  .timing strong { padding-left: .6rem; border-left: .28rem solid var(--team); }
+  .mclaren { --team: #ff8000; }
+  .mercedes { --team: #0d9488; }
+  .ferrari { --team: #e10600; }
+  .championship { border-top: 1px solid var(--line); padding-top: .65rem; margin-top: .4rem; }
+  .red_bull { --team: #1e41ff; }
+  .championship div { justify-content: start; margin-top: .5rem; }
+  .badge { width: 1.75rem; height: 1.25rem; padding: .125rem; background: var(--team); border-radius: .25rem; }
+  .badge img { width: 100%; height: 100%; object-fit: contain; }
+  .mclaren img { filter: brightness(0) invert(1); }
+  .championship b { color: var(--muted); font-size: .85rem; width: 1.8rem; text-align: center; }
+  .championship strong { margin-left: auto; }
+  .championship div:first-of-type { font-weight: 700; }
+  .championship div:first-of-type b { color: #92400e; background: #ffedd5; border-radius: .3rem; }
+  :global(.dark) .championship div:first-of-type b { color: #fdba74; background: #fb923c26; }
+  .calls > div { display: grid; grid-template-columns: 31% 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+  dt { font-weight: 700; }
+  dd { color: var(--muted); line-height: 1.65; }
+  section figure { margin-block: 1.5rem; }
+  figure p, aside p, details p { margin: .5rem 0 0; }
+  aside { border-left: 4px solid #e10600; }
+  aside strong { font-size: 1.25rem; }
+  .stop, .ticks { display: grid; grid-template-columns: 5fr 2.4fr; }
+  .stop { margin: 1rem 0 .4rem; overflow: hidden; border-radius: .4rem; font-weight: 700; text-align: center; }
+  .stop span { padding: .7rem; background: #b91c1c; color: white; }
+  .stop span + span { background: #7dd3fc; color: #0f172a; }
+  .ticks { grid-template-columns: 5fr 2.4fr; gap: 0; }
+  .ticks span { grid-row: 1; }
+  .ticks span:nth-child(2) { grid-column: 2; justify-self: start; transform: translateX(-50%); }
+  .ticks span:last-child { grid-column: 2; justify-self: end; }
+  details { border-top: 1px solid var(--line); padding: 1rem 0; }
+  details:last-child { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; font-weight: 600; }
+  summary::marker { color: var(--accent); }
+  table { width: 100%; margin: .8rem 0; text-align: right; }
+  th:first-child { text-align: left; }
+  th, td { padding: .65rem .15rem; border-bottom: 1px solid var(--line); }
+  thead { font-size: .85rem; color: var(--muted); }
+  footer, .sources { flex-wrap: wrap; }
+  footer { padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  @media (max-width: 860px) { header { grid-template-columns: 1fr; gap: 1.25rem; } }
+  @media (max-width: 640px) {
+    .calls > div { grid-template-columns: 1fr; gap: .3rem; }
+    table { font-size: .8rem; }
+    th, td { padding-inline: .05rem; }
+    thead, .ticks { font-size: .7rem; }
+    .timing { grid-template-columns: 2.3rem 1fr 4.65rem 2rem; font-size: .9rem; }
+    .championship div { display: grid; grid-template-columns: 1.8rem 1.5rem 3.8rem 1.75rem; gap: .25rem; font-size: .875rem; }
+    .badge { width: 1.5rem; }
+    .legend { font-size: .7rem; }
+    label { font-size: .8rem; }
+  }
+</style>
