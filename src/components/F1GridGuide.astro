@@ -1,6 +1,6 @@
 ---
 import F1BackLink from "./F1BackLink.astro";
-import F1GuideNav from "./F1GuideNav.astro";
+import ArticleContents from "./ArticleContents.astro";
 interface Props { lang: "en" | "el" }
 const { lang } = Astro.props;
 const t = (en: string, el: string) => lang === "el" ? el : en;
@@ -37,7 +37,7 @@ const stages = [
       <small>{t("Norris missed the front row by 21 thousandths of a second.", "Για 21 χιλιοστά του δευτερολέπτου ο Norris έμεινε εκτός πρώτης σειράς.")}</small>
     </figure>
   </header>
-  <F1GuideNav lang={lang} ids={ids} labels={labels} />
+  <ArticleContents lang={lang} ids={ids} labels={labels} />
   <section id="qualifying">
     <h2>{t("Russell had already gone quicker", "Ο Russell είχε ήδη πάει πιο γρήγορα")}</h2>
     <p>{t("Russell was 0.258 seconds quicker in Q2 than he was on his pole lap. Hamilton also broke 1:12 in Q2. So how did the other Mercedes end up seventh?", "Ο Russell στο Q2 ήταν 258 χιλιοστά πιο γρήγορος απ’ ό,τι στον γύρο της pole. Κάτω από το 1:12 κατέβηκε και ο Hamilton στο Q2. Πώς βρέθηκε λοιπόν η άλλη Mercedes έβδομη;")}</p>
@@ -196,7 +196,7 @@ const stages = [
   h1 { margin: 1rem 0; letter-spacing: -.035em; text-wrap: balance; }
   p { color: var(--muted); line-height: 1.75; }
   p { margin: 1.25rem 0; }
-  section { margin: 2.5rem 0; scroll-margin-top: 5rem; }
+  section { margin: 2.5rem 0; scroll-margin-top: .5rem; }
   @media (min-width: 640px) { header > div p, section > p { text-align: justify; } }
   p strong { color: var(--ink); font-weight: 600; }
   h2, h3 { font-weight: 700; line-height: 1.22; text-wrap: balance; letter-spacing: -.025em; }

@@ -103,6 +103,12 @@ const T = t[lang];
 
       if (quoteRequests.get(widget) !== request) return;
       widget.dataset.currentQuote = JSON.stringify(data);
+      const summary = widget.closest?.('[data-signal-item]')?.querySelector('.signal-preview');
+      if (summary) {
+        summary.querySelector('[data-preview-text]').textContent = '“' + data.quote + '”';
+        summary.querySelector('[data-preview-author]').textContent = data.author;
+        summary.hidden = false;
+      }
 
       const previewEl = widget.querySelector('.quote-preview');
       if (previewEl) previewEl.textContent = `"${data.quote.length > 25 ? `${data.quote.slice(0, 25)}…` : data.quote}"`;
@@ -150,11 +156,13 @@ const T = t[lang];
   document.querySelectorAll('.quote-widget').forEach(widget => {
     const signalItem = widget.closest('[data-signal-item]');
     if (signalItem) {
-      signalItem.addEventListener('playful-signal:open', () => {
+      const initialize = () => {
         if (widget.dataset.initialized === 'true') return;
         widget.dataset.initialized = 'true';
         fetchQuote(widget);
-      });
+      };
+      signalItem.addEventListener('playful-signal:preview', initialize);
+      signalItem.addEventListener('playful-signal:open', initialize);
     } else {
       fetchQuote(widget);
     }

@@ -99,17 +99,17 @@ const shareAlt = ogImageAlt ?? (champions
            dark:bg-slate-900 dark:text-slate-100"
   >
     <a class="skip-main" href="#main-content">{isEl ? "Μετάβαση στο περιεχόμενο" : "Skip to main content"}</a>
-    <header class="relative z-50 border-b border-gray-200 dark:border-gray-800">
+    <header class="sticky top-0 z-50 bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-gray-800">
       <div
-        class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-y-2 px-4 py-2 md:py-4"
+        class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 min-h-15"
       >
-        <a href={homePath} class="whitespace-nowrap font-semibold">Georgios Balaouras</a>
+        <a href={homePath} class="site-name whitespace-nowrap font-semibold" aria-label="Georgios Balaouras"><span>Georgios Balaouras</span><abbr aria-hidden="true">GB</abbr></a>
 
         <button id="nav-toggle" type="button" hidden aria-controls="site-nav" aria-expanded="false"
-          class="min-h-11 rounded-lg border border-gray-300 px-3 text-sm font-medium md:hidden dark:border-gray-700">
-          <span class="menu-open">{isEl ? "Μενού" : "Menu"}</span>
-          <span class="menu-close">{isEl ? "Κλείσιμο" : "Close"}</span>
-          <svg aria-hidden="true" class="ml-1 inline size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path class="menu-open" d="M2 5h16M2 10h16M2 15h16"/><path class="menu-close" d="M4 4l12 12M4 16L16 4"/></svg>
+          class="min-h-11 rounded-lg border border-gray-300 px-3 text-sm font-medium lg:hidden dark:border-gray-700">
+          <span class="menu-open max-sm:sr-only">{isEl ? "Μενού" : "Menu"}</span>
+          <span class="menu-close max-sm:sr-only">{isEl ? "Κλείσιμο" : "Close"}</span>
+          <svg aria-hidden="true" class="sm:ml-1 inline size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path class="menu-open" d="M2 5h16M2 10h16M2 15h16"/><path class="menu-close" d="M4 4l12 12M4 16L16 4"/></svg>
         </button>
         <nav id="site-nav" aria-label={isEl ? "Κύριο μενού" : "Main menu"} class="flex w-full flex-wrap items-center gap-x-4 gap-y-2 text-sm sm:w-auto">
             <a
@@ -154,7 +154,7 @@ const shareAlt = ogImageAlt ?? (champions
             </a>
 
           <!-- Language switcher -->
-          <div class="relative z-50 group hidden md:block">
+          <div class="relative z-50 group hidden lg:block">
             <button
               type="button"
               aria-label={isEl ? "Αλλαγή γλώσσας" : "Change language"}
@@ -194,8 +194,8 @@ const shareAlt = ogImageAlt ?? (champions
             </div>
           </div>
 
-          <div class="nav-settings md:contents">
-          <a class="md:hidden" lang={isEl ? "en" : "el"} hreflang={isEl ? "en" : "el"}
+          <div class="nav-settings lg:contents">
+          <a class="lg:hidden" lang={isEl ? "en" : "el"} hreflang={isEl ? "en" : "el"}
             href={isEl ? (hasTranslation ? enPath : "/projects/") : (hasTranslation ? elPath : "/el/projects/")}>
             <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
               <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>
@@ -212,13 +212,13 @@ const shareAlt = ogImageAlt ?? (champions
                     dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100
                     dark:hover:bg-gray-700"
             >
-            <span class="hidden md:inline" aria-hidden="true">🌓</span>
-            <span class="sr-only max-md:hidden">{isEl ? "Αλλαγή θέματος" : "Switch theme"}</span>
-            <span class="flex items-center gap-2 dark:hidden md:hidden">
+            <span class="hidden lg:inline" aria-hidden="true">🌓</span>
+            <span class="sr-only max-lg:hidden">{isEl ? "Αλλαγή θέματος" : "Switch theme"}</span>
+            <span class="flex items-center gap-2 dark:hidden lg:hidden">
               <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
               {isEl ? "Σκούρο" : "Dark"}
             </span>
-            <span class="hidden items-center gap-2 dark:flex md:dark:hidden">
+            <span class="hidden items-center gap-2 dark:flex lg:dark:hidden">
               <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
               {isEl ? "Φωτεινό" : "Light"}
             </span>
@@ -251,14 +251,11 @@ const shareAlt = ogImageAlt ?? (champions
         if (!menu.contains(event.target as Node) && !nav.contains(event.target as Node)) setMenu(false);
       }
       document.addEventListener("click", dismissOutside);
-      window.addEventListener("scroll", () => {
-        if (main.inert && menu.getBoundingClientRect().bottom <= 0) setMenu(false);
-      }, { passive: true });
       document.addEventListener("focusin", dismissOutside);
       nav.addEventListener("click", event => {
         if ((event.target as Element).closest("a")) setMenu(false);
       });
-      matchMedia("(min-width: 48rem)").addEventListener("change", () => setMenu(false));
+      matchMedia("(min-width: 64rem)").addEventListener("change", () => setMenu(false));
       document.addEventListener("keydown", event => {
         if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
           setMenu(false);

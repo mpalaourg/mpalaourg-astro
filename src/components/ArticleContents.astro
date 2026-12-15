@@ -1,0 +1,145 @@
+---
+interface Props { lang: 'en' | 'el'; ids: string[]; labels: string[]; project?: boolean }
+const { lang, ids, labels, project } = Astro.props;
+const title = project
+  ? (lang === 'el' ? 'Σε αυτό το project' : 'In this project')
+  : (lang === 'el' ? 'Σε αυτό το άρθρο' : 'In this article');
+---
+<div class:list={['article-contents', 'not-prose', { project }]}>
+  <button type="button" hidden aria-expanded="false" aria-controls="section-links">
+    <span class="sr-only">{lang === 'el' ? 'Περιεχόμενα' : 'Contents'}, </span>
+    <small>01</small><span data-current>{labels[0]}</span>
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 6 5 5 5-5"/></svg>
+  </button>
+  <nav id="section-links" aria-label={title}>
+    <strong>{title}</strong>
+    {ids.map((id, i) => <a href={'#' + id}><small>{String(i + 1).padStart(2, '0')}</small><span>{labels[i]}</span></a>)}
+  </nav>
+</div>
+
+<script>
+  const contents = document.querySelector<HTMLElement>('.article-contents')!;
+  const button = contents.querySelector('button')!;
+  const links = Array.from(contents.querySelectorAll('a'));
+  const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+  const main = document.getElementById('main-content')!;
+  const menu = document.getElementById('nav-toggle')!;
+  const wide = matchMedia('(min-width: 76rem)');
+  const setOpen = (open: boolean) => button.setAttribute('aria-expanded', String(open));
+
+  function placeContents() {
+    setOpen(false);
+    button.hidden = wide.matches;
+    contents.classList.toggle('contents-menu', !wide.matches);
+    if (wide.matches) main.prepend(contents);
+    else menu.before(contents);
+  }
+  placeContents();
+  wide.addEventListener('change', placeContents);
+  button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  for (const type of ['click', 'focusin']) {
+    document.addEventListener(type, event => {
+      if (!contents.contains(event.target as Node)) setOpen(false);
+    });
+  }
+  contents.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !wide.matches) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+  contents.querySelector('nav')!.addEventListener('click', event => {
+    if ((event.target as Element).closest('a')) setOpen(false);
+  });
+
+  let active = -1;
+  function updateSection() {
+    const threshold = Math.max(90, innerHeight * .2);
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    let next = atEnd ? sections.length - 1 : 0;
+    sections.forEach((section, index) => {
+      if (section && section.getBoundingClientRect().top <= threshold) next = Math.max(index, next);
+    });
+    if (next === active) return;
+    links[active]?.removeAttribute('aria-current');
+    active = next;
+    const link = links[next];
+    link.setAttribute('aria-current', 'location');
+    button.querySelector('small')!.textContent = link.querySelector('small')!.textContent;
+    button.querySelector('[data-current]')!.textContent = link.querySelector('span')!.textContent;
+    if (wide.matches) {
+      const item = link.getBoundingClientRect(), panel = contents.getBoundingClientRect();
+      if (item.top < panel.top) contents.scrollTop -= panel.top - item.top;
+      if (item.bottom > panel.bottom) contents.scrollTop += item.bottom - panel.bottom;
+    }
+  }
+  updateSection();
+  window.addEventListener('scroll', updateSection, { passive: true });
+  window.addEventListener('resize', updateSection);
+  window.addEventListener('load', updateSection);
+</script>
+
+<style>
+  .article-contents {
+    --accent: #c62828;
+    --muted: #526174;
+    --line: #e2e8f0;
+    --surface: white;
+    line-height: 1.4;
+    text-align: left;
+  }
+  .project { --accent: #c2410c; }
+  :global(.dark) .article-contents { --accent: #f87171; --muted: #b2bfd1; --line: #334155; --surface: #0f172a; }
+  :global(.dark) .project { --accent: #fb923c; }
+  strong { display: block; margin-bottom: 1rem; color: var(--muted); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; }
+  a, button:not([hidden]) { display: flex; align-items: center; gap: .65rem; min-height: 2.75rem; font-size: .875rem; font-weight: 500; }
+  a { border-left: 2px solid var(--line); padding: .5rem .85rem; color: var(--muted); text-decoration: none; }
+  a:hover, a[aria-current] { color: inherit; background: color-mix(in srgb, var(--accent) 5%, transparent); }
+  a[aria-current] { border-color: var(--accent); font-weight: 650; }
+  a:focus-visible { outline-offset: -2px; }
+  small { font-size: .72rem; font-variant-numeric: tabular-nums; }
+  button small, a[aria-current] small { color: var(--accent); font-weight: 700; }
+  :global(main:has(> .article-contents)) {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    max-width: 86rem;
+    margin-inline: auto;
+    padding-left: 1.5rem;
+  }
+  :global(main:has(> .article-contents) > article) { width: 100%; }
+  :global(main) > .article-contents {
+    position: sticky;
+    top: 5.5rem;
+    align-self: start;
+    margin-top: 3.25rem;
+    max-height: calc(100dvh - 7rem);
+    overflow-y: auto;
+  }
+  .contents-menu { position: relative; min-width: 0; }
+  [data-current] { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  button svg { flex-shrink: 0; }
+  button { cursor: pointer; max-width: 100%; padding-inline: .5rem; }
+  button[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .contents-menu button[aria-expanded="false"] + nav { display: none; }
+  .contents-menu nav {
+    position: absolute;
+    top: calc(100% + .5rem);
+    left: 0;
+    width: min(19rem, 100vw - 2rem);
+    padding: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: .875rem;
+    box-shadow: 0 12px 32px #02061730;
+    max-height: calc(100dvh - 5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  @media (64rem <= width < 76rem) {
+    .contents-menu { width: 12rem; }
+  }
+  @media (width < 64rem) {
+    .contents-menu { margin-left: auto; position: static; }
+    .contents-menu nav { left: auto; right: 1rem; top: 100%; }
+  }
+</style>
