@@ -454,10 +454,11 @@ const ordinalSuffix = (number: number) => {
 
   const shell = archive?.querySelector<HTMLElement>(".archive-shell");
 
+  const siteHeader = document.querySelector("body > header")!;
   // Measure the stationary track, so changing the switch shape cannot move its trigger.
   function updateSwitch(animate = false) {
     if (!shell) return;
-    const docked = shell.getBoundingClientRect().top <= 12;
+    const docked = shell.getBoundingClientRect().top <= siteHeader.getBoundingClientRect().bottom + 12;
     if (shell.classList.contains("is-docked") === docked) return;
     const nav = shell.querySelector<HTMLElement>(".championship-switch");
     nav?.getAnimations().forEach(animation => animation.cancel());
@@ -637,11 +638,11 @@ const ordinalSuffix = (number: number) => {
   .switch-track .championship-switch { pointer-events: auto; transform-origin: top left; }
   .is-docked .championship-switch {
     position: sticky;
-    top: 12px;
+    top: calc(3.75rem + 13px);
     width: var(--rail);
     grid-template-columns: 1fr;
     grid-template-rows: repeat(2, minmax(0, 1fr));
-    height: min(21rem, calc(100dvh - 4.5rem));
+    height: min(21rem, calc(100dvh - 5.5rem));
     box-shadow: 0 .4rem 1rem var(--shadow);
   }
   .is-docked .switch-button {

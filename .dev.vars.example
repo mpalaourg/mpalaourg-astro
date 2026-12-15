@@ -1,5 +1,9 @@
 # Reference settings for your existing ignored .env; preserve its existing secrets.
 # .dev.vars is an optional alternative. Use one local secrets file, not both.
+# About page music widget. See README for the local Spotify authorization script.
+# SPOTIFY_CLIENT_ID=
+# SPOTIFY_CLIENT_SECRET=
+# SPOTIFY_REFRESH_TOKEN=
 CHAT_ENVIRONMENT=development
 CHAT_ENABLED=true
 # Optional owner-approved background: configure from ignored local JSON with

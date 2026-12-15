@@ -82,12 +82,18 @@ Use matching slugs across languages and check the [frontmatter schemas](src/cont
 | Setting | Purpose |
 | --- | --- |
 | `DEEPL_API_KEY` | English-to-Greek fact translations |
-| `LASTFM_API_KEY` | Recent music from Last.fm |
+| `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN` | Public listening widget on the About page |
 | `OPENROUTER_API_KEY`, `CHAT_IP_SECRET` | Site guide model access and visitor limits |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Public widget key and server-side verification secret |
 | `PINECONE_API_KEY`, `LANGSMITH_API_KEY` | Retrieval and tracing for the configured environment |
 
 The [translation endpoint](src/pages/api/translate.ts) caches successful translations for 30 days. It accepts up to 400 characters per request and limits uncached traffic to 12 requests per visitor per minute and 12,000 characters globally per UTC day. The fact widget has a fallback when D1 or DeepL is unavailable.
+
+### Spotify authorization
+
+Register `http://127.0.0.1:8888/callback` in the Spotify app. Set the client ID and secret in the ignored `.env`, then run `node --env-file=.env scripts/spotify-authorize.mjs` and approve the read-only request. The script saves the refresh token in that file. Restart the dev server after changing credentials. Set the same three secrets in Cloudflare Pages production before deployment. Repeat authorization and update the production token if Spotify revokes or expires access.
+
+The widget publishes the current or last track, up to three distinct earlier songs and the top artist from roughly four weeks of listening. The Top Tracks and Top Artists tabs show five results over roughly four weeks, six months or one year. D1 caches the music snapshot for 30 seconds and each ranking for six hours. The official Spotify player loads only when a visitor opens it. It uses the visitor’s own browser session and stays on the selected track until closed. Access tokens stay in worker memory.
 
 ## AI site guide
 

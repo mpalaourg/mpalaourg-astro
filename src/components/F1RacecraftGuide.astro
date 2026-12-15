@@ -1,6 +1,6 @@
 ---
 import F1BackLink from "./F1BackLink.astro";
-import F1GuideNav from "./F1GuideNav.astro";
+import ArticleContents from "./ArticleContents.astro";
 import F1Undercut from "./F1Undercut.astro";
 interface Props { lang?: "en" | "el" }
 const { lang = "en" } = Astro.props;
@@ -224,7 +224,7 @@ const navIds = ["weekend", "tyres", "flags", "corner", "strategy", "new-2026"];
     <F1Undercut lang={lang} />
   </header>
 
-  <F1GuideNav lang={lang} ids={navIds} labels={copy.nav} />
+  <ArticleContents lang={lang} ids={navIds} labels={copy.nav} />
 
   <div class="guide-body">
     <section id="weekend" class="guide-section">
@@ -351,7 +351,7 @@ const navIds = ["weekend", "tyres", "flags", "corner", "strategy", "new-2026"];
   a:hover { text-decoration: underline; }
   h1 { margin: 1rem 0; letter-spacing: -.035em; text-wrap: balance; }
   .hero-lead { color: var(--muted); line-height: 1.7; margin-bottom: 1rem; font-size: 1.08rem; }
-  .guide-section { margin: 2.5rem 0 4rem; scroll-margin-top: 5rem; }
+  .guide-section { margin: 2.5rem 0 4rem; scroll-margin-top: .5rem; }
   .section-head { margin-bottom: 1.35rem; }
   h2 { font-size: clamp(1.55rem, 3vw, 1.9rem); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
   .section-head p { max-width: 76ch; margin-top: .6rem; color: var(--muted); line-height: 1.7; }

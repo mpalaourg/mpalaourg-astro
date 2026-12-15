@@ -1,7 +1,7 @@
 ---
 import F1DistanceCalculator from "./F1DistanceCalculator.astro";
 import { grandPrixPoints as full } from "../utils/f1/points";
-import F1GuideNav from "./F1GuideNav.astro";
+import ArticleContents from "./ArticleContents.astro";
 interface Props { lang: "en" | "el" }
 const { lang } = Astro.props;
 const el = lang === "el";
@@ -51,7 +51,7 @@ const sporting = "https://www.fia.com/system/files/documents/fia_2026_f1_regulat
     </figure>
   </header>
 
-  <F1GuideNav lang={lang} ids={ids} labels={labels} />
+  <ArticleContents lang={lang} ids={ids} labels={labels} />
   <section id="history">
     <h2>{t("How Prost lost 18 points", "Πώς έχασε ο Prost 18 βαθμούς")}</h2>
     <p>{t("By the time the teams arrived in Australia, Prost already had six wins and more second places than he could use. Only his best eleven results counted. To make room for the win in Adelaide he had to drop a second place. Senna’s six points replaced the three he had earned for fourth in Spain.", "Όταν οι ομάδες έφτασαν στην Αυστραλία, ο Prost είχε ήδη έξι νίκες και επτά δεύτερες θέσεις. Στη βαθμολογία μετρούσαν τα έντεκα καλύτερα αποτελέσματα κάθε οδηγού. Για να χωρέσει η νίκη στην Adelaide, ο Γάλλος έπρεπε να διαγράψει μια δεύτερη θέση. Το εξάρι του Senna πήρε τη θέση των τριών βαθμών που είχε κερδίσει με την τέταρτη θέση στην Ισπανία.")}</p>
@@ -243,7 +243,7 @@ const sporting = "https://www.fia.com/system/files/documents/fia_2026_f1_regulat
   h1 { margin: 1rem 0; letter-spacing: -.035em; text-wrap: balance; }
   p, dd { color: var(--muted); line-height: 1.75; }
   p { margin: 1.25rem 0; }
-  section { margin: 2.5rem 0; scroll-margin-top: 5rem; }
+  section { margin: 2.5rem 0; scroll-margin-top: .5rem; }
   @media (min-width: 640px) { header > div p, section > p { text-align: justify; } }
   p strong { color: var(--ink); font-weight: 600; }
   h2, h3 { font-weight: 700; line-height: 1.22; text-wrap: balance; letter-spacing: -.025em; }

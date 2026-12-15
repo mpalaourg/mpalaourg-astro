@@ -23,7 +23,7 @@ const copy = {
       music: {
         eyebrow: "Recent Tracks",
         title: "Music I keep looping.",
-        meta: "Last.fm",
+        meta: "Spotify",
         arrow: "↗",
       },
       fact: {
@@ -58,7 +58,7 @@ const copy = {
       music: {
         eyebrow: "Πρόσφατα κομμάτια",
         title: "Η μουσική που επιστρέφει ξανά.",
-        meta: "Last.fm",
+        meta: "Spotify",
         arrow: "↗",
       },
       fact: {
@@ -108,6 +108,17 @@ const sectionClass = lang === "en" ? "playful-signals--en" : "playful-signals--e
         >
           <p class="signal-summary__eyebrow">{T.cards.music.eyebrow}</p>
           <h3 class="signal-summary__title">{T.cards.music.title}</h3>
+          <span class="signal-preview listening-preview" hidden>
+            <img hidden width="48" height="48" alt="" />
+            <span class="min-w-0">
+              <span class="flex items-center gap-2 text-xs font-semibold text-green-700 dark:text-green-400">
+                <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span data-preview-status></span>
+              </span>
+              <span data-preview-title class="block truncate text-sm font-semibold"></span>
+              <span data-preview-artist class="block truncate text-xs text-slate-600 dark:text-slate-300"></span>
+            </span>
+          </span>
           <div class="signal-summary__meta">
             <span>{T.cards.music.meta}</span>
             <span class="signal-summary__direction" aria-hidden="true">{T.cards.music.arrow}</span>
@@ -119,7 +130,7 @@ const sectionClass = lang === "en" ? "playful-signals--en" : "playful-signals--e
             <span aria-hidden="true">×</span>
           </button>
           <div class="signal-detail__body">
-            <MusicWidget lang={lang} username="mpalaurg" variant="contained" />
+            <MusicWidget lang={lang} variant="contained" />
           </div>
         </div>
       </div>
@@ -136,6 +147,14 @@ const sectionClass = lang === "en" ? "playful-signals--en" : "playful-signals--e
         >
           <p class="signal-summary__eyebrow">{T.cards.fact.eyebrow}</p>
           <h3 class="signal-summary__title">{T.cards.fact.title}</h3>
+          <span class="signal-preview" hidden>
+            <span class="preview-symbol" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6m-5 3h4M8 15c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7M12 15v-4m-2-2 2 2 2-2" /></svg>
+            </span>
+            <span class="min-w-0">
+              <span data-preview-text></span>
+            </span>
+          </span>
           <div class="signal-summary__meta">
             <span>{T.cards.fact.meta}</span>
             <span class="signal-summary__direction" aria-hidden="true">{T.cards.fact.arrow}</span>
@@ -164,6 +183,14 @@ const sectionClass = lang === "en" ? "playful-signals--en" : "playful-signals--e
         >
           <p class="signal-summary__eyebrow">{T.cards.quote.eyebrow}</p>
           <h3 class="signal-summary__title">{T.cards.quote.title}</h3>
+          <span class="signal-preview" hidden>
+            <span class="preview-symbol" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h3l5-4v12l-5-4H4zM16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" /></svg>
+            </span>
+            <span class="min-w-0">
+              <span data-preview-text></span><span data-preview-author class="block truncate text-xs mt-1 font-semibold"></span>
+            </span>
+          </span>
           <div class="signal-summary__meta">
             <span>{T.cards.quote.meta}</span>
             <span class="signal-summary__direction" aria-hidden="true">{T.cards.quote.arrow}</span>
@@ -192,6 +219,14 @@ const sectionClass = lang === "en" ? "playful-signals--en" : "playful-signals--e
         >
           <p class="signal-summary__eyebrow">{T.cards.joke.eyebrow}</p>
           <h3 class="signal-summary__title">{T.cards.joke.title}</h3>
+          <span lang="en" class="signal-preview" hidden>
+            <span class="preview-symbol" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM8 9l3 3-3 3m5 0h3" /></svg>
+            </span>
+            <span class="min-w-0">
+              <span data-preview-text></span>
+            </span>
+          </span>
           <div class="signal-summary__meta">
             <span>{T.cards.joke.meta}</span>
             <span class="signal-summary__direction" aria-hidden="true">{T.cards.joke.arrow}</span>
@@ -226,6 +261,53 @@ const sectionClass = lang === "en" ? "playful-signals--en" : "playful-signals--e
 
   .playful-signal-grid .signal-item {
     min-width: 0;
+  }
+
+  .signal-preview:not([hidden]) {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    flex: 1;
+    align-items: center;
+    gap: .85rem;
+    min-width: 0;
+    min-height: 4.25rem;
+    margin-inline: auto;
+    width: min(19rem, 100%);
+    text-align: left;
+    line-height: 1.45;
+    font-size: .9rem;
+    color: #334155;
+  }
+  .signal-preview > :last-child { grid-column: 2; }
+  .dark .signal-preview { color: #e2e8f0; }
+  .preview-symbol {
+    display: grid;
+    place-items: center;
+    height: 3rem;
+    border-radius: 1rem;
+    background: rgb(var(--signal-accent-rgb) / .12);
+    color: color-mix(in srgb, rgb(var(--signal-accent-rgb)) 65%, #0f172a);
+  }
+  .dark .preview-symbol { color: rgb(var(--signal-accent-rgb)); }
+  [data-preview-text] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  [data-preview-author] { color: #64748b; }
+  .dark [data-preview-author] { color: #94a3b8; }
+  .listening-preview img { width: 3rem; height: 3rem; }
+  .music-bars:not(.hidden) { display: inline-flex; height: .85rem; gap: 2px; align-items: end; vertical-align: middle; }
+  .music-bars i { width: 3px; height: 100%; background: currentColor; border-radius: 2px; transform-origin: bottom; animation: music-level .65s ease-in-out infinite alternate; }
+  .music-bars i:nth-child(2) { animation-delay: -.55s; animation-duration: .47s; }
+  .music-bars i:nth-child(3) { animation-delay: -.25s; animation-duration: .78s; }
+  .music-bars i:nth-child(4) { animation-delay: -.4s; animation-duration: .54s; }
+  @keyframes music-level { from { transform: scaleY(.22); } to { transform: scaleY(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .music-bars i { animation: none; }
+    .music-bars i:nth-child(odd) { height: 50%; }
   }
 
   .playful-signal-grid .signal-item--music {
@@ -322,6 +404,13 @@ const sectionClass = lang === "en" ? "playful-signals--en" : "playful-signals--e
     }
   }
 
+  @media (max-width: 860px) {
+    .playful-signal-grid .signal-summary { padding: 1.25rem; gap: .75rem; }
+    .playful-signal-grid .signal-summary :is(.signal-summary__eyebrow, .signal-summary__meta) {
+      letter-spacing: .12em;
+    }
+  }
+
   .playful-signal-grid .signal-summary:hover {
     transform: translateY(-2px);
   }
@@ -344,8 +433,8 @@ const sectionClass = lang === "en" ? "playful-signals--en" : "playful-signals--e
   .playful-signal-grid .signal-summary__title {
     margin: 0;
     max-width: none;
-    font-size: clamp(1.8rem, 2.15vw, 2.65rem);
-    line-height: 0.98;
+    font-size: clamp(1.3rem, 2.15vw, 1.65rem);
+    line-height: 1.12;
     letter-spacing: -0.04em;
     color: rgb(15 23 42);
   }
@@ -454,8 +543,7 @@ const sectionClass = lang === "en" ? "playful-signals--en" : "playful-signals--e
     box-shadow: none;
   }
 
-  .playful-signal-grid .signal-detail__body .music-current,
-  .playful-signal-grid .signal-detail__body .joke-image {
+  .playful-signal-grid .signal-detail__body .music-current {
     overflow: hidden;
   }
 
@@ -491,7 +579,19 @@ const sectionClass = lang === "en" ? "playful-signals--en" : "playful-signals--e
       if (grid.dataset.initialized === 'true') return;
       grid.dataset.initialized = 'true';
 
+      const previews = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          previews.unobserve(entry.target);
+          entry.target.dispatchEvent(new Event('playful-signal:preview'));
+        }
+      }) : null;
+
       grid.querySelectorAll('[data-signal-item]').forEach((item) => {
+        if (item.querySelector('[data-preview-text]')) {
+          if (previews) previews.observe(item);
+          else item.dispatchEvent(new Event('playful-signal:preview'));
+        }
         const toggle = item.querySelector('[data-signal-toggle]');
         const closeButton = item.querySelector('[data-signal-close]');
         const detail = item.querySelector('.signal-detail');
@@ -503,7 +603,7 @@ const sectionClass = lang === "en" ? "playful-signals--en" : "playful-signals--e
           if (detail && 'inert' in detail) {
             detail.inert = !isOpen;
           }
-          if (isOpen) item.dispatchEvent(new Event('playful-signal:open'));
+          item.dispatchEvent(new Event(isOpen ? 'playful-signal:open' : 'playful-signal:close'));
         };
 
         toggle?.addEventListener('click', () => {

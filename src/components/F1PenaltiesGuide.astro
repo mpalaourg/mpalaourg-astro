@@ -1,5 +1,5 @@
 ---
-import F1GuideNav from "./F1GuideNav.astro";
+import ArticleContents from "./ArticleContents.astro";
 import { grandPrixPoints } from "../utils/f1/points";
 import grids from "../utils/f1/2026-grids.json";
 
@@ -68,7 +68,7 @@ const decisions = [0, 5000].map(penalty => {
     </figure>
   </header>
 
-  <F1GuideNav lang={lang} ids={ids} labels={labels} />
+  <ArticleContents lang={lang} ids={ids} labels={labels} />
 
   <section id="turn-six">
     <h2>{t("Russell had to pass him twice", "Ο Russell χρειάστηκε να τον περάσει δύο φορές")}</h2>
@@ -197,7 +197,7 @@ const decisions = [0, 5000].map(penalty => {
   p { color: var(--muted); line-height: 1.75; margin: 1.25rem 0; }
   p strong, td strong { color: var(--ink); }
   @media (min-width: 640px) { header > div p, section > p { text-align: justify; } }
-  section { margin: 2.5rem 0; scroll-margin-top: 5rem; }
+  section { margin: 2.5rem 0; scroll-margin-top: .5rem; }
   h2, h3 { font-weight: 700; line-height: 1.22; text-wrap: balance; letter-spacing: -.025em; }
   h2 { font-size: 1.5rem; }
   h3 { font-size: 1.25rem; margin: 1.6rem 0 .75rem; }

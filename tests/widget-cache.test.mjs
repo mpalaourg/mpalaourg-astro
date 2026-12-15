@@ -11,7 +11,7 @@ async function load(path) {
 }
 const { Cache, maybeCleanupExpired } = await load('src/utils/cache.ts');
 const routes = {};
-for (const name of ['music','nasa','citations','facts/general','facts/onthisday','facts/sports','f1/standings','f1/session','f1/schedule']) {
+for (const name of ['music','joke','nasa','citations','facts/general','facts/onthisday','facts/sports','f1/standings','f1/session','f1/schedule']) {
   routes[name] = (await load('src/pages/api/'+name+'.ts')).GET;
 }
 
@@ -39,7 +39,7 @@ beforeEach(t => {
 afterEach(()=>{globalThis.fetch=fetchOriginal;sql.close();});
 function request(route, params='') {
   const url = new URL('https://example.test/api/'+route+'?'+params);
-  return routes[route]({url,request:new Request(url),locals:{runtime:{env:{DB:db,LASTFM_API_KEY:'test'}}}});
+  return routes[route]({url,request:new Request(url),locals:{runtime:{env:{DB:db,SPOTIFY_CLIENT_ID:'test',SPOTIFY_CLIENT_SECRET:'secret',SPOTIFY_REFRESH_TOKEN:'private'}}}});
 }
 function seed(key,data,expiresIn) {
   sql.prepare('INSERT INTO cache(key,data,expires_at) VALUES(?,?,?)').run(key,JSON.stringify(data),Date.now()+expiresIn);
@@ -70,15 +70,105 @@ test('a stale astronomy image is temporary and cannot mask provider recovery',as
   assert.equal((await response.json()).title,card.title);
   assert.match(response.headers.get('cache-control')||'',/no-store/);
 });
+test('joke preview and punchline are plain text from the same card',async()=>{
+  globalThis.fetch=async()=>new Response(`<svg onload="bad()"><script>bad()</script><foreignObject>
+    <p class="question"><b>Q.</b> Why use <code>break</code>?</p>
+    <p class="answer"><b>A.</b> To leave the loop.</p></foreignObject></svg>`);
+  const result=await request('joke');
+  assert.deepEqual(await result.json(),{question:'Why use break?',answer:'To leave the loop.'});
+});
 test('a fresh music cache hit does not start a second browser TTL',async()=>{
-  seed('lastfm:mpalaurg',{tracks:[{track:'Sample'}]},5000);
+  seed('spotify:music:v2',{tracks:[{track:'Sample'}]},5000);
   const response=await request('music');
   assert.match(response.headers.get('cache-control')||'',/no-store|max-age=0\b/);
 });
-test('a Last.fm error in an HTTP 200 response cannot poison the recent tracks cache',async()=>{
-  globalThis.fetch=async()=>Response.json({error:11,message:'Service unavailable'});
-  await request('music');
-  assert.equal(await new Cache(db).get('lastfm:mpalaurg'),null);
+const song = {type:'track',id:'abc',name:'Sample',artists:[{name:'Artist'}],duration_ms:120000,album:{images:[]}};
+function mockSpotify(playback, history, top = {items:[]}) {
+  globalThis.fetch = async url => {
+    if (url.endsWith('/api/token')) return Response.json({access_token:'bearer-private',expires_in:3600});
+    if (url.includes('/top/artists')) return top instanceof Response ? top : Response.json(top);
+    if (url.includes('/recently-played')) return Response.json(history);
+    if (url.endsWith('/currently-playing')) return playback ? Response.json(playback) : new Response(null,{status:204});
+    throw new Error('Unexpected request');
+  };
+}
+test('Spotify errors in a successful HTTP response cannot poison the music cache',async()=>{
+  mockSpotify(null,{error:{status:500}});
+  assert.equal((await request('music')).status,503);
+  assert.equal(await new Cache(db).get('spotify:music:v2'),null);
+});
+test('Spotify exposes only public music fields and reuses a fresh snapshot',async()=>{
+  mockSpotify({item:song,is_playing:true,progress_ms:17000,device:{name:'private'}},
+    {items:[{track:song,played_at:'2026-01-01T10:00:00Z'},{track:{...song,is_local:true},played_at:'yesterday'}]},
+    {items:[{name:'Artist',id:'artist-id'}]});
+  const data=await (await request('music')).json();
+  assert.deepEqual(data.tracks.map(t=>t.isPlaying),[true]);
+  assert.equal(data.progressMs,17000);
+  assert.equal(data.tracks[0].url,'https://open.spotify.com/track/abc');
+  assert.equal(data.topArtist.name,'Artist');
+  assert.doesNotMatch(JSON.stringify(data),/private|secret/);
+  globalThis.fetch=async()=>{throw new Error('Offline')};
+  assert.deepEqual(await (await request('music')).json(),data);
+});
+test('Spotify keeps three distinct recent songs in playback order, excluding the featured song',async()=>{
+  const items = ['Sample','First','First','Second','Sample','Third','Fourth'].map((name,index)=>({
+    track:{...song,id:String(index),name},played_at:new Date(100000-index*1000).toISOString(),
+  }));
+  mockSpotify({item:song,is_playing:true,progress_ms:3000},{items});
+  const data=await (await request('music')).json();
+  assert.deepEqual(data.tracks.map(t=>t.track),['Sample','First','Second','Third']);
+  assert.equal(data.tracks[1].playedAt,items[1].played_at);
+});
+test('idle playback and an unavailable top artist still show the last track',async()=>{
+  mockSpotify(null,{items:[{track:song,played_at:'2026-01-01T10:00:00Z'}]},new Response(null,{status:429}));
+  const data=await (await request('music')).json();
+  assert.equal(data.tracks[0].isPlaying,false);
+  assert.equal(data.progressMs,null);
+  assert.equal(data.topArtist,null);
+});
+test('Spotify rankings allow only fixed read-only queries and cache each period separately',async()=>{
+  const paths=[];
+  globalThis.fetch=async (url,options)=>{
+    if(url.endsWith('/api/token'))return Response.json({access_token:'test',expires_in:3600});
+    assert.equal(options.method??'GET','GET');
+    paths.push(url);
+    return Response.json({items:[{...song,private:'hidden'}]});
+  };
+  for(const params of ['top=player/play','top=tracks&period=other','top=artists%26limit=50']){
+    assert.equal((await request('music',params)).status,400);
+  }
+  for(const period of ['short_term','medium_term','long_term']){
+    const params='top=tracks&period='+period;
+    const data=await (await request('music',params)).json();
+    assert.equal(data.items[0].name,'Sample');
+    assert.equal(data.items[0].private,undefined);
+    assert.deepEqual(await (await request('music',params+'&extra=1')).json(),data);
+  }
+  assert.deepEqual(paths,['short_term','medium_term','long_term'].map(p=>
+    'https://api.spotify.com/v1/me/top/tracks?time_range='+p+'&limit=5'));
+});
+test('Spotify rate limits pause uncached requests across all tabs',async()=>{
+  let calls=0;
+  globalThis.fetch=async url=>{
+    if(url.endsWith('/api/token'))return Response.json({access_token:'test',expires_in:3600});
+    calls++;
+    return new Response(null,{status:429,headers:{'Retry-After':'120'}});
+  };
+  for(const params of ['top=artists','top=tracks','']){
+    assert.equal((await request('music',params)).status,503);
+  }
+  assert.equal(calls,1);
+});
+test('concurrent visitors share the same Spotify ranking refresh',async()=>{
+  let calls=0;
+  globalThis.fetch=async url=>{
+    if(url.endsWith('/api/token'))return Response.json({access_token:'test',expires_in:3600});
+    calls++;
+    return Response.json({items:[{id:'one',name:'Artist'}]});
+  };
+  const responses=await Promise.all([request('music','top=artists'),request('music','top=artists')]);
+  assert.deepEqual(responses.map(r=>r.status),[200,200]);
+  assert.equal(calls,1);
 });
 test('fact cache hits and provider failures cannot be replayed by a browser',async()=>{
   seed('facts:general',{fact:'Cached'},5000);

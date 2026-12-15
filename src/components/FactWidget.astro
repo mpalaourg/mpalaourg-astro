@@ -32,6 +32,7 @@ const t = {
 } as const;
 
 const T = t[lang];
+const categories = [['general', T.general], ['otd', T.onThisDay], ['sports', T.sports]];
 ---
 
 <div class="fact-widget group relative" data-lang={lang} data-category="general" data-variant={variant} data-reveal-answer={T.revealAnswer} data-hide-answer={T.hideAnswer}>
@@ -53,16 +54,11 @@ const T = t[lang];
           </button>
         </div>
 
-        <div class="flex gap-2 mb-3">
-          <button class="fact-category-general flex-1 py-1.5 px-2 text-xs font-medium rounded-lg bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-700 transition-colors active-category">
-            {T.general}
-          </button>
-          <button class="fact-category-otd flex-1 py-1.5 px-2 text-xs font-medium rounded-lg bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400 border border-gray-200 dark:border-slate-600 transition-colors">
-            {T.onThisDay}
-          </button>
-          <button class="fact-category-sports flex-1 py-1.5 px-2 text-xs font-medium rounded-lg bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400 border border-gray-200 dark:border-slate-600 transition-colors">
-            {T.sports}
-          </button>
+        <div class="widget-tabs" role="group" aria-label={lang === 'el' ? 'Κατηγορία' : 'Fact category'}>
+          {categories.map(([key, label]) => (
+            <button type="button" class={`fact-category-${key}`} data-fact-category={key}
+              aria-pressed={key === 'general' ? 'true' : 'false'}>{label}</button>
+          ))}
         </div>
 
         <div class="fact-content text-sm text-gray-700 dark:text-slate-300 leading-relaxed min-h-[60px]">
@@ -75,23 +71,18 @@ const T = t[lang];
     </>
   ) : (
     <div class="h-full rounded-3xl border border-gray-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-      <div class="flex items-center justify-between gap-3 mb-4">
-        <div class="text-xs font-semibold uppercase tracking-[0.18em] text-yellow-600 dark:text-yellow-400">{T.title}</div>
+      <div class="flex items-center justify-between gap-2">
+        <div class="text-xs font-semibold uppercase tracking-[0.14em] text-yellow-600 dark:text-yellow-400">{T.title}</div>
         <button class="fact-refresh text-sm font-medium text-yellow-700 dark:text-yellow-400 hover:underline">
           {T.newFact}
         </button>
       </div>
 
-      <div class="flex flex-wrap gap-2 mb-4">
-        <button class="fact-category-general px-3 py-1.5 text-xs font-medium rounded-full bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-700 transition-colors active-category">
-          {T.general}
-        </button>
-        <button class="fact-category-otd px-3 py-1.5 text-xs font-medium rounded-full bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400 border border-gray-200 dark:border-slate-600 transition-colors">
-          {T.onThisDay}
-        </button>
-        <button class="fact-category-sports px-3 py-1.5 text-xs font-medium rounded-full bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400 border border-gray-200 dark:border-slate-600 transition-colors">
-          {T.sports}
-        </button>
+      <div class="widget-tabs" role="group" aria-label={lang === 'el' ? 'Κατηγορία' : 'Fact category'}>
+        {categories.map(([key, label]) => (
+          <button type="button" class={`fact-category-${key}`} data-fact-category={key}
+            aria-pressed={key === 'general' ? 'true' : 'false'}>{label}</button>
+        ))}
       </div>
 
       <div class="fact-preview hidden">{lang === "el" ? "Φόρτωση..." : "Loading..."}</div>
@@ -108,10 +99,6 @@ const T = t[lang];
 <style>
   .fact-widget {
     position: relative;
-  }
-  .active-category {
-    ring-width: 2px;
-    ring-color: rgb(234 179 8);
   }
 </style>
 
@@ -219,6 +206,7 @@ const T = t[lang];
           if (aTranslation.success) answer = aTranslation.text;
         }
 
+        factText = question;
         if (previewEl) previewEl.textContent = `${lang === 'el' ? 'Ερώτηση' : 'Question'}: ${question.substring(0, 30)}...`;
         if (contentEl) {
           const questionLabel = document.createElement('strong');
@@ -261,6 +249,11 @@ const T = t[lang];
         if (contentEl) contentEl.textContent = factText;
       }
 
+      const summary = widget.closest?.('[data-signal-item]')?.querySelector('.signal-preview');
+      if (summary) {
+        summary.querySelector('[data-preview-text]').textContent = factText;
+        summary.hidden = !factText;
+      }
       const sourceEl = widget.querySelector('.fact-source');
       if (sourceEl) {
         const sourceUrl = safeHttpUrl(data.sourceUrl);
@@ -304,55 +297,37 @@ const T = t[lang];
     }
   }
 
-  function updateCategoryButtons(widget, category) {
-    const generalBtn = widget.querySelector('.fact-category-general');
-    const otdBtn = widget.querySelector('.fact-category-otd');
-    const sportsBtn = widget.querySelector('.fact-category-sports');
-    [generalBtn, otdBtn, sportsBtn].forEach(btn => {
-      btn?.classList.remove('bg-yellow-100', 'dark:bg-yellow-900/30', 'text-yellow-700', 'dark:text-yellow-300', 'border-yellow-200', 'dark:border-yellow-700');
-      btn?.classList.add('bg-gray-100', 'dark:bg-slate-700', 'text-gray-600', 'dark:text-slate-400', 'border-gray-200', 'dark:border-slate-600');
-    });
-
-    const activeBtn = category === 'general' ? generalBtn : category === 'otd' ? otdBtn : sportsBtn;
-    activeBtn?.classList.remove('bg-gray-100', 'dark:bg-slate-700', 'text-gray-600', 'dark:text-slate-400', 'border-gray-200', 'dark:border-slate-600');
-    activeBtn?.classList.add('bg-yellow-100', 'dark:bg-yellow-900/30', 'text-yellow-700', 'dark:text-yellow-300', 'border-yellow-200', 'dark:border-yellow-700');
-  }
-
   document.querySelectorAll('.fact-widget').forEach(widget => {
     const signalItem = widget.closest('[data-signal-item]');
     if (signalItem) {
-      signalItem.addEventListener('playful-signal:open', () => {
+      const initialize = () => {
         if (widget.dataset.initialized === 'true') return;
         widget.dataset.initialized = 'true';
         fetchFact(widget, 'general');
-      });
+      };
+      signalItem.addEventListener('playful-signal:preview', initialize);
+      signalItem.addEventListener('playful-signal:open', initialize);
     } else {
       fetchFact(widget, 'general');
     }
 
-    const generalBtn = widget.querySelector('.fact-category-general');
-    const otdBtn = widget.querySelector('.fact-category-otd');
-    const sportsBtn = widget.querySelector('.fact-category-sports');
-
-    generalBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      widget.dataset.category = 'general';
-      updateCategoryButtons(widget, 'general');
-      fetchFact(widget, 'general');
-    });
-
-    otdBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      widget.dataset.category = 'otd';
-      updateCategoryButtons(widget, 'otd');
-      fetchFact(widget, 'otd');
-    });
-
-    sportsBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      widget.dataset.category = 'sports';
-      updateCategoryButtons(widget, 'sports');
-      fetchFact(widget, 'sports');
+    const buttons = [...widget.querySelectorAll('[data-fact-category]')];
+    buttons.forEach((button, index) => {
+      button.addEventListener('click', event => {
+        event.stopPropagation();
+        const category = button.dataset.factCategory;
+        widget.dataset.category = category;
+        buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        fetchFact(widget, category);
+      });
+      button.addEventListener('keydown', event => {
+        const next = { ArrowRight: (index + 1) % buttons.length, ArrowLeft: (index + buttons.length - 1) % buttons.length,
+          Home: 0, End: buttons.length - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        buttons[next].focus();
+        buttons[next].click();
+      });
     });
 
     const refreshBtn = widget.querySelector('.fact-refresh');
