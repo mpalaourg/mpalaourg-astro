@@ -26,6 +26,7 @@ const covers = [
   ['racecraft', ['Racecraft'], ['Διαβάζοντας', 'τον αγώνα']],
   ['champions', ['Hall of', 'champions'], ['Αίθουσα', 'πρωταθλητών']],
   ['', ['Formula 1'], ['Formula 1']],
+  ['compare', ['Compare', 'seasons'], ['Σύγκριση', 'σεζόν']],
   ['articles', ['Race', 'stories'], ['Ιστορίες', 'αγώνων']],
 ];
 const seasons = (await readdir('public/formula')).filter(name => /^\d{4}-season$/.test(name)).sort();
@@ -118,7 +119,7 @@ async function render(slug, headlines, panel, el) {
 
 // Both languages share the original, text-free guide illustrations.
 for (const [panel, [slug]] of covers.entries()) {
-  if (!slug || slug === 'articles') continue;
+  if (panel >= 6 || !slug) continue;
   const directory = 'public/formula/' + slug;
   await mkdir(directory, { recursive: true });
   await sharp(sheet)

@@ -1670,6 +1670,17 @@ const T = t[lang];
     loadCalendar(DEFAULT_SEASON);
     const scheduleTask = refreshCalendar();
 
+    const anchor = document.getElementById("f1-rounds")!.parentElement;
+    if (anchor && typeof IntersectionObserver !== "undefined") {
+      await new Promise<void>(resolve => {
+        const observer = new IntersectionObserver(entries => {
+          if (!entries.some(entry => entry.isIntersecting)) return;
+          observer.disconnect();
+          resolve();
+        }, { rootMargin: "300px" });
+        observer.observe(anchor);
+      });
+    }
     const standingsTask = Promise.all([
       fetchStandings("drivers"),
       fetchStandings("constructors"),

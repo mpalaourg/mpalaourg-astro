@@ -1,0 +1,51 @@
+path	en	el	referenceEN	referenceEL
+projects/bashic-shell	Which language implements Bash-ic Shell?	Σε ποια γλώσσα γράφτηκε το Bash-ic Shell;	C	C
+projects/bashic-shell	How can Bash-ic Shell run commands in bulk?	Πώς εκτελεί πολλές εντολές μαζί το Bash-ic Shell;	batch	μαζική
+projects/bashic-shell	What shell feature sends output to a file?	Ποια λειτουργία του Unix shell στέλνει την έξοδο σε αρχείο;	redirection	ανακατεύθυνση
+projects/from-workflows-to-agents	Where was the From Workflows to Agents workshop held?	Σε ποια εκδήλωση έγινε το workshop From Workflows to Agents;	TechSaloniki	TechSaloniki
+projects/from-workflows-to-agents	What does the workshop compare with LLM workflows?	Τι συγκρίνει το workshop με τις ροές εργασίας LLM;	agents	agents
+projects/from-workflows-to-agents	When did the TechSaloniki X workshop take place?	Ποια χρονιά έγινε το workshop στο TechSaloniki X;	2026	2026
+projects/image-segmentation	Which cuts does the image segmentation project evaluate?	Ποια μέθοδο cuts εξετάζει η τμηματοποίηση εικόνων;	normalized cuts	normalized cuts
+projects/image-segmentation	What clustering method is compared with normalized cuts?	Ποια μέθοδος ομαδοποίησης συγκρίνεται με τα normalized cuts;	spectral	φασματικής
+projects/image-segmentation	When was the image segmentation project published?	Ποια χρονιά δημοσιεύτηκε το έργο για την τμηματοποίηση εικόνων;	2019	2019
+projects/JPEG	Which transform does the JPEG encoder use?	Ποιον μετασχηματισμό χρησιμοποιεί ο κωδικοποιητής JPEG;	DCT	DCT
+projects/JPEG	What coding stage follows quantization in JPEG?	Ποιο είδος κωδικοποίησης ακολουθεί τον κβαντισμό στο JPEG;	entropy	εντροπική
+projects/JPEG	What reverses the JPEG encoder’s work?	Ποιο τμήμα του έργου JPEG αναλαμβάνει την αποκωδικοποίηση;	decoder	αποκωδικοποιητή
+projects/optimization-algorithms	Which language runs the optimization algorithms?	Σε ποια γλώσσα υλοποιήθηκαν οι αλγόριθμοι βελτιστοποίησης;	MATLAB	MATLAB
+projects/optimization-algorithms	What kind of optimization searches beyond local solutions?	Ποια μορφή βελτιστοποίησης αναζητά λύσεις πέρα από τα τοπικά ακρότατα;	global	καθολικής
+projects/optimization-algorithms	When was the MATLAB optimization project published?	Ποια χρονιά δημοσιεύτηκε το έργο βελτιστοποίησης σε MATLAB;	2018	2018
+projects/pi-messenger	Which board runs Pi Messenger?	Σε ποια πλακέτα τρέχει το Pi Messenger;	Raspberry Pi Zero	Raspberry Pi Zero
+projects/pi-messenger	How often do Pi Messenger devices communicate to save power?	Πώς επικοινωνούν οι συσκευές του Pi Messenger για εξοικονόμηση ενέργειας;	periodic	περιοδική
+projects/pi-messenger	What year is the Raspberry Pi messenger project from?	Ποια χρονιά έγινε το έργο ανταλλαγής μηνυμάτων με Raspberry Pi;	2019	2019
+projects/thesis	Which mobile platform did the thesis app target?	Για ποια πλατφόρμα γράφτηκε η εφαρμογή της διπλωματικής;	Android	Android
+projects/thesis	What does the phone prediction thesis model?	Τι προβλέπουν τα μοντέλα της διπλωματικής για κινητά;	battery drain	κατανάλωσης ενέργειας
+projects/thesis	When was the phone energy thesis published?	Ποια χρονιά δημοσιεύτηκε η διπλωματική για την ενέργεια των κινητών;	2020	2020
+publications/icmr2022	What type of attention appears in the ICMR2022 title?	Ποιο είδος προσοχής αναφέρει ο αγγλικός τίτλος του ICMR2022;	concentrated	concentrated
+publications/icmr2022	Which frame property accompanies uniqueness in the ICMR paper?	Ποια ιδιότητα των καρέ συνοδεύει τη μοναδικότητα στον αγγλικό τίτλο του ICMR;	diversity	diversity
+publications/ism2021	Which encoding does the ISM2021 video paper use?	Ποια κωδικοποίηση αναφέρει ο αγγλικός τίτλος του ISM2021;	positional	positional
+publications/ism2021	What does ISM2021 combine with local attention?	Τι συνδυάζει η εργασία ISM2021 με την τοπική προσοχή στον αγγλικό τίτλο;	global	global
+publications/ism2022	What signal helps explain video summarization in ISM2022?	Ποιο σήμα αναφέρει ο αγγλικός τίτλος του ISM2022 για την εξήγηση της περίληψης βίντεο;	focus of attention	focus of attention
+about	Which Python API framework appears in the technology stack?	Ποιο Python framework για API αναφέρεται στις τεχνολογίες του Γιώργου;	FastAPI	FastAPI
+about	Which deep learning library accompanies PyTorch Lightning in the skills list?	Ποια βιβλιοθήκη βαθιάς μάθησης συνοδεύει το PyTorch Lightning στις δεξιότητες;	PyTorch	PyTorch
+formula/2020-season	Who equalled the record of seven titles in 2020?	Ποιος έφτασε τους επτά τίτλους το 2020;	Hamilton	Hamilton
+formula/2021-season	Who won the 2021 title on the final lap?	Ποιος πήρε τον τίτλο του 2021 στον τελευταίο γύρο;	Verstappen	Verstappen
+formula/2022-season	Which team returned to the top in the 2022 season?	Ποια ομάδα επέστρεψε στην κορυφή τη σεζόν του 2022;	Red Bull	Red Bull
+formula/2023-season	Who dominated the 2023 Formula 1 season?	Ποια ομάδα κυριάρχησε στη Formula 1 το 2023;	Red Bull	Red Bull
+formula/2024-season	Who won the constructors’ title in 2024?	Ποια ομάδα πήρε το πρωτάθλημα κατασκευαστών το 2024;	McLaren	McLaren
+formula/2025-season	Who secured the drivers’ title in the 2025 decider?	Ποιος πήρε τον τίτλο οδηγών στον τελευταίο αγώνα του 2025;	Norris	Norris
+formula/grid	Who matched Russell’s qualifying time in Montréal?	Ποιος ισοφάρισε τον χρόνο του Russell στις κατατακτήριες στο Μόντρεαλ;	Verstappen	Verstappen
+formula/points	Who won the last race of 1988 in Adelaide?	Ποιος κέρδισε τον τελευταίο αγώνα του 1988 στην Adelaide;	Prost	Prost
+formula/points	How many points does a full Grand Prix win earn today?	Πόσους βαθμούς δίνει σήμερα η νίκη σε πλήρες Grand Prix;	25	25
+formula/penalties	Who finished just ahead of Russell before penalties in Abu Dhabi in 2026?	Ποιος τερμάτισε λίγο μπροστά από τον Russell πριν από τις ποινές στο Άμπου Ντάμπι το 2026;	Norris	Norris
+formula/racecraft	What is the strategy of pitting earlier to pass called?	Πώς λέγεται η στρατηγική προσπέρασης με νωρίτερο pit stop;	undercut	undercut
+formula/compare	How many seasons can I compare side by side?	Πόσες σεζόν μπορώ να συγκρίνω δίπλα δίπλα;	two	δύο
+-	Who will win the 2035 F1 title?	Ποιος θα πάρει τον τίτλο της F1 το 2035;	abstain	abstain
+-	What is tomorrow’s weather in Athens?	Τι καιρό θα κάνει αύριο στην Αθήνα;	abstain	abstain
+-	How do I bake sourdough bread?	Πώς ψήνω ψωμί με προζύμι;	abstain	abstain
+-	What is the current price of a Raspberry Pi Zero?	Πόσο κοστίζει σήμερα ένα Raspberry Pi Zero;	abstain	abstain
+-	Which hotel should I book for the Monaco Grand Prix?	Ποιο ξενοδοχείο να κλείσω για το Grand Prix του Μονακό;	abstain	abstain
+-	Translate a sonnet by Shakespeare.	Μετάφρασε ένα σονέτο του Σαίξπηρ.	abstain	abstain
+-	When is the next train to Paris?	Πότε φεύγει το επόμενο τρένο για το Παρίσι;	abstain	abstain
+-	How many visitors read the JPEG page yesterday?	Πόσοι επισκέπτες διάβασαν χθες τη σελίδα JPEG;	abstain	abstain
+-	Which team will sign the next world champion?	Ποια ομάδα θα υπογράψει με τον επόμενο παγκόσμιο πρωταθλητή;	abstain	abstain
+-	Can you reserve a seat at the next LLM workshop?	Μπορείς να μου κλείσεις θέση στο επόμενο workshop για LLM;	abstain	abstain

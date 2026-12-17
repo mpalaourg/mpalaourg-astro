@@ -20,12 +20,12 @@ function setIcon(link: HTMLAnchorElement, host: string) {
 export function enhanceArticleLinks(confirm: (event: MouseEvent) => void) {
   const greek = document.documentElement.lang === 'el';
   const links = document.querySelectorAll<HTMLAnchorElement>(
-    'main > article a[href], main .champions-page .sources a[href]',
+    'main a[data-preview][href], main > article a[href], main .champions-page .sources a[href]',
   );
   if (!links.length) return;
   const preview = setupArticlePreview(greek);
   for (const link of links) {
-    if (!['http:', 'https:'].includes(link.protocol)) continue;
+    if (link.hasAttribute('download') || !['http:', 'https:'].includes(link.protocol)) continue;
     const external = link.origin !== location.origin && externalChatDestination(link.href);
     if (external) {
       link.setAttribute('aria-haspopup', 'dialog');
@@ -37,10 +37,15 @@ export function enhanceArticleLinks(confirm: (event: MouseEvent) => void) {
 
     // Decorate a timing card's label without adding an item to its grid.
     const cardLabel = link.querySelector<HTMLElement>(':scope > [data-link-label]');
-    if (link.closest('nav') || (!cardLabel && link.querySelector('img, svg, div'))) continue;
+    const explicit = link.hasAttribute('data-preview');
+    if ((!explicit && link.closest('nav')) || (!cardLabel && link.querySelector('img, svg, div'))) continue;
     if (!external && link.hash && link.pathname === location.pathname) continue;
-    const button = link.matches('[role="group"] a, header a[target="_blank"]');
-    if (!button && !external && !/\.pdf$/i.test(link.pathname) && !link.matches('p a, li a, aside a, footer a, .prose a')) {
+    const button = link.dataset.preview === 'button' || link.matches('[role="group"] a, header a[target="_blank"]');
+    if (link.dataset.preview === 'plain') {
+      preview(link);
+      continue;
+    }
+    if (!explicit && !button && !external && !/\.pdf$/i.test(link.pathname) && !link.matches('p a, li a, aside a, footer a, .prose a')) {
       // Keep the existing back-link styling while previewing its destination.
       if (link.pathname.endsWith('/') && link.closest('header')) preview(link);
       continue;
@@ -48,6 +53,6 @@ export function enhanceArticleLinks(confirm: (event: MouseEvent) => void) {
     link.dataset.articleLink = cardLabel ? 'card' : button ? 'button' : 'text';
     preview(link);
     if (external) setIcon(link, external);
-    else link.style.setProperty('--article-icon', 'url("/favicon.png")');
+    else link.setAttribute('data-site-icon', '');
   }
 }

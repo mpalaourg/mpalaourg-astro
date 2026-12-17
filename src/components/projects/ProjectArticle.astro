@@ -1,0 +1,40 @@
+---
+import { getEntry, type CollectionEntry } from 'astro:content';
+import { jsonLd, personId } from '../../utils/seo';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleFrame from './ArticleFrame.astro';
+
+interface Props {
+  post: CollectionEntry<'articles' | 'articles-el'>;
+  lang: 'en' | 'el';
+}
+const {post,lang}=Astro.props;
+const {Content}=await post.render();
+const isEl=lang==='el';
+const project=await getEntry(isEl?'projects-el':'projects',post.data.project);
+if (!project) throw new Error('Missing project for '+post.slug);
+const labels={back:project.data.title,eyebrow:isEl?'Άρθρο':'Article'};
+const backHref=(isEl?'/el':'')+'/projects/'+project.slug+'/';
+---
+<BaseLayout title={post.data.title+' | '+(isEl?'Γιώργος Μπαλαούρας':'Georgios Balaouras')} description={post.data.summary} ogType="article" ogImage={project.data.featuredImage?.replace(/featured\.webp$/, 'share.png')}>
+  <Fragment slot="head">
+    <meta name="chat-index" content={post.data.chatIndex} />
+    <script type="application/ld+json" set:html={jsonLd({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: post.data.title,
+      description: post.data.summary,
+      author: { '@type': 'Person', '@id': personId, name: 'Georgios Balaouras' },
+      datePublished: post.data.date.toISOString().slice(0, 10),
+      inLanguage: lang,
+      keywords: ['projects', post.data.project, ...post.data.tags].join(', '),
+    })} />
+  </Fragment>
+  <ArticleFrame data={{...post.data,lead:post.data.summary}} {isEl} {labels} {backHref}>
+    <div class="mt-12 border-t border-gray-200 pt-8 dark:border-slate-700">
+      <div class="prose prose-neutral max-w-none sm:text-justify dark:prose-invert">
+        <Content />
+      </div>
+    </div>
+  </ArticleFrame>
+</BaseLayout>

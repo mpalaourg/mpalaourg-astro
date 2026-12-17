@@ -82,6 +82,14 @@ const copy: Record<"en" | "el", Copy> = {
 };
 
 const T = copy[lang];
+const base = lang === "el" ? "/el" : "";
+const evidence: Record<string,string> = {
+  Python: "/projects/site-assistant/#technology-stack",
+  LangSmith: "/projects/site-assistant/#observability",
+  "Azure Databricks": "/#experience",
+  FastAPI: "/#experience",
+  "Multi-agent Systems": "/#experience",
+};
 ---
 
 <section class="px-6 py-8" id="skillset">
@@ -101,7 +109,9 @@ const T = copy[lang];
         <p class="skill-card__description">{category.description}</p>
         <div class="skill-pill-list">
           {category.items.map((item) => (
-            <span class="skill-pill">{item}</span>
+            evidence[item]
+              ? <a data-preview="plain" class="skill-pill underline underline-offset-2" href={base + evidence[item]}>{item} ↗</a>
+              : <span class="skill-pill">{item}</span>
           ))}
         </div>
       </article>

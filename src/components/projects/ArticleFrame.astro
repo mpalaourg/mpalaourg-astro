@@ -1,0 +1,24 @@
+---
+interface Props {
+  data: { title: string; summary: string; lead?: string; date: Date };
+  isEl: boolean;
+  backHref: string;
+  labels: { back: string; eyebrow: string };
+}
+const { data, isEl, backHref, labels } = Astro.props;
+---
+  <article class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <header>
+      <a href={backHref} class="mb-8 inline-flex min-h-10 items-center text-sm font-medium text-gray-600 hover:text-orange-700 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:text-slate-300 dark:hover:text-orange-400">
+        <span aria-hidden="true">←</span>&nbsp;{labels.back}
+      </a>
+
+      <p class="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-orange-700 dark:text-orange-400">
+        {labels.eyebrow} <span aria-hidden="true">·</span> {data.date.toLocaleDateString(isEl ? 'el-GR' : 'en-GB', { month: 'long', year: 'numeric' })}
+      </p>
+      <h1 class="mb-5 text-[1.625rem] font-bold leading-tight tracking-tight sm:text-4xl lg:text-[2.625rem]">{data.title}</h1>
+      <p class:list={["text-lg leading-8 text-gray-700 dark:text-slate-200 sm:text-xl", { "text-justify": !data.lead }]}>{data.lead ?? data.summary}</p>
+    </header>
+
+    <slot />
+  </article>

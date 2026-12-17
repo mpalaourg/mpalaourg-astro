@@ -40,7 +40,12 @@ main a[data-article-link="card"] > [data-link-label]::before,
   margin-inline-end: .3em;
   vertical-align: -.16em;
   border-radius: .25em;
-  background: #fff var(--article-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23075675' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M14 3h7v7M21 3 10 14M10 3H3v18h18v-7'/%3E%3C/svg%3E")) center / 85% no-repeat;
+  background: var(--icon-surface, #fff) var(--article-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23075675' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M14 3h7v7M21 3 10 14M10 3H3v18h18v-7'/%3E%3C/svg%3E")) center / var(--icon-size, 85%) no-repeat;
+}
+[data-site-icon] {
+  --article-icon: url("/favicon.png");
+  --icon-surface: transparent;
+  --icon-size: 100%;
 }
 
 #article-preview {

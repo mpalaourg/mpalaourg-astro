@@ -1,0 +1,36 @@
+---
+title: "The search found the right page. Why was the answer wrong?"
+summary: "I tested the assistant’s search with 50 questions in English and Greek. The most revealing mistake involved a board I used in 2019."
+date: 2026-12-17
+project: site-assistant
+chatIndex: approved
+tags: [assistant, search, evaluation, benchmark, retrieval, traces, RAG, LangSmith, αξιολόγηση, αναζήτηση]
+---
+
+import ArticleContents from '../../components/ArticleContents.astro';
+import ChatBenchmark from '../../components/projects/ChatBenchmark.astro';
+import SearchTrace from '../../components/projects/SearchTrace.astro';
+
+I asked **“What is the current price of a Raspberry Pi Zero?”** and got a description of how the devices in [Pi Messenger](/projects/pi-messenger/) communicate. My search experiment had picked exactly the same sentence when I asked which board I used. The first time, “Raspberry Pi Zero” was the answer. This time, it was already in the question.
+
+<ArticleContents lang="en" ids={['price','retrieval','ranking','citations']} labels={['Price','Retrieval','Ranking','Citations']} />
+
+<h2 id="price">Why did the price question get through?</h2>
+
+I gave each passage points for words it shared with the question, with more points for rarer words. If the best passage on the top-ranked page scored at least **4**, the program quoted it. Otherwise it declined to answer. The board description scored **8.08** because it contained the product name. The rule never checked for a price.
+
+Select **Rerank** to see how Pi Messenger came first and **Extract** to see the sentence the program chose. In **F1**, the season review moves from third to first. **Chat** shows a separate request to the site assistant. Expand the search branch to compare the time spent finding sources with the time spent writing the reply.
+
+<SearchTrace lang="en" />
+
+<h2 id="retrieval">How often did the search find the right page?</h2>
+
+I wrote 50 questions in English and Greek. For 40 I chose a source and a short phrase that answered the question. The other ten asked for information missing from the site. I left this article and the project overview out of the index in both languages to keep the examples out of the results. The local tests cover retrieval and the quoting rule. They don’t measure the live assistant’s answer quality, cost or response time.
+
+I ran the assistant’s backup search on a local copy of its bilingual index. **For 39 of 40 questions in each language, the expected source appeared in the first five results.** That’s what Recall@5 measures here, counting two passages from the same page as two results. The search also returned text for **all ten questions the site couldn’t answer** in each language, including the one about the price.
+
+<ChatBenchmark lang="en" />
+
+<h2 id="citations">What I’d check before trusting a citation</h2>
+
+Both questions led to the same project page, so I’d ask **which words on the page support the answer?** For the board, I can point to “Raspberry Pi Zero”. For today’s price, I’d need an amount, a currency and a date. The page gives me none of those.

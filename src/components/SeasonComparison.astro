@@ -1,0 +1,241 @@
+---
+import { seasonData } from '../utils/season-data';
+import { getCollection } from 'astro:content';
+import ArticleContents from './ArticleContents.astro';
+import { compareSeason } from '../utils/season-comparison';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props { lang: 'en' | 'el' }
+const { lang } = Astro.props;
+const el = lang === 'el';
+const base = el ? '/el/formula/' : '/formula/';
+const title = el ? 'Σύγκριση σεζόν Formula 1' : 'Compare Formula 1 seasons';
+const intro = el ? 'Σύγκρινε τη μάχη για τον τίτλο, τους οδηγούς και τις ομάδες σε δύο σεζόν.' : 'Compare title fights, individual drivers and constructor results across two seasons.';
+const years = (await getCollection('formula')).map(post => Number(post.slug.split('-')[0])).sort((a,b) => b-a);
+const seasons = years.map(year => compareSeason(year,seasonData(year + '-season')));
+const t = (en:string, gr:string) => el ? gr : en;
+const labels = el
+  ? ['Αγώνες', 'Sprint', 'Βαθμοί πρωταθλητή', 'Διαφορά από τον δεύτερο', 'Ποσοστό μέγιστης βαθμολογίας', 'Αλλαγές στην κορυφή', 'Νικητές GP', 'Ομάδες με νίκη', 'Οδηγοί στο βάθρο']
+  : ['Grands Prix', 'Sprints', 'Champion’s points', 'Margin over runner-up', 'Share of maximum points', 'Lead changes', 'GP winners', 'Winning teams', 'Podium finishers'];
+const sections = el ? ['Σύνοψη','Εξέλιξη','Στατιστικά','Υπολογισμοί'] : ['Summary','Progression','Statistics','Method'];
+const views = [['overview',t('Overview','Σύνοψη')],['drivers',t('Drivers','Οδηγοί')],['constructors',t('Constructors','Ομάδες')]];
+const metrics = [['podiums',t('Podiums','Βάθρα')],['wins',t('Wins','Νίκες')],['points',t('Points','Βαθμοί')],['top10','Top 10'],['dnfs','DNF'],['fastest',t('Fastest laps','Ταχύτεροι γύροι')]];
+const review = t('Season review','Ανάλυση');
+const arrow = 'm3 6 5 5 5-5';
+---
+<BaseLayout title={title + (el ? ' | Γιώργος Μπαλαούρας' : ' | Georgios Balaouras')} description={intro}>
+  <article class="comparison mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12" data-comparison={JSON.stringify(seasons)}>
+    <header>
+      <div>
+        <a href={base + 'articles/'}>← {el ? 'Όλα τα άρθρα' : 'All articles'}</a>
+        <h1 class="text-4xl font-bold">{title.replace('Formula 1','Formula\u00a01')}</h1>
+        <p>{intro}</p>
+      </div>
+      <div class="controls">
+      <div class="picker">
+        {seasons.slice(0,2).map((_,i) => (
+          <label>
+            {el ? 'Σεζόν' : 'Season'} {i+1}
+            <span class="select-wrap">
+              <select data-season>
+                {years.map((year,j) => <option selected={i===j}>{year}</option>)}
+              </select>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow}/></svg>
+            </span>
+          </label>
+        ))}
+      </div>
+      <div class="tools">
+        <button data-swap><svg viewBox="0 0 24 24"><path d="M3 8h18l-5-5M21 16H3l5 5"/></svg>{t('Swap','Αντιστροφή')}</button>
+        <button data-copy><svg viewBox="0 0 24 24"><path d="m10 14 4-4M7 11l-2 2a4 4 0 0 0 6 6l3-3M17 13l2-2a4 4 0 0 0-6-6l-3 3"/></svg><span role="status">{t('Copy link','Αντιγραφή συνδέσμου')}</span></button>
+      </div>
+      <input hidden readonly aria-label={t('Comparison link','Σύνδεσμος σύγκρισης')} data-url />
+      </div>
+    </header>
+    <ArticleContents lang={lang} ids={['championship','evolution','statistics','method']} labels={sections} />
+    <div class="views" role="group" aria-label={t('Comparison','Σύγκριση')}>
+      {views.map(([key,label],i)=><button data-view={key} aria-pressed={i===0}>{label}</button>)}
+    </div>
+    <section id="championship">
+      <h2 data-heading>{t('Drivers’ championship','Πρωτάθλημα οδηγών')}</h2>
+      <div class="picker" data-people hidden>
+        {[0,1].map(()=><label><span data-person-label></span><span class="select-wrap">
+          <select data-person></select>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d={arrow}/></svg>
+        </span></label>)}
+      </div>
+      <table class="standings" data-overview>
+        <thead><tr><th scope="col">{el ? 'Σεζόν' : 'Season'}</th>{years.slice(0,2).map(year => <th scope="col" data-year>{year}</th>)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">{el ? 'Πρωταθλητής' : 'Champion'}</th>{seasons.slice(0,2).map(s => <td data-champion>{s.champion}</td>)}</tr>
+          {labels.map((label,j) => <tr data-metric><th scope="row">{label}</th>{seasons.slice(0,2).map(s =>
+            <td>{s.values[j].toLocaleString(lang,j===4 ? {style:'percent',maximumFractionDigits:1}: {})}</td>)}</tr>)}
+        </tbody>
+      </table>
+      <table hidden data-pair></table>
+    </section>
+    <section id="evolution">
+      <div class="section-title">
+        <h2 data-chart-title>{t('Gap between first and second','Διαφορά πρώτου και δεύτερου')}</h2>
+        <div class="switch" role="group" aria-label={t('Horizontal axis','Οριζόντιος άξονας')}>
+          <button data-axis="round">{t('Round','Γύρος')}</button><button data-axis="progress">{t('Season %','Σεζόν %')}</button>
+        </div>
+      </div>
+      <p data-chart-help></p>
+      <div class="plot">
+        <div data-legend></div>
+        <svg data-plot role="img"></svg>
+        <input type="range" min="1" step="1" data-cursor aria-label={t('Explore chart','Εξερεύνηση γραφήματος')}/>
+        <div data-readout aria-live="polite"></div>
+      </div>
+    </section>
+    <section id="statistics">
+      <details data-close-fight>
+        <summary>{t('How close was the title fight?', 'Πόσο κοντά ήταν οι διεκδικητές του τίτλου;')}</summary>
+        <table data-fight></table>
+      </details>
+      <div data-field>
+        <div class="section-title">
+          <h2 data-field-title>{t('All drivers','Όλοι οι οδηγοί')}</h2>
+          <div class="switch" role="group" aria-label={t('Scale','Κλίμακα')}>
+            <button data-rate="total">{t('Total','Σύνολο')}</button>
+            <button data-rate="race">{t('Per GP','Ανά GP')}</button>
+          </div>
+        </div>
+        <div class="metrics" role="group" aria-label={t('Statistic','Στατιστικό')}>
+          {metrics.map(([key,label])=><button data-stat={key}>{label}</button>)}
+        </div>
+        <p data-field-help></p>
+        <table><thead data-field-head></thead><tbody data-podiums></tbody></table>
+      </div>
+      <div data-teams hidden>
+        <h2>{t('Driver contributions','Συνεισφορά οδηγών')}</h2>
+        <p>{t('Each share uses points scored for that team before any constructor penalties.', 'Το ποσοστό υπολογίζεται με βάση τους βαθμούς που πήρε κάθε οδηγός για την ομάδα πριν από τυχόν ποινές κατασκευαστών.')}</p>
+        <div data-splits></div>
+        <h2>{t('Constructors’ standings','Κατάταξη κατασκευαστών')}</h2>
+        <p>{t('Arrows show places gained or lost from the first selection to the second. Teams are matched by name.', 'Τα βέλη δείχνουν πόσες θέσεις κέρδισε ή έχασε κάθε ομάδα από την πρώτη επιλογή στη δεύτερη. Η αντιστοίχιση γίνεται με βάση το όνομα.')}</p>
+        <table data-ranks></table>
+      </div>
+    </section>
+    <details id="method">
+      <summary>{t('How the figures are calculated','Πώς υπολογίζονται τα στοιχεία')}</summary>
+      <p>{t('We compare standings after each race weekend, including Sprints. A close round means the top two are at most 10 points apart. We skip ties when counting lead changes. The comeback is the eventual champion’s largest deficit to the leader.', 'Συγκρίνουμε τη βαθμολογία μετά από κάθε αγωνιστικό Σαββατοκύριακο μαζί με τα Sprint. Μετράμε τους γύρους με διαφορά έως 10 βαθμούς μεταξύ των δύο πρώτων. Παραλείπουμε τις ισοβαθμίες στις αλλαγές πρωτοπόρου. Η ανατροπή μετρά τη μεγαλύτερη διαφορά που κάλυψε ο πρωταθλητής από την κορυφή.')}</p>
+      <p>{t('The maximum includes fastest-lap bonuses through 2024 and half points at Spa in 2021. We check the title after each Sprint and GP against the maximum points still available. Final-round contenders are drivers within reach before the last weekend.', 'Το μέγιστο περιλαμβάνει το μπόνους ταχύτερου γύρου έως το 2024 και τη μισή βαθμολογία στο Spa το 2021. Ελέγχουμε μετά από κάθε Sprint και GP αν η διαφορά ξεπερνά τους διαθέσιμους βαθμούς. Οι διεκδικητές του τελευταίου γύρου υπολογίζονται πριν από το τελευταίο αγωνιστικό Σαββατοκύριακο.')}</p>
+      <p>{t('Driver colours follow their main team that season. The team breakdown credits each result to the constructor that earned it.', 'Τα χρώματα των οδηγών αντιστοιχούν στην κύρια ομάδα τους εκείνη τη σεζόν. Στην ανάλυση των ομάδων κάθε αποτέλεσμα προσμετράται στον κατασκευαστή που το πέτυχε.')} <a href="https://api.jolpi.ca/ergast/f1/">Jolpica F1</a></p>
+    </details>
+    <footer>
+      {years.slice(0,2).map(year => <a data-review href={base + year + '-season/'}>{review} <span>{year}</span> →</a>)}
+    </footer>
+  </article>
+</BaseLayout>
+<script>
+  import '../scripts/season-comparison';
+</script>
+<style>
+  .comparison { --muted:#475569; --line:#e2e8f0; --panel:#f8fafc; --paper:#fff; font-variant-numeric:tabular-nums; }
+  :global(.dark) .comparison { --muted:#cbd5e1; --line:#334155; --panel:#1e293b; --paper:#0f172a; }
+  header { display:grid; grid-template-columns:1.15fr 1fr; gap:3rem; align-items:center; margin-bottom:2rem; }
+  header > *, label { min-width:0; }
+  header a, footer a { font-size:.92rem; font-weight:600; color:#0369a1; }
+  :global(.dark) header a { color:#7dd3fc; }
+  header a:hover { text-decoration:underline; }
+  h1 { margin:1rem 0; letter-spacing:-.035em; text-wrap:balance; }
+  p { color:var(--muted); line-height:1.75; margin:1.25rem 0; }
+  section { margin:2.5rem 0; scroll-margin-top:.5rem; }
+  h2 { font-size:1.5rem; font-weight:700; line-height:1.22; text-wrap:balance; letter-spacing:-.025em; }
+  .picker { display:grid; grid-template-columns:1fr 1fr; gap:1rem; padding:clamp(.85rem,2vw,1.3rem); background:var(--panel); border:1px solid var(--line); border-radius:.9rem; }
+  label { font-size:.88rem; font-weight:600; }
+  .select-wrap { position:relative; display:block; margin-top:.5rem; }
+  select { display:block; appearance:none; cursor:pointer; padding:.6rem 2.25rem .6rem .8rem; border-radius:.6rem; border:1px solid #94a3b888; font-size:1.1rem; width:100%; background:var(--paper); }
+  :global(.dark) select { color-scheme:dark; }
+  .select-wrap svg { position:absolute; top:50%; right:.8rem; transform:translateY(-50%); pointer-events:none; }
+  table { width:100%; margin:1.5rem 0; table-layout:fixed; }
+  table :global(:is(th,td)) { text-align:center; padding:.7rem .6rem; border-bottom:1px solid var(--line); }
+  table :global(th:first-child) { text-align:left; width:38%; }
+  table :global(th) { color:var(--muted); font-weight:600; }
+  table :global(tbody tr:nth-child(odd)) { background:var(--panel); }
+  [data-champion] { font-weight:700; }
+  [data-champion]::before { content:""; display:block; margin:0 auto .35rem; width:2rem; height:.25rem; background:var(--team); }
+
+  [data-podiums] :global(td.absent) { font-weight:400; font-size:.8rem; color:var(--muted); vertical-align:middle; }
+  [data-podiums] :global(td.absent)::after { display:none; }
+  [data-podiums] :global(td) { vertical-align:top; font-weight:600; }
+  [data-podiums] :global(small) { display:block; font-size:.8rem; color:var(--muted); font-weight:400; }
+  footer { display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; padding:1.5rem 0; border-top:1px solid var(--line); }
+  @media(min-width:640px) { p { text-align:justify; } }
+  @media(max-width:900px) { header { grid-template-columns:1fr; gap:.5rem; } }
+  @media(max-width:640px) {
+    .picker { gap:.7rem; }
+    section { margin:2rem 0; }
+    table { font-size:.85rem; }
+    table :global(:is(th,td)) { padding:.65rem .25rem; }
+
+  }
+  @media(max-width:370px) { table { font-size:.77rem; } }
+  [hidden] {display:none!important}
+  .comparison {--accent:#c2410c; --active:#e2e8f0;min-width:0}
+  :global(.dark) .comparison {--accent:#fb923c; --active:#334155}
+  .comparison button,summary {cursor:pointer;font-weight:600}
+  button {min-height:2.6rem;padding:.45rem .8rem;font-size:.9rem}
+  .tools,.views,.switch,.metrics,.section-title,[data-legend] {display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+  .tools,.section-title {justify-content:space-between}
+  .tools button {display:inline-flex;align-items:center;gap:.4rem;padding-inline:.15rem;color:var(--muted)}
+  .tools svg {width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+  [data-url] {width:100%;padding:.4rem;border:1px solid var(--line);border-radius:.5rem}
+  .views {border-bottom:1px solid var(--line)}
+  .views button {color:var(--muted);padding:.8rem 1rem;border-bottom:3px solid transparent}
+  .views button[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}
+  .tools button:hover,.views button:hover,#method a {color:var(--accent)}
+  .picker {min-width:0}
+  [data-people] {margin-top:1.25rem}
+  [data-person] {box-shadow:inset 4px 0 var(--team);font-size:1rem}
+  .section-title {gap:.85rem}
+  .section-title h2 {flex:1 1 16rem}
+  .switch,.metrics {gap:.2rem;color:var(--muted)}
+  .switch {background:var(--panel);padding:.2rem;border-radius:.65rem}
+  .metrics {margin-top:1rem}
+  .switch button,.metrics button {border-radius:.5rem;min-height:2.25rem}
+  .switch button[aria-pressed=true],.metrics button[aria-pressed=true] {background:var(--active);color:inherit}
+  .switch button:hover,.metrics button:hover {color:var(--accent)}
+  .plot {border:1px solid var(--line);border-radius:.9rem;padding:1.2rem}
+  [data-legend] {gap:1rem;font-weight:600;font-size:.92rem}
+  [data-legend] :global(span) {display:inline-flex;gap:.45rem;align-items:center}
+  [data-legend] :global(span::before) {content:"";width:2.1rem;border-top:3px solid var(--team)}
+  [data-legend] :global(span+span::before) {border-top-style:dashed}
+  [data-plot] {width:100%;height:clamp(14rem,30vw,21rem);cursor:crosshair;touch-action:pan-y;overflow:visible}
+  [data-plot] :global(text) {font-size:12px;fill:var(--muted)}
+  [data-cursor] {width:calc(100% - 39px);margin:0 12px 0 27px;accent-color:var(--accent);cursor:pointer;height:2rem}
+  [data-readout],[data-splits] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;overflow-wrap:anywhere}
+  [data-readout] {border-top:1px solid var(--line);margin-top:.6rem;padding-top:1rem;font-size:.9rem}
+  [data-readout] :global(span) {display:block;color:var(--muted);margin-top:.25rem}
+  [data-splits] {margin:1rem 0 2.5rem}
+  [data-splits] :global(>div) {padding:1rem;border-radius:.75rem;background:var(--panel)}
+  [data-splits] :global(.result-bar) {margin:1rem 0;font-size:.9rem}
+  details {border-block:1px solid var(--line);margin:1.5rem 0}
+  summary {padding:1rem 0;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+  summary::-webkit-details-marker {display:none}
+  summary::after {content:"+";font-size:1.3rem;color:var(--accent)}
+  details[open] summary::after {content:"−"}
+  [data-close-fight] {margin-bottom:2.5rem}
+  .comparison table :global(thead) {position:sticky;top:3.75rem;background:var(--paper);z-index:1}
+  table :global(:is(td,th)) {overflow-wrap:anywhere}
+  .comparison :global(.result-bar::after) {content:"";display:block;margin-top:.45rem;height:.4rem;border-radius:.2rem;background:linear-gradient(to right,var(--team) var(--share),var(--line) 0)}
+  @media(max-width:640px) {
+    .views {gap:0;justify-content:space-between}
+    .views button {padding:.65rem .3rem;font-size:.84rem}
+    .tools button,.metrics button,.switch button {font-size:.82rem}
+    .metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+    .metrics button {padding-inline:.15rem;min-height:2.6rem;line-height:1.2}
+    .controls .picker {padding:.85rem}
+    [data-people] {grid-template-columns:1fr}
+    .plot {padding:.8rem}
+    [data-readout],[data-splits] {grid-template-columns:1fr;font-size:.83rem}
+    [data-legend] {gap:.6rem;font-size:.82rem}
+    [data-legend] :global(span::before) {width:1.6rem}
+    .comparison table :global(th:first-child) {width:32%}
+    [data-ranks] :global(td) {font-size:.76rem}
+    .comparison h2 {font-size:1.32rem}
+    .section-title {align-items:start}
+    .section-title h2 {flex-basis:100%}
+  }
+</style>

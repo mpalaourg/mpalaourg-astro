@@ -47,7 +47,7 @@ Submitting a question immediately opens the user/assistant message pair with a l
 
 `scripts/index-chat.mjs` parses built HTML with parse5. Only home, About, Projects, Publications, and Formula pages in English/Greek are eligible. The Formula section includes all built season articles, the racecraft guide, and every drivers’/constructors’ championship decade page in both languages. Scripts, styles, navigation, forms, hidden nodes, live widgets, chat history, API responses, private files, and credentials are excluded.
 
-Project articles can set `chatIndex: pending` in frontmatter while awaiting owner validation. The project template emits a `chat-index` marker; the shared extractor excludes the entire detail page from D1 knowledge, Pinecone passages, source catalogs and image evidence. The website can still show the article and its listing summary. The English and Greek site-assistant project articles are now approved (`chatIndex: approved`) and included in the prepared corpus. For future pending articles, explicit validation must precede changing the status to `approved`; then rebuild and follow the normal environment-specific Pinecone synchronization and matching D1 activation sequence. A regular build does not publish remote index changes.
+Project articles can set `chatIndex: pending` in frontmatter while awaiting owner validation. The project template emits a `chat-index` marker; the shared extractor excludes the entire detail page from D1 knowledge, Pinecone passages, source catalogs and image evidence. The website can still show the article and its listing summary. Standalone project articles default to pending. Both translations of the assistant overview and its evaluation article use `chatIndex: approved`. The index includes the evaluation findings and labeled chart values. It skips the interactive trace viewer to keep example chat turns out of retrieved evidence. For future pending articles, explicit validation must precede changing the status to `approved`; then rebuild and follow the normal environment-specific Pinecone synchronization and matching D1 activation sequence. A regular build does not publish remote index changes.
 
 The reviewed allowlist in `src/lib/chat/documents.json` also includes both CVs, the public research/project/thesis PDFs, and all four public PPTX presentations, including the Workflows to Agents workshop. Maintainer-time Docling extraction prepares verified page text from the PDFs; builds consume the saved artifacts. PPTX extraction reads visible slide text in presentation order. Speaker notes, embedded attachments, code files, and ZIP downloads are excluded; no external document links are fetched. PDF layout, table structure and detected formulas are processed locally. General image-only text, diagrams, screenshots and presentation images are not interpreted. Extraction fails the build if a listed file is missing or has no readable text. Documents are chunked per page/slide with readable source titles and citations to the original public download; only allowlisted document URLs pass the server retrieval filter.
 
@@ -313,6 +313,35 @@ copy includes the description and URL. Third-party images, API URLs and
 invented asset paths are rejected. This supports published page images,
 including diagrams and project artwork; it does not extract PDF figures or
 provide visual understanding of image contents.
+
+## Offline search evaluation
+
+Run `npm run build` and then `node scripts/benchmark-chat.mjs --verify` to compare
+the generated index, scorer, 500 rankings, citations, routes, examples and counts
+with `src/data/chat-benchmark.json`. The 50 English and Greek question pairs in
+`scripts/data/chat-questions.tsv` supply the expected pages and short phrases.
+Use `--snapshot` only to intentionally replace the snapshot. Check the article
+claims and trace examples after refreshing it.
+
+The benchmark removes the assistant overview and its nested articles in both languages from its in-memory database before running any search. This prevents examples in the walkthrough and evaluation from supplying their own answers.
+
+The assistant fallback searches a local SQLite copy of the bilingual index,
+including documents. Its first five chunks may repeat a URL. Four separate
+experiments search same-language HTML pages and quote the best passage if it
+scores at least 4. A reference match requires the expected URL and normalized
+phrase. An exact quote alone does not establish relevance. Each trace records
+the first measured pass after two warm-ups. Timing pairs are median and p95 in
+milliseconds across ten repetitions. Verification ignores machine and timing
+differences. The runner makes no provider calls.
+
+For optional manual grading, run `node scripts/benchmark-chat.mjs --review`.
+This creates `.chat/ratings.json` without overwriting an existing review.
+Compare each answer with the cited and preferred pages. Mark correctness for
+answerable questions, allowing alternative sources and paraphrases. For other
+questions, mark whether the program declined without guessing. Grade citation
+support separately against all factual claims. Supply a note for each failure.
+Run `node scripts/benchmark-chat.mjs --review .chat/ratings.json` to validate
+the case digest and tally grades by method and language.
 
 ## LangSmith tracing
 

@@ -4,9 +4,10 @@ import type { ProjectEntry, ProjectLanguage } from '../../utils/projects';
 interface Props {
   post: ProjectEntry;
   lang: ProjectLanguage;
+  secondary?: boolean;
 }
 
-const { post, lang } = Astro.props;
+const { post, lang, secondary = false } = Astro.props;
 const isEl = lang === 'el';
 const labels = isEl
   ? { files: 'Αρχεία workshop', code: 'Κώδικας', pdf: 'PDF', slides: 'Διαφάνειες', video: 'Βίντεο', group: 'Σύνδεσμοι έργου', newTab: 'ανοίγει σε νέα καρτέλα' }
@@ -23,12 +24,13 @@ const resources = [
   <div role="group" aria-label={labels.group} class="flex flex-wrap items-center gap-2">
     {resources.map((resource) => (
       <a
+        data-preview="button"
         href={resource.href}
         target="_blank"
         rel="noopener noreferrer"
         class:list={[
           'inline-flex min-h-10 items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500',
-          resource.primary
+          resource.primary && !secondary
             ? 'bg-orange-700 text-white hover:bg-orange-800'
             : 'border border-slate-300 bg-white text-slate-800 hover:border-orange-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-orange-500',
         ]}

@@ -6,11 +6,18 @@ if (notice && reopen) {
   const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('site-cookie-choice') : null;
   channel?.addEventListener('message', () => {
     window.dispatchEvent(new CustomEvent('site-cookie-choice', { detail: readChatConsent() }));
-    notice.hidden = true; reopen.hidden = false;
+    notice.hidden = true;
   });
-  notice.hidden = readChatConsent() !== null; reopen.hidden = !notice.hidden;
-  const show = () => { notice.hidden = false; reopen.hidden = true; notice.querySelector<HTMLButtonElement>('[data-cookie-choice="declined"]')?.focus(); };
-  notice.querySelector('[data-cookie-dismiss]')?.addEventListener('click', () => { notice.hidden = true; reopen.hidden = false; reopen.focus(); });
+  let previous: HTMLElement | null = null;
+  const show = () => { previous = document.activeElement as HTMLElement; notice.hidden = false; notice.querySelector<HTMLButtonElement>('[data-cookie-choice="declined"]')?.focus(); };
+  const closeNotice = () => {
+    notice.hidden = true;
+    if (previous?.offsetWidth) previous.focus({preventScroll:true});
+  };
+  notice.querySelector('[data-cookie-dismiss]')?.addEventListener('click', closeNotice);
+  notice.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeNotice();
+  });
   reopen.addEventListener('click', show);
   window.addEventListener('site-cookie-settings', show);
   notice.querySelectorAll<HTMLButtonElement>('[data-cookie-choice]').forEach(button => button.addEventListener('click', async () => {
@@ -27,7 +34,7 @@ if (notice && reopen) {
       if (choice !== button.dataset.cookieChoice) throw new Error('cookie-blocked');
       window.dispatchEvent(new CustomEvent('site-cookie-choice', { detail: choice }));
       channel?.postMessage(choice);
-      notice.hidden = true; reopen.hidden = false; reopen.focus();
+      closeNotice();
     } catch {
       status.textContent = el ? 'Η επιλογή σας δεν αποθηκεύτηκε. Ελέγξτε ότι επιτρέπονται τα cookies και δοκιμάστε ξανά.' : 'Your choice could not be saved. Check that cookies are allowed and try again.';
     } finally { controls.forEach(control => { control.disabled = false; }); }

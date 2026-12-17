@@ -3,6 +3,8 @@ import type { CollectionEntry } from 'astro:content';
 export type ProjectEntry = CollectionEntry<'projects'> | CollectionEntry<'projects-el'>;
 export type ProjectLanguage = 'en' | 'el';
 
+export const featuredProjectCount = 3;
+
 type ProjectVisual = {
   width: number;
   height: number;

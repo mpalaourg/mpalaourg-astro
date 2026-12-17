@@ -1,4 +1,6 @@
 ---
+import ArticleContents from "../../../components/ArticleContents.astro";
+import SeasonCharts from "../../../components/SeasonCharts.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { getCollection } from "astro:content";
 import { components } from "../../../components/mdx/index";
@@ -8,18 +10,23 @@ export const prerender = true;
 export async function getStaticPaths() {
   const seasons = await getCollection("formula-el");
 
-  return seasons.map((season) => ({
+  seasons.sort((a,b) => a.slug.localeCompare(b.slug));
+  return seasons.map((season, i) => ({
     params: { slug: season.slug },
-    props: { season },
+    props: { season, previous: seasons[i-1]?.slug, next: seasons[i+1]?.slug },
   }));
 }
 
-const { season } = Astro.props;
-const { Content } = await season.render();
+const { season, previous, next } = Astro.props;
+const { Content, headings } = await season.render();
+const sections = headings.filter(h => h.depth === 2);
+const year = season.slug.split("-")[0];
+const base = "/el/formula/";
 ---
 
 <BaseLayout title={`${season.data.title} | Formula 1 | Γιώργος Μπαλαούρας`} description={season.data.summary}>
-  <article class="mx-auto px-4 py-10 sm:px-6 sm:py-12">
+  <article class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+    <ArticleContents lang="el" ids={sections.map(h => h.slug)} labels={sections.map(h => h.text)} />
     <header class="mb-12">
       <div class="mx-auto max-w-6xl">
         <a
@@ -69,5 +76,13 @@ const { Content } = await season.render();
         <Content components={components} />
       </div>
     </div>
+    <SeasonCharts slug={season.slug} lang="el" />
+    <nav class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 py-6 text-sm dark:border-slate-700">
+      {previous && <a data-preview="text" rel="prev" href={base + previous + "/"}>← {previous.split("-")[0]}</a>}
+      <a data-preview="text" href={base + "articles/"}>Όλες οι σεζόν</a>
+      <a data-preview="text" href={base + "champions/#season-" + year}>Πρωταθλητής {year}</a>
+      <a data-preview="text" href={base + "compare/?a=" + year + "&b=" + (previous ?? next)!.split("-")[0]}>Σύγκριση σεζόν</a>
+      {next && <a data-preview="text" rel="next" href={base + next + "/"}>{next.split("-")[0]} →</a>}
+    </nav>
   </article>
 </BaseLayout>

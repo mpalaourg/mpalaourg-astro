@@ -1,0 +1,301 @@
+---
+import {traceExamples, type Span} from './traceExamples';
+interface Props { lang:'en'|'el' }
+const {lang}=Astro.props;
+const t=(en:string,el:string)=>lang==='en'?en:el;
+const cases=traceExamples(lang);
+const tabs=[t('Details','Στοιχεία'),t('Input','Είσοδος'),t('Output','Έξοδος'),t('Attributes','Ιδιότητες')];
+const icons={
+  root:'M4 4h16v12H9l-5 4z M8 9h8 M8 12h4',
+  chain:'M6 4v13q0 2 2 2h7M6 10h9M3 2h6v4H3zM15 8h6v4h-6zM15 17h6v4h-6z',
+  search:'M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h4',
+  model:'M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+  tool:'M14 4a5 5 0 0 0-5 7L3 17l4 4 6-6a6 6 0 0 0 7-7l-4 4-4-4 4-4z',
+  expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+  close:'M5 5l14 14M19 5 5 19',
+  bars:'M3 5h11M7 12h14M11 19h6',
+  copy:'M9 9h12v12H9z M5 15H3V3h12v2'
+};
+const duration=(span:Span)=>span.start===undefined?span.duration.toFixed(2)+' s':(span.duration*1000).toFixed(1)+' μs';
+function hierarchy(spans:Span[]){
+  const depth=new Map<string,number>();
+  for(const s of spans)depth.set(s.id,s.parent?depth.get(s.parent)!+1:0);
+  function descendants(span:Span,index:number){
+    let count=0;
+    for(const child of spans.slice(index+1)){
+      if(depth.get(child.id)! <= depth.get(span.id)!)break;
+      count++;
+    }
+    return count;
+  }
+  return {depth,descendants};
+}
+const unavailable=t('This field was outside the captured view.','Αυτό το πεδίο δεν φαίνεται στην καταγραφή.');
+---
+<div class="not-prose trace-host" data-trace data-chat-exclude>
+  <dialog aria-label={t('Trace explorer','Ανάλυση αναζήτησης')}></dialog>
+  <section class="console">
+    <div class="toolbar">
+      <strong><svg aria-hidden="true"><use href="#trace-chain"/></svg>{t('Traces','Καταγραφές')}</strong>
+      <div class="choices" role="group" aria-label={t('Example','Παράδειγμα')}>
+        {cases.map((r,i)=><button type="button" aria-pressed={i===0?'true':'false'} aria-controls={'run-'+r.id}>{r.label}</button>)}
+      </div>
+      <button type="button" class="expand" aria-label={t('Full screen','Πλήρης οθόνη')} aria-pressed="false">
+        <svg aria-hidden="true"><use href="#trace-expand"/></svg>
+      </button>
+    </div>
+    <svg class="symbols" aria-hidden="true">{Object.entries(icons).map(([id,path])=><symbol id={'trace-'+id} viewBox="0 0 24 24"><path d={path}/></symbol>)}</svg>
+    {cases.map((run,i)=>{
+      const {id,spans,selected}=run;
+      const {depth,descendants}=hierarchy(spans);
+      return <div id={'run-'+id} data-case={id} hidden={i!==0}>
+        <div class="status"><span>{run.source}</span><b class:list={{failure:run.price}}>{run.status}</b></div>
+        <div class="workspace">
+          <div class="sidebar">
+            <div class="tools">
+              <input type="search" aria-label={t('Filter runs','Φίλτρο βημάτων')} placeholder={t('Filter runs…','Φίλτρο βημάτων…')}/>
+              <button type="button" class="bars" aria-pressed="false" aria-label={t('Duration bars','Διάρκεια σε μπάρες')} title={t('Duration bars','Διάρκεια σε μπάρες')}><svg><use href="#trace-bars"/></svg></button>
+            </div>
+            <div class="tree">
+              {spans.map((s,j)=>{
+                const count=descendants(s,j);
+                return <div class="row" data-parent={s.parent} style={{'--level':depth.get(s.id),'--width':s.duration/spans[0].duration*100+'%'}}>
+                  {count>0&&<button type="button" class="fold" aria-expanded="true" aria-label={s.name}><svg viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"/></svg></button>}
+                  <button type="button" data-step={s.id} aria-controls={id+'-'+s.id} aria-pressed={s.id===selected?'true':'false'}>
+                    <svg class={s.kind} aria-hidden="true"><use href={'#trace-'+s.kind}/></svg>
+                    <span>{s.name}{s.model&&<code>{s.model}</code>}</span>
+                    <small>{duration(s)}</small>
+                    {count>0&&<em>{count}</em>}
+                  </button>
+                </div>
+              })}
+              <p hidden class="empty">{t('No matching steps','Δεν βρέθηκαν βήματα')}</p>
+            </div>
+          </div>
+          <div class="inspector">
+            <nav aria-label={t('Inspect step','Προβολή βήματος')}>{tabs.map((tab,j)=><button type="button" aria-pressed={j===0?'true':'false'}>{tab}</button>)}</nav>
+            <div class="panels" aria-live="polite">
+            {spans.map(s=><div id={id+'-'+s.id} data-output={s.id} hidden={s.id!==selected}>
+              <div class="heading"><svg class={s.kind}><use href={'#trace-'+s.kind}/></svg><strong>{s.name}</strong><small>{duration(s)}</small></div>
+              {s.note&&<p class="note">{s.note}</p>}
+              {id==='chat'&&!s.input&&!s.output&&<p class="note">{t('Only the run tree and timings were visible for this step.','Για αυτό το βήμα φαίνονται μόνο η θέση στη ροή και ο χρόνος.')}</p>}
+              {['input','output'].map((field,k)=>{
+                const value=k?s.output:s.input;
+                return <details open data-field={field} data-missing={!value&&!(k&&s.hits)?'true':'false'}>
+                  <summary>{tabs[k+1]}</summary>
+                  {k&&s.hits?<div class="box">{s.hits.map((hit,index)=><div class="rank">
+                    <small>{hit.prior?'#'+hit.prior+' → ':''}#{index+1}</small>
+                    <a data-preview="plain" href={hit.url}>{hit.title}</a>
+                    <small>{hit.score.toFixed(s.id==='fusion'||s.id==='search'?5:2)}</small>
+                  </div>)}</div>:value?<div class="box">
+                    <header>{k?(id==='chat'?t('AI · excerpt','AI · απόσπασμα'):t('Selected passage','Επιλεγμένο κείμενο')):s.id==='rerank'||s.id==='fusion'?t('Candidates','Υποψήφια αποτελέσματα'):t('User','Χρήστης')}
+                      <button type="button" class="copy" aria-label={t('Copy','Αντιγραφή')}><svg><use href="#trace-copy"/></svg></button>
+                    </header>
+                    <div class="content">{value}</div>
+                    {k===1&&s.url&&<a class="source" data-preview="plain" href={s.url}>{t('Open source','Άνοιγμα πηγής')} ↗</a>}
+                  </div>:<p>{unavailable}</p>}
+                </details>
+              })}
+              {id==='chat'&&spans.some(child=>child.parent===s.id)&&<details open data-field="children">
+                <summary>{t('Child runs','Επιμέρους βήματα')}</summary>
+                {spans.filter(child=>child.parent===s.id).map(child=><button type="button" class="child" data-jump={child.id}>
+                  <svg class={child.kind} aria-hidden="true"><use href={'#trace-'+child.kind}/></svg>
+                  {child.name}<small>{duration(child)}</small>
+                </button>)}
+                <p>{t('Some steps overlap. Their durations do not add up to the parent time.','Ορισμένα βήματα εκτελούνται παράλληλα. Οι χρόνοι τους δεν αθροίζονται στον χρόνο του γονικού βήματος.')}</p>
+              </details>}
+              <details open data-field="attributes">
+                <summary>{tabs[3]}</summary>
+                <dl>
+                  <dt>{t('Duration','Διάρκεια')}</dt><dd>{duration(s)}</dd>
+                  {s.start!==undefined&&<><dt>{t('Start','Έναρξη')}</dt><dd>+{(s.start*1000).toFixed(1)} μs</dd></>}
+                  {s.model&&<><dt>{t('Model','Μοντέλο')}</dt><dd>{s.model}</dd></>}
+                  {s.cost&&<><dt>{t('Cost','Κόστος')}</dt><dd>{s.cost}</dd></>}
+                  {s.parent&&<><dt>{t('Parent','Γονικό βήμα')}</dt><dd>{spans.find(p=>p.id===s.parent)?.name}</dd></>}
+                  {s.hits&&<><dt>{t('Results shown','Αποτελέσματα')}</dt><dd>{s.hits.length}</dd></>}
+                </dl>
+              </details>
+            </div>)}
+            </div>
+          </div>
+        </div>
+      </div>
+    })}
+  </section>
+</div>
+<script>
+  for(const host of document.querySelectorAll<HTMLElement>('[data-trace]')){
+    const viewer=host.querySelector('section')!;
+    const modal=host.querySelector('dialog')!;
+    const expand=viewer.querySelector<HTMLButtonElement>('.expand')!;
+    function revealStep(){
+      const tree=viewer.querySelector<HTMLElement>('[data-case]:not([hidden]) .tree')!;
+      const chosen=tree.querySelector<HTMLElement>('[data-step][aria-pressed=true]')!;
+      if(!chosen.offsetHeight)return;
+      const area=tree.getBoundingClientRect(),row=chosen.getBoundingClientRect();
+      if(row.top<area.top||row.bottom>area.bottom)tree.scrollTop+=row.top-area.top-(area.height-row.height)/2;
+    }
+    const resize=(open:boolean)=>{
+      expand.setAttribute('aria-pressed',String(open));
+      expand.querySelector('use')!.setAttribute('href',open?'#trace-close':'#trace-expand');
+      (open?modal:host).append(viewer);
+      if(open)modal.showModal();
+      expand.focus({preventScroll:true});
+      revealStep();
+    };
+    expand.onclick=()=>modal.open?modal.close():resize(true);
+    modal.onclose=()=>resize(false);
+    function group(scope:HTMLElement,selector:string,action:(b:HTMLButtonElement,index:number)=>void){
+      const buttons=scope.querySelectorAll<HTMLButtonElement>(selector);
+      buttons.forEach((b,index)=>b.onclick=()=>{
+        buttons.forEach(other=>other.setAttribute('aria-pressed',String(other===b)));
+        action(b,index);
+      });
+    }
+    function select(scope:HTMLElement,selector:string,b:HTMLButtonElement){
+      scope.querySelectorAll<HTMLElement>(selector).forEach(el=>el.hidden=el.id!==b.getAttribute('aria-controls'));
+    }
+    group(viewer,'.choices button',b=>{select(viewer,'[data-case]',b);revealStep()});
+    revealStep();
+    viewer.querySelectorAll<HTMLElement>('[data-case]').forEach(run=>{
+      const rows=Array.from(run.querySelectorAll<HTMLElement>('.row'));
+      const filter=run.querySelector('input')!;
+      const panels=run.querySelector<HTMLElement>('.panels')!;
+      function inspect(index=0){
+        run.querySelectorAll<HTMLButtonElement>('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+        const active=run.querySelector<HTMLElement>('[data-output]:not([hidden])')!;
+        active.querySelectorAll('details').forEach(el=>{
+          el.hidden=index?el.dataset.field!==['','input','output','attributes'][index]:el.dataset.missing==='true';
+          el.open=true;
+        });
+        panels.scrollTop=0;
+      }
+      group(run,'nav button',(_,i)=>inspect(i));
+      group(run,'[data-step]',b=>{select(run,'[data-output]',b);inspect()});
+      inspect();
+      function update(){
+        const q=filter.value.trim().toLowerCase();
+        const hidden=new Set<string>();
+        for(const row of rows){
+          const fold=row.querySelector<HTMLButtonElement>('.fold');
+          if(fold)fold.disabled=!!q;
+          row.hidden=q?!row.textContent?.toLowerCase().includes(q):hidden.has(row.dataset.parent||'');
+          if(row.hidden||fold?.getAttribute('aria-expanded')==='false')hidden.add(row.querySelector<HTMLElement>('[data-step]')!.dataset.step!);
+        }
+        run.querySelector<HTMLElement>('.empty')!.hidden=rows.some(row=>!row.hidden);
+      }
+      filter.oninput=update;
+      run.querySelectorAll<HTMLButtonElement>('[data-jump]').forEach(button=>button.onclick=()=>{
+        filter.value='';
+        run.querySelectorAll('.fold').forEach(b=>b.setAttribute('aria-expanded','true'));
+        update();
+        const target=run.querySelector<HTMLButtonElement>('[data-step="'+button.dataset.jump+'"]')!;
+        target.click();
+        target.focus({preventScroll:true});
+        revealStep();
+      });
+      run.querySelectorAll<HTMLButtonElement>('.fold').forEach(b=>b.onclick=()=>{
+        b.setAttribute('aria-expanded',String(b.getAttribute('aria-expanded')!=='true'));
+        update();
+      });
+      const bars=run.querySelector<HTMLButtonElement>('.bars')!;
+      bars.onclick=()=>bars.setAttribute('aria-pressed',String(run.classList.toggle('durations')));
+      run.querySelectorAll<HTMLButtonElement>('.copy').forEach(b=>b.onclick=async()=>{
+        const text=b.closest('.box')!.querySelector('.content')!;
+        try{
+          await navigator.clipboard.writeText(text.textContent||'');
+          b.classList.add('copied');
+          setTimeout(()=>b.classList.remove('copied'),1300);
+        }catch{window.getSelection()?.selectAllChildren(text)}
+      });
+    });
+  }
+</script>
+<style>
+.trace-host{--bg:#fff;--raised:#f1f5f9;--line:#cbd5e1;--mute:#495973;--ink:#17243a;--chosen:#dbeafe;--accent:#075985;--success:#06745d;--error:#ad2942;margin:2rem 0;text-align:left;color:var(--ink);font-size:.9rem;line-height:1.5}
+:global(.dark) .trace-host{--bg:#101522;--raised:#1b2233;--line:#343f56;--mute:#b4bfd2;--ink:#f1f5f9;--chosen:#133768;--accent:#8ad6ff;--success:#57daba;--error:#ff9daf}
+.console,dialog{color:var(--ink);background:var(--bg);font-size:.9rem;line-height:1.5}
+.console{border:1px solid var(--line);border-radius:13px;overflow:hidden}
+dialog{margin:auto;position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;padding:0;overscroll-behavior:contain}
+dialog .console{border:none;border-radius:0}
+:global(body:has(.trace-host dialog[open])){overflow:hidden}
+[hidden],.symbols{display:none!important}
+.toolbar,.choices,.tools,.status,.heading,header,nav,button{display:flex;align-items:center;gap:.5rem}
+button{color:inherit;cursor:pointer;min-height:34px;padding:.3rem .5rem;border-radius:6px;justify-content:center;line-height:1.35}
+button:hover,button[aria-pressed=true]:not([data-step]){background:var(--raised);color:var(--accent)}
+button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.toolbar,.status{justify-content:space-between;padding:.75rem 1rem;border-bottom:1px solid var(--line)}
+.toolbar strong{display:flex;align-items:center;gap:.5rem;font-size:1rem}
+.toolbar strong svg{color:var(--accent)}
+.choices{gap:.15rem;padding:.1rem;border:1px solid var(--line);border-radius:9px}
+.choices button{font-weight:600;padding-inline:.9rem}
+.choices button[aria-pressed=true]{background:var(--chosen)}
+.expand,.bars{border:1px solid var(--line)}
+.status{font-size:.8rem;color:var(--mute);padding-block:.6rem}
+b{color:var(--success)}b.failure{color:var(--error)}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.workspace{display:grid;grid-template-columns:41% 59%;height:34rem}
+dialog .workspace{height:calc(100dvh - 7rem)}
+.sidebar,.inspector{min-width:0;min-height:0;display:flex;flex-direction:column}
+.sidebar{border-right:1px solid var(--line)}
+.tree,.panels{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior:contain}
+.tools,nav{padding:.75rem;border-bottom:1px solid var(--line);min-height:62px}
+input{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.4rem .6rem;min-width:0;flex:1;color:inherit;font:inherit}
+input::placeholder{color:var(--mute)}
+.tree{padding:.45rem 0;--indent:14px}
+.row{position:relative;display:flex;padding-left:calc(4px + var(--level)*var(--indent))}
+.row:has([aria-pressed=true]){background:var(--chosen)}
+.row:hover{background-color:color-mix(in srgb,var(--chosen) 65%,transparent)}
+.row[data-parent]::before{content:'';position:absolute;left:calc(14px + (var(--level) - 1)*var(--indent));top:-1px;width:var(--indent);height:52%;border:solid var(--line);border-width:0 0 1px 1px;border-radius:0 0 0 6px}
+.row[data-parent]::after{content:'';position:absolute;pointer-events:none;left:14px;top:0;bottom:0;width:calc((var(--level) - 1)*var(--indent));background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px var(--indent))}
+.fold{width:22px;flex:none;padding:0;z-index:1}
+.fold svg{width:11px}
+.fold[aria-expanded=false] svg{transform:rotate(-90deg)}
+.fold:disabled{opacity:.35}
+[data-step]{flex:1;min-width:0;justify-content:flex-start;min-height:44px;padding:.45rem .6rem .45rem 0;text-align:left;font-size:.84rem;position:relative}
+[data-step]:only-child{margin-left:22px}
+[data-step] span{flex:1;min-width:0;overflow-wrap:anywhere}
+code{display:block;width:fit-content;max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:.68rem;color:var(--mute);margin-top:.25rem}
+small,em,dd{font: .75rem/1.4 ui-monospace,monospace;color:var(--mute)}
+em{border:1px solid var(--line);border-radius:4px;padding:0 .22rem}
+.durations [data-step]::after{content:'';position:absolute;bottom:1px;left:0;width:var(--width);height:3px;background:#389ce8;border-radius:2px}
+.root,.chain,.tool,.model,.search{width:21px;height:21px;padding:3px;border-radius:5px;color:#0e1b31;background:#81baff}
+.tool{background:#34d7b4}.search{background:#f58ac7}.model{background:#ffbf43}
+nav{gap:.15rem;color:var(--mute);font-size:.85rem}
+.panels{padding:1rem}
+.heading{font-size:1rem}.heading small{margin-left:auto}
+p{margin:.75rem 0;color:var(--mute);font-size:.86rem}
+.empty{padding:1rem}
+.child{width:100%;justify-content:start;padding:.5rem 0;text-align:start;border-top:1px solid var(--line);border-radius:0}
+.child small{margin-left:auto}
+summary{cursor:pointer;font-weight:600;padding:.85rem 0}
+summary::marker{color:var(--mute);font-size:.8em}
+.box,dl{border:1px solid var(--line);border-radius:7px;overflow:hidden;margin:0}
+header,.rank,dl,.content{padding:.7rem;overflow-wrap:anywhere}
+header{background:var(--raised);padding-block:.3rem;justify-content:space-between;font-size:.8rem;font-weight:600}
+.copied svg{display:none}.copied::after{content:'✓';color:var(--success)}
+.source{display:inline-block;margin:0 .7rem .65rem;font-size:.82rem}
+.rank{display:grid;align-items:start;grid-template-columns:auto 1fr auto;gap:.55rem;font-size:.84rem}
+.rank+.rank{border-top:1px solid var(--line)}
+a{color:var(--accent)}a:hover{text-decoration:underline}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.6rem;font-size:.84rem}
+dd{margin:0;text-align:right}
+@media(max-width:800px){
+.workspace,dialog .workspace{display:block;height:auto}
+.sidebar{border:0;border-bottom:1px solid var(--line)}
+.tree{max-height:16rem;--indent:11px}
+.panels{overflow:visible;padding:.8rem}
+.toolbar{flex-wrap:wrap;padding:.65rem}
+.choices{order:3;flex:1 0 100%}
+.choices button{flex:1}
+.status{padding:.5rem .75rem;font-size:.76rem}
+.tools,nav{padding:.5rem;min-height:0}
+nav{flex-wrap:wrap;font-size:.79rem;justify-content:space-between}
+nav button{padding-inline:.25rem}
+.fold{width:25px}
+[data-step]{font-size:.8rem;gap:.35rem}
+[data-step]:only-child{margin-left:25px}
+small,.rank small{font-size:.68rem}
+.rank{gap:.3rem;padding:.55rem}
+}
+</style>

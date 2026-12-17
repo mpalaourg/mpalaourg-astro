@@ -9,7 +9,7 @@ const title = project
   <button type="button" hidden aria-expanded="false" aria-controls="section-links">
     <span class="sr-only">{lang === 'el' ? 'Περιεχόμενα' : 'Contents'}, </span>
     <small>01</small><span data-current>{labels[0]}</span>
-    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 6 5 5 5-5"/></svg>
+    <svg aria-hidden="true" width="16" height="16" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 6 5 5 5-5"/></svg>
   </button>
   <nav id="section-links" aria-label={title}>
     <strong>{title}</strong>
@@ -21,9 +21,9 @@ const title = project
   const contents = document.querySelector<HTMLElement>('.article-contents')!;
   const button = contents.querySelector('button')!;
   const links = Array.from(contents.querySelectorAll('a'));
-  const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+  const sections = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
   const main = document.getElementById('main-content')!;
-  const menu = document.getElementById('nav-toggle')!;
+  const searchTrigger = document.getElementById('open-search')!;
   const wide = matchMedia('(min-width: 76rem)');
   const setOpen = (open: boolean) => button.setAttribute('aria-expanded', String(open));
 
@@ -32,7 +32,7 @@ const title = project
     button.hidden = wide.matches;
     contents.classList.toggle('contents-menu', !wide.matches);
     if (wide.matches) main.prepend(contents);
-    else menu.before(contents);
+    else searchTrigger.before(contents);
   }
   placeContents();
   wide.addEventListener('change', placeContents);
@@ -135,11 +135,16 @@ const title = project
     overflow-y: auto;
     overscroll-behavior: contain;
   }
+  @media (width < 23rem) {
+    .contents-menu button [data-current] { display:none; }
+    .contents-menu button { min-height:2.75rem; }
+  }
   @media (64rem <= width < 76rem) {
     .contents-menu { width: 12rem; }
   }
   @media (width < 64rem) {
-    .contents-menu { margin-left: auto; position: static; }
+    .contents-menu { margin-left: auto; position: static; flex: 1 1 0; }
+    .contents-menu button { margin-left: auto; }
     .contents-menu nav { left: auto; right: 1rem; top: 100%; }
   }
 </style>

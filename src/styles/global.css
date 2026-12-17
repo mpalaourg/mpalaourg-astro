@@ -42,11 +42,16 @@
 
 html { scroll-padding-top: 4.5rem; }
 .site-name abbr { display: none; }
+@media (width < 22rem) {
+  .site-name span { display:none; }
+  .site-name abbr { display:inline; }
+}
 @media (width < 34rem) {
   .site-name:has(~ .contents-menu) span { display: none; }
   .site-name:has(~ .contents-menu) abbr { display: inline; }
 }
 @media (width >= 64rem) {
+  #site-nav { margin-left:auto; }
   #site-nav > a[aria-current] {
     color: inherit;
     font-weight: 600;
@@ -55,8 +60,8 @@ html { scroll-padding-top: 4.5rem; }
   }
 }
 @media (width < 64rem) {
-  #nav-toggle { margin-left: auto; min-width: 2.75rem; }
-  .contents-menu + #nav-toggle { margin-left: 0; }
+  #open-search { margin-left:auto; }
+  #nav-toggle { min-width:2.75rem; }
   body > header:has(#nav-toggle[aria-expanded="true"]) { z-index: 90; }
   #nav-toggle:not([hidden])[aria-expanded="false"] + nav { display: none; }
   #nav-toggle:not([hidden]) + nav {

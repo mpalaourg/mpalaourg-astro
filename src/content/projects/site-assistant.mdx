@@ -1,6 +1,7 @@
 ---
 title: "The AI assistant behind this site"
 summary: "A bilingual (English and Greek) assistant that combines decision models, hybrid retrieval and cited answers to explore my work, research and articles on topics such as Formula 1."
+lead: "Start a conversation about one of my projects in English. Ask the next question in Greek, leave out the project name and the assistant has to work out what you mean. Here’s how I built that part of the chat."
 date: 2026-10-23
 chatIndex: approved
 featuredImage: "/projects/site-assistant/featured.webp"
@@ -19,29 +20,157 @@ import ProjectSectionNav from '../../components/projects/ProjectSectionNav.astro
 import ChatbotPersonas from '../../components/projects/ChatbotPersonas.astro';
 import ChatbotCallToAction from '../../components/projects/ChatbotCallToAction.astro';
 
-The site assistant is a **bilingual retrieval-augmented generation (RAG) application** built into this website. It answers questions about my work, research and articles by combining the site's pages with PDF documents and presentation slides.
+If you ask **“Which board did you use for Pi Messenger?”**, I can answer in three words. Raspberry Pi Zero. If you follow up with **“How often does it look for other devices?”**, I still know which project you mean and where to check. Under *Periodic delivery* on the [project page](/projects/pi-messenger/), I wrote that the client checks for peers **once a minute**.
 
-The architecture separates **request classification, evidence acquisition and answer generation**. Decision models select the conversational route, a planner identifies the required sources, and a writer produces the response from retrieved evidence. Cloudflare handles the application and persistence, Pinecone provides hybrid retrieval, and OpenRouter serves the model calls.
-
-The system follows a bounded workflow. Models can request evidence through a defined contract, but cannot execute code, issue database queries or browse arbitrary URLs.
+I wanted the assistant to follow that exchange even if you switched to Greek halfway through. It would have to work out what “it” referred to and find the one-minute interval in a different part of the page.
 
 <ProjectSectionNav />
 
-## Architecture
+<h2 id="architecture">What the conversation tells me</h2>
+
+The conversation identifies the project and the board. To find the interval, I use **retrieval-augmented generation (RAG)**. A **planner** uses the conversation and a catalogue of documents to suggest searches and pick sources. The server checks the plan and fetches the relevant passages. A second model, the **writer**, uses those passages and their citation IDs to answer in the language and style you chose.
 
 <ChatbotArchitecture />
 
-A **Cloudflare Pages Function** accepts the request after cookie-consent, ownership, Turnstile and rate-limit checks. Database reservations are atomic, and stable conversation and message identifiers make accepted submissions idempotent. A repeated submission resolves to the existing request.
+<details>
+<summary>What happens before the search starts</summary>
 
-A **question cache** can supply a stored answer without repeating generation. Cache hits use the same validation and persistence flow as generated responses. An unavailable cache returns control to the live workflow.
+A **Cloudflare Pages Function** handles each question. It checks cookie consent, access to the conversation, Turnstile and usage limits. It reserves a slot in D1 in a single database operation. If the browser sends the same message twice, the server recognises its ID and returns the existing request.
 
-The decision stage classifies the request as factual, courtesy, clarification or refusal. It returns a choice and a probability distribution. The server validates the distribution and checks the winning option's confidence and margin. Uncertainty escalates through the decision cascade; unresolved ambiguity produces clarification, while a complete decision-service outage prevents answer generation.
+For some questions I already have a saved answer. When the **cache** finds a match, the server checks and saves the reply as usual. If the cache is unavailable or has no match, the question goes to a decision model.
 
-For a factual request, the planner receives a **source catalog** containing titles, URLs and document metadata. Its output specifies search phrases and source selections. The server validates that plan before retrieving text. Catalog metadata guides source selection. Retrieved excerpts supply the factual evidence.
+A greeting needs no search. A question about Pi Messenger does. The model assigns a probability to each of four options, which cover factual answers, courtesies, requests for clarification and refusals. The server checks the probabilities and the gap between the top two. If the choice is unclear, it tries the next model. Persistent ambiguity leads to a follow-up question. If all the decision models fail, processing stops.
 
-The writer receives the resulting excerpts, citation identifiers, response language and persona. Conversation history resolves references in follow-up questions; retrieved excerpts supply the evidence for factual claims. The output contract distinguishes substantive answers from courtesies, clarifications and refusals, with source references required for factual answers.
+The models can request sources from the catalogue. They cannot run code, query the database directly or open arbitrary URLs.
 
-## Technology Stack
+</details>
+
+<h2 id="content-ingestion-and-metadata">How much of a page does the writer need?</h2>
+
+“Once a minute” tells you how often something happens. The rest of the sentence tells you the client checks for peers. That’s why I keep two sizes of excerpt. **Short passages** fit the embedding model’s input limit. When the search finds a match, the writer gets the **larger chunk** around it. For the same reason, I keep column headings with each row of a Formula 1 table so the writer can tell what a number like 18 counts.
+
+<figure class="my-10 text-center">
+  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-slate-700">
+    <img src="/projects/site-assistant/ingestion.svg" alt="Source ingestion separates canonical parent text in D1 from smaller embedding and BM25 passages in Pinecone, connected by parent IDs and shared metadata." width="1200" height="570" loading="lazy" decoding="async" class="mx-auto h-auto w-full" />
+  </div>
+  <figcaption class="mt-3 text-sm text-gray-500 dark:text-slate-400">Content preparation and the relationship between parent chunks, search passages and source metadata.</figcaption>
+</figure>
+
+A paper can appear on the site three times, as a publication page, a PDF and a set of slides. I link them with one document ID and keep the source of each passage separately. That way a citation can take you back to the file the assistant used.
+
+<details>
+<summary>How I prepare the pages, papers and slides</summary>
+
+Before deployment, I index the English and Greek pages, CVs, papers, project PDFs and slides. I leave out source code, ZIP files, credentials and conversations. The HTML parser keeps the main text and links, although some navigation labels slip through. **Docling** extracts text, tables and formulas by PDF page. For PowerPoint files I use the visible text in slide order. The assistant cannot read a figure stored only as an image.
+
+I record the language, format, source type, topics, section and, where available, the page or slide number. This helps the search avoid duplicate translations while still allowing an English paper to support a Greek answer. Checksums and version information let me trace a passage back to the text I indexed and how I extracted it.
+
+Building the site prepares the files locally. Separate scripts read the index configuration and upload each version to its own namespace. The IDs stay the same if I repeat an upload. I switch to the matching D1 data once the new index is ready.
+
+</details>
+
+<h2 id="hybrid-search">What if you ask in another language?</h2>
+
+“Pi Messenger” appears in both versions of the project. Where the English page says “checks for peers”, the Greek page says “ελέγχει για άλλους κόμβους”. I run two searches in parallel in Pinecone with the same source filters. **BM25** rewards exact terms like the project name. **Multilingual embeddings** help the search find the Greek sentence even when you ask in English.
+
+The two scores use different scales, so I combine the positions in the two lists using **reciprocal rank fusion (RRF)**. I group passages from the same chunk before selecting candidates. A second model, `bge-reranker-v2-m3`, can then reorder them based on the question.
+
+<figure class="my-10 text-center">
+  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-slate-700">
+    <img src="/projects/site-assistant/retrieval.svg" alt="Parallel semantic and BM25 searches feed RRF, canonical D1 text resolution, optional reranking and context assembly. Skipping reranking keeps fused order; a Pinecone failure uses D1 keyword search." width="1200" height="600" loading="lazy" decoding="async" class="mx-auto h-auto w-full" />
+  </div>
+  <figcaption class="mt-3 text-sm text-gray-500 dark:text-slate-400">Parallel retrieval, rank fusion and optional reranking before evidence is assembled.</figcaption>
+</figure>
+
+Pinecone returns IDs. The server uses them to fetch the original text and source details from **D1**. It limits how many passages the writer receives, gives different sources a chance to appear and respects any sources you selected.
+
+If the reranker is unavailable, the results keep their RRF order. If Pinecone fails, I fall back to **FTS5 keyword search in D1**. An empty list from a successful search stays empty.
+
+<h2 id="source-constraints-and-response-styles">Choosing the source and the voice</h2>
+
+If you already know which document you want to ask about, type **`@`** and search by title, filename or content. Select the thesis PDF, for example, and the assistant will look for the answer there. The server checks the selection against the index and saves it with the question so you can see which sources you used later.
+
+You can choose how much detail you want and how formal the reply sounds. I added five styles, each available in English and Greek.
+
+<ChatbotPersonas />
+
+The same checks and citation rules apply to all five. The assistant remembers your choice for each conversation. If you change it halfway through, the earlier replies keep their original style.
+
+<h2 id="the-chat-interface">What happens if you leave halfway through?</h2>
+
+Suppose you ask about the one-minute interval and then open a previous conversation about Formula 1. The server keeps working on your question, and the client tracks which conversation started the request. When you return to Pi Messenger, the reply is there. The Formula 1 conversation stays as you left it.
+
+The first words appear while the model is still writing. The browser reads them from a stream of **server-sent events (SSE)** over POST. If an attempt fails, the preview clears before the next model starts. Once the server checks and saves the reply, it sends the final text, citations and the name of the model that answered.
+
+<figure class="my-10 text-center">
+  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-slate-700">
+    <img src="/projects/site-assistant/streaming.svg" alt="Sequence of the browser, API, model and D1: stream answer previews, validate the completed response, persist it, then send the final reply." width="1200" height="620" loading="lazy" decoding="async" class="mx-auto h-auto w-full" />
+  </div>
+  <figcaption class="mt-3 text-sm text-gray-500 dark:text-slate-400">Event sequence from streaming previews to a validated, saved answer.</figcaption>
+</figure>
+
+You can also press **Stop**. The server checks that the conversation belongs to your browser and uses an `AbortSignal` to interrupt model calls, searches or playback of a cached answer. Storing the status in D1 lets one worker signal another. A reply saved before you pressed Stop stays in your history.
+
+<details>
+<summary>Editing, copying and saving replies</summary>
+
+I use the same TypeScript client for the chat page and the floating panel. You can resize the panel with the mouse or keyboard. Once you accept cookies, `sessionStorage` keeps your draft, selected sources, panel size and active conversation as you move between pages in the same tab.
+
+When you edit the last question, the original attachments stay with it. A single D1 transaction replaces the previous turn and accepts the new request. The model sees only the revised turn. Completed replies still count towards the daily limit. Failed and cancelled attempts release their slot, but the short-term limits still apply.
+
+I use the same code to display a reply as it arrives and when you open it again later. A **CommonMark** parser identifies headings, lists, quotes and code. The browser builds the page from those elements. KaTeX displays the maths and leaves the original expression in place if it cannot render it.
+
+You can follow a citation to a page, PDF or presentation, copy the reply as Markdown or plain text and download the files it cites. For several files at once, the browser loads **fflate** to create a ZIP. The application checks link destinations, asks before opening an external site and only displays published images from the cited sources.
+
+You can start, rename, archive, restore and delete conversations from the same browser. I also added a tour you can replay, keyboard navigation, visible focus indicators and support for reduced motion.
+
+</details>
+
+<h2 id="validation-and-privacy">Who can see the conversation?</h2>
+
+Chat storage and provider calls start after you accept cookies. D1 links your history to an anonymous browser session through a hashed token. If you withdraw consent, chat closes across tabs. Your history expires automatically, and you can delete it earlier. Deleting your history from the site does not erase separately stored diagnostics or data already processed by providers.
+
+The server checks access to each conversation, uses SQL parameters and enforces time and usage limits. It calls the providers directly so their credentials stay on the server. The browser ignores raw HTML from the model. I also disable trusted HTML and URL commands in KaTeX.
+
+Before showing you a citation, the server checks that its ID belongs to a source it actually retrieved. It also checks the format of each model response, the search plan, links, images, suggested questions and contact details. The prompts mark questions, earlier messages, attachments and source text as untrusted input.
+
+<h2 id="observability">Where did the time go?</h2>
+
+When a reply takes longer than expected, I use **LangSmith** to see where the time went. Each message has its own trace within the conversation. I can inspect the initial decision, search plan, retrieval, rank fusion, reranking, writing, storage and title generation separately. Each step records the timing, model, usage and errors when available. I keep development and production in separate projects.
+
+<figure class="my-10 text-center">
+  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-slate-700">
+    <img src="/projects/site-assistant/tracing.svg" alt="A message trace groups the answer pipeline and independent title work, with a separate best-effort export to LangSmith." width="1200" height="545" loading="lazy" decoding="async" class="mx-auto h-auto w-full" />
+  </div>
+  <figcaption class="mt-3 text-sm text-gray-500 dark:text-slate-400">Trace structure separates answer work, background titles and best-effort export.</figcaption>
+</figure>
+
+I measure three points in time. When did the first words arrive? When was the full reply saved? When did the background tasks finish? This lets me see how long you waited even if the title or the trace took longer.
+
+I load the LangSmith SDK only when tracing is on. I can choose how many requests to sample and what to record. I filter out raw prompts, source text, credentials, browser tokens and private server data. If a background export fails or takes too long, the application drops the trace and the conversation continues.
+
+<h2 id="models-and-fallbacks">What if a model fails?</h2>
+
+If a call times out, the connection fails or the result has the wrong format, the server tries the next model. All attempts share one deadline and follow the same rules for sources and answers. A valid refusal ends the request. I record which model OpenRouter used for each decision, reply and title.
+
+The title can arrive after the reply. If that call fails, the first question stays as the title. If you’ve already renamed the conversation, the name you chose stays in place.
+
+<details>
+<summary>Model order and routing tests</summary>
+
+I use one set of models to decide how to handle a question and another to plan the search and write the answer. The server tries them in this order.
+
+- **Decisions:** `Baseten Mammoth 1` → `Baseten Elephant 1` → `Inception Mercury Decide` → `TypeSafe Jev 1.14`.
+- **Planning and answers:** `NVIDIA Nemotron 3 Ultra 550B A55B` → `Google Gemma 4 31B IT` → `OpenRouter router` → `GLM 5.3 Flash`.
+- **Conversation titles:** `NVIDIA Nemotron 3 Ultra 550B A55B`, in an independent background task.
+
+On October 22, after refining the criteria, I recorded 28 correct routing decisions in 28 bilingual cases with Jev. These covered greetings, ambiguous questions, follow-ups and requests outside the site’s scope. The other models were unavailable. I no longer have the individual records to rescore that test.
+
+</details>
+
+<div id="technology-stack">
+<details>
+<summary>Technology stack</summary>
 
 | Layer | Implementation |
 | --- | --- |
@@ -55,126 +184,11 @@ The writer receives the resulting excerpts, citation identifiers, response langu
 | Response rendering | **CommonMark**, a restricted DOM renderer, **KaTeX** and lazy-loaded **fflate** for document archives. |
 | Verification and tracing | **Cloudflare Turnstile** and **LangSmith**. |
 
-## Models and Fallbacks
+</details>
+</div>
 
-Decision routing and chat generation have separate model sequences. Each chain runs from primary to final fallback:
+<h2 id="evaluation">One more question about that board</h2>
 
-- **Decisions:** `Baseten Mammoth 1` → `Baseten Elephant 1` → `Inception Mercury Decide` → `TypeSafe Jev 1.14`.
-- **Planning and answers:** `NVIDIA Nemotron 3 Ultra 550B A55B` → `Google Gemma 4 31B IT` → `OpenRouter router` → `GLM 5.3 Flash`.
-- **Conversation titles:** `NVIDIA Nemotron 3 Ultra 550B A55B`, in an independent background task.
-
-Timeouts, transport failures and invalid output advance through the configured fallbacks within a shared request deadline. Each attempt retains the same evidence and output requirements. A valid refusal completes the request.
-
-The application records the **actual model returned by the provider**, including the model selected behind the `OpenRouter router`. Decision and title calls have separate attribution from the answer.
-
-Title persistence is independent of reply persistence. A failed title call retains the initial question as the title, and a concurrent manual rename takes precedence over a generated title.
-
-## Content Ingestion and Metadata
-
-The corpus includes English and Greek pages, CVs, research and project PDFs, thesis material and PPTX presentations. It covers the workshop, Formula season articles, guides and championship pages. Source code, ZIP archives, credentials and visitor conversations are excluded from ingestion.
-
-HTML extraction retains editorial content and published links while removing scripts, navigation and controls. **Docling** converts PDFs into page-aware text, tables and detected formulas. PPTX extraction follows visible slide text in presentation order. These operations run before deployment, preparing the content for searches during request handling.
-
-The ingestion pipeline produces **parent chunks and smaller embedding passages**. Passages provide bounded embedding inputs, while parent chunks preserve enough surrounding text for answer generation. Table rows include their column labels so that retrieved values retain their meaning outside the original page layout. Image-only document figures are not interpreted.
-
-<figure class="my-10 text-center">
-  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-slate-700">
-    <img src="/projects/site-assistant/ingestion.svg" alt="Source ingestion separates canonical parent text in D1 from smaller embedding and BM25 passages in Pinecone, connected by parent IDs and shared metadata." width="1200" height="570" loading="lazy" decoding="async" class="mx-auto h-auto w-full" />
-  </div>
-  <figcaption class="mt-3 text-sm text-gray-500 dark:text-slate-400">Content preparation and the relationship between parent chunks, search passages and source metadata.</figcaption>
-</figure>
-
-Each passage carries canonical source and document identity, language, source type, format, topics, section headings and page or slide position where available. Checksums, extraction provenance and corpus versions associate search records with their originating text. Shared document identity connects a publication page, its primary PDF and its presentation without treating them as equivalent evidence.
-
-This metadata supports source selection and context assembly. A technical paper question can target the primary PDF, while a general overview can use its publication page. General retrieval reduces duplicate translated sources without excluding an English primary paper from a Greek answer.
-
-A declarative index manifest and synchronization scripts manage provisioning and uploads. Content versions use separate namespaces, and the matching D1 corpus is activated after upload and readiness checks. Stable record identifiers make repeated uploads idempotent; a normal site build prepares artifacts without mutating remote indexes.
-
-## Hybrid Search
-
-Pinecone executes **dense semantic retrieval and BM25 retrieval** in parallel under the same source filters. Multilingual embeddings handle semantic similarity, including cross-language queries. BM25 matches terms in document titles and text.
-
-The branches produce scores on different scales. **RRF combines their rank positions**, avoiding a direct sum of embedding and BM25 scores. Passage results are grouped by parent chunk before candidate selection. The optional reranker then evaluates those candidates against the query using `bge-reranker-v2-m3`.
-
-<figure class="my-10 text-center">
-  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-slate-700">
-    <img src="/projects/site-assistant/retrieval.svg" alt="Parallel semantic and BM25 searches feed RRF, canonical D1 text resolution, optional reranking and context assembly. Skipping reranking keeps fused order; a Pinecone failure uses D1 keyword search." width="1200" height="600" loading="lazy" decoding="async" class="mx-auto h-auto w-full" />
-  </div>
-  <figcaption class="mt-3 text-sm text-gray-500 dark:text-slate-400">Parallel retrieval, rank fusion and optional reranking before evidence is assembled.</figcaption>
-</figure>
-
-Retrieval IDs are resolved against the **canonical D1 corpus**. The answer receives the canonical text and its validated source metadata. Context assembly applies configurable candidate and context bounds, source diversity and the scope of any explicit attachments.
-
-The fallback behavior distinguishes search failure from ranking failure. If model reranking is skipped or unavailable, the application keeps the RRF ordering. A Pinecone failure switches retrieval to **D1 FTS5 keyword search**. A successful empty Pinecone result stays empty and does not trigger a second search.
-
-## Source Constraints and Response Styles
-
-**`@` references** select existing indexed pages or files. The picker searches titles, filenames and content; the resulting source identifiers are validated by the server. Attached sources constrain retrieval and context assembly. Their contents are treated as source material throughout the pipeline. They are persisted with the question so its evidence boundary remains explicit in conversation history.
-
-Language and persona are separate inputs to generation. English and Greek guidance controls phrasing and terminology, while the selected persona controls register and response length:
-
-<ChatbotPersonas />
-
-All five styles share the same scope, source requirements and output validation. The selection persists per conversation, while each saved reply retains its own style. Retrieval language and response language can differ, allowing Greek answers from English papers and English answers from Greek pages.
-
-## The Chat Interface
-
-The dedicated page and floating panel share a **TypeScript client and rendering pipeline**. Cookie consent gates `sessionStorage` for drafts, selected sources, panel dimensions and the active conversation. The floating panel supports pointer and keyboard resizing, and its state is restored across same-tab navigation.
-
-A **POST-based SSE connection** carries structured response events. The client extracts answer-text previews from the structured events. Failed attempts clear their preview before fallback generation. A completed reply is emitted after final validation and persistence, with its citations and actual model attribution.
-
-**Each conversation owns its generation state across view changes.** Stream callbacks update their originating thread, and late responses cannot overwrite another conversation. Accepted server work can continue across view changes. Independent title tasks and idempotent message identifiers keep concurrent requests associated with the correct saved records.
-
-The **Stop control** replaces Send while a response is running. It sends an ownership-checked cancellation to the backend, where a shared `AbortSignal` interrupts model calls, retrieval and cached-answer playback. D1 holds the run state so cancellation also reaches a request executing in another worker. A completion that has already been saved remains complete.
-
-The latest question can be edited in place and submitted again with its original source attachments. Replacement and admission of the new run share an **atomic D1 transaction**. The previous turn leaves the active conversation history and the next model context. Completed answers retain their daily usage; failed and cancelled runs release their reservation. Short-term attempt limits remain active across retries.
-
-<figure class="my-10 text-center">
-  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-slate-700">
-    <img src="/projects/site-assistant/streaming.svg" alt="Sequence of the browser, API, model and D1: stream answer previews, validate the completed response, persist it, then send the final reply." width="1200" height="620" loading="lazy" decoding="async" class="mx-auto h-auto w-full" />
-  </div>
-  <figcaption class="mt-3 text-sm text-gray-500 dark:text-slate-400">Event sequence from streaming previews to a validated, saved answer.</figcaption>
-</figure>
-
-Response text is parsed into a **CommonMark syntax tree** and rendered through a restricted DOM builder. Streamed and saved answers use the same path for emphasis, lists, headings, quotations, inline code and fenced blocks. KaTeX handles inline and display mathematics, retaining literal text for expressions that cannot be rendered.
-
-Citations resolve to pages, PDFs and slides. Markdown and plain URLs pass destination validation, with external navigation gated by an acknowledgement. Images are limited to published assets associated with cited sources. Copy supports Markdown and plain-text representations; document downloads use validated references, with **fflate loaded on demand** for multi-file ZIP creation.
-
-Conversation management supports creation, renaming, archiving, restoration and deletion under browser ownership. The client also provides a replayable feature tour, keyboard navigation, focus states and reduced-motion behavior. Response validation also covers optional follow-up questions and contact references.
-
-## Validation and Privacy
-
-Validation occurs at the **decision, planning, retrieval and response boundaries**. Model outputs must satisfy the expected structure before advancing. Source selections, citation identifiers, links and images are checked against server-controlled evidence. Prompts distinguish application instructions from untrusted questions, history, attachments and source text.
-
-The backend enforces browser ownership, bound SQL, atomic usage reservations, deadlines and rate limits. Provider requests are assembled server-side, with credentials and private configuration excluded from browser payloads. Raw model HTML is not inserted into the page, and KaTeX runs without trusted HTML or URL commands.
-
-History is associated with an anonymous browser session using hashed ownership tokens in D1. Cookie consent precedes chat storage and provider requests; withdrawal disables chat access and synchronizes the preference across tabs. History expires automatically and can be deleted by the visitor. Deleting application history does not remove records already processed by external providers or separately retained diagnostics.
-
-These application controls enforce scope, evidence boundaries and output validation. Assessing factual entailment and prompt-injection resistance requires ongoing evaluation. A valid citation identifies retrieved evidence; each generated claim still needs to be checked against that evidence.
-
-## Observability
-
-**LangSmith** uses separate development and production projects. A message is a root trace, grouped by conversation ID, with child spans for routing, planning, retrieval, rank fusion, reranking, generation, persistence and title creation. Available model usage, attribution, timing and categorized failures are recorded at the corresponding stage.
-
-<figure class="my-10 text-center">
-  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-slate-700">
-    <img src="/projects/site-assistant/tracing.svg" alt="A message trace groups the answer pipeline and independent title work, with a separate best-effort export to LangSmith." width="1200" height="545" loading="lazy" decoding="async" class="mx-auto h-auto w-full" />
-  </div>
-  <figcaption class="mt-3 text-sm text-gray-500 dark:text-slate-400">Trace structure separates answer work, background titles and best-effort export.</figcaption>
-</figure>
-
-Timing separates the **first answer-text event, saved-answer completion and background completion**. Title generation and trace export do not extend the saved-answer measurement, allowing response latency to be distinguished from unrelated background work.
-
-LangSmith is a **light, best-effort dependency**. The SDK loads only when tracing is enabled. Bounded exports run in the background and are dropped on failure; serialization, scheduling or transport failures do not interrupt answering. Content capture and sampling are configurable, with redaction and exclusions for raw prompts, source bodies, credentials, ownership tokens and private server context.
-
-## Evaluation
-
-Evaluation separates **routing behavior, retrieval relevance, answer grounding and application correctness**. Automated regression tests cover response contracts, source restrictions, consent, ownership, atomic limits, idempotency, concurrent requests, streaming and dependency failures. Live model checks exercise behavior that mocked provider responses cannot establish.
-
-For routing, **`Jev` correctly classified 28 English and Greek cases** covering factual requests, courtesies, follow-ups, ambiguity and scope violations. That result applies to the tested cases and model; the other decision routes were unavailable during the session and were not assessed for accuracy.
-
-Retrieval checks compared semantic, BM25 and reranked results with expected sources for workshop, career, research and Formula questions in both languages. Broad championship-points queries exposed a remaining ambiguity: season reviews could rank above the rules guide. Finding the relevant subject therefore remains distinct from retrieving the best evidence for the requested detail.
-
-End-to-end checks covered evidence use, contextual follow-ups, explicit attachments, bilingual generation and persona consistency. Operational tests separately verify persistence, model fallbacks and continued answering when optional tracing fails.
+We know which board I used and how often the client checks for peers. What happens if you ask **“How much does a Raspberry Pi Zero cost today?”** I never put a price on the project page, yet my local search experiment picked the same sentence it had used to identify the board. [Follow the search step by step](/projects/site-assistant/evaluation/) to see why, and how the same rule performed on 50 questions in English and Greek.
 
 <ChatbotCallToAction lang="en" />

@@ -17,8 +17,8 @@ const experiences = [
         date_start: "Apr 2026",
         date_end: "",
         current: true,
-        description: "",
-        skills: ["Azure Databricks", "FastAPI", "NoSQL", "Multi-agent Systems", "NLP"],
+        description: "I build automated testing and evaluation pipelines for AI agents and LLM applications before they go into production.",
+        skills: ["LLM evaluation", "Automated testing"],
       },
       {
         title: "Machine Learning Engineer",
@@ -113,28 +113,28 @@ const experiences = [
   </Fragment>
   <div class="max-w-6xl mx-auto">
     <!-- About Me Section -->
-    <section class="py-10 px-4 sm:py-12 sm:px-6">
-      <div class="flex flex-col md:flex-row gap-8 items-center md:items-start">
+    <section class="pt-8 pb-4 px-4 sm:pt-12 sm:px-6">
+      <div class="flex flex-col md:flex-row gap-5 md:gap-8 items-center md:items-start">
         <div class="shrink-0 flex justify-center">
           <img
             src="/media/avatar-small.webp"
             alt="Georgios Balaouras"
             width="320"
             height="320"
-            class="w-40 h-40 rounded-full object-cover border-4 border-slate-200 dark:border-slate-700"
+            class="size-28 md:size-40 rounded-full object-cover border-4 border-slate-200 dark:border-slate-700"
           />
         </div>
         
         <!-- Right: Info -->
         <div class="flex-1">
           <h1 class="text-4xl font-bold mb-2">Georgios Balaouras</h1>
-          <p class="text-xl text-gray-600 dark:text-slate-400 mb-4">Senior Machine Learning Engineer</p>
+          <p class="text-xl text-gray-600 dark:text-slate-400 mb-4">Senior Machine Learning Engineer · Kaizen Gaming</p>
           
           <p class="text-gray-600 dark:text-slate-400 mb-4 text-left sm:text-justify leading-relaxed">
             I build production ML and LLM systems, including agentic AI applications that turn complex data into useful decisions. My background spans video summarization research at CERTH-ITI and ML engineering at enterprise scale. I care about making these systems reliable, measurable, and practical to use. Away from work, you'll find me analyzing the latest Formula 1 race or hunting for the perfect freddo espresso. 🏎️☕
           </p>
           
-          <div class="flex gap-4">
+          <div class="flex flex-wrap gap-4">
             <a
               href="https://github.com/mpalaourg"
               target="_blank"
@@ -160,12 +160,13 @@ const experiences = [
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
               CV
             </a>
+            <a class="hover:underline" href="#contact">Contact</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Experience Section -->
+    <HomeContentSections lang="en">
     <section class="py-8 px-4 sm:px-6" id="experience">
       <div class="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 class="text-2xl font-bold" id="experience-heading">Experience</h2>
@@ -241,22 +242,8 @@ const experiences = [
     </section>
 
     <ExperienceTimelineScript />
+    </HomeContentSections>
 
-    <script>
-      // CV language detection
-      const cvLink = document.getElementById('cv-link');
-      if (cvLink && window.location.pathname.includes('/el/')) {
-        cvLink.href = '/el/media/files/resume_gr.pdf';
-      } else if (cvLink) {
-        cvLink.href = '/media/files/resume_en.pdf';
-      }
-    </script>
-
-
-
-    <HomeContentSections lang="en" />
-
-    <!-- Contact Section -->
     <section id="contact" class="py-8 px-4 sm:px-6 scroll-mt-24">
       <h2 class="text-2xl font-bold mb-4">Get in Touch</h2>
       <p class="text-gray-600 dark:text-slate-400 mb-6">

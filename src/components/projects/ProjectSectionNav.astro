@@ -3,9 +3,9 @@ import ArticleContents from '../ArticleContents.astro';
 
 interface Props { lang?: 'en' | 'el' }
 const { lang = 'en' } = Astro.props;
-const ids = ['architecture', 'models-and-fallbacks', 'hybrid-search', 'the-chat-interface', 'evaluation'];
+const ids = ['architecture', 'hybrid-search', 'the-chat-interface', 'models-and-fallbacks', 'evaluation'];
 const labels = lang === 'el'
-  ? ['Αρχιτεκτονική', 'Μοντέλα', 'Αναζήτηση', 'Chat', 'Αξιολόγηση']
-  : ['Architecture', 'Models', 'Retrieval', 'Chat features', 'Evaluation'];
+  ? ['Αρχιτεκτονική', 'Αναζήτηση', 'Chat', 'Μοντέλα', 'Αξιολόγηση']
+  : ['Architecture', 'Retrieval', 'Chat features', 'Models', 'Evaluation'];
 ---
 <ArticleContents {lang} {ids} {labels} project />

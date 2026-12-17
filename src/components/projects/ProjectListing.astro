@@ -1,7 +1,9 @@
 ---
+import { getCollection } from 'astro:content';
+import ProjectIcon from './ProjectIcon.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectResources from './ProjectResources.astro';
-import { projectVisuals } from '../../utils/projects';
+import { featuredProjectCount, projectVisuals } from '../../utils/projects';
 import type { ProjectEntry, ProjectLanguage } from '../../utils/projects';
 import { cardImage } from '../../utils/card-image';
 
@@ -12,6 +14,7 @@ interface Props {
 
 const { posts, lang } = Astro.props;
 const isEl = lang === 'el';
+const articles = await getCollection(isEl ? 'articles-el' : 'articles');
 const prefix = isEl ? '/el' : '';
 const labels = isEl
   ? {
@@ -42,7 +45,7 @@ const labels = isEl
     </header>
 
     <div class="grid gap-5 sm:gap-6">
-      {posts.map((post) => {
+      {posts.slice(0, featuredProjectCount).map((post) => {
         const visual = projectVisuals[post.slug];
         const detailUrl = `${prefix}/projects/${post.slug}/`;
         return (
@@ -52,18 +55,25 @@ const labels = isEl
                 {post.data.date.toLocaleDateString(isEl ? 'el-GR' : 'en-GB', { month: 'long', year: 'numeric' })}
               </p>
               <h2 class="mb-3 text-2xl font-semibold leading-tight tracking-tight sm:text-[1.7rem]">
-                <a href={detailUrl} class="hover:text-orange-700 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:hover:text-orange-400">
+                <a data-preview="plain" href={detailUrl} class="hover:text-orange-700 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:hover:text-orange-400">
                   {post.data.title}
                 </a>
               </h2>
               <p class="text-base leading-7 text-gray-700 dark:text-slate-200">{post.data.summary}</p>
               <div class="mt-5"><ProjectResources post={post} lang={lang} /></div>
+              {articles.filter(entry=>entry.data.project===post.slug).map(entry=>(
+                <nav aria-label={isEl?'Σχετικό άρθρο':'Related article'} class="mt-5 border-t border-slate-300 pt-4 dark:border-slate-700">
+                  <a href={detailUrl+entry.slug+'/'} class="text-sm font-semibold text-sky-800 hover:underline dark:text-sky-300">
+                    {isEl?'Άρθρο':'Article'} · {entry.data.title} →
+                  </a>
+                </nav>
+              ))}
             </div>
 
             {post.data.featuredImage && (
               <figure class="min-w-0">
                 <a href={detailUrl} aria-label={`${labels.imageLink}: ${post.data.title}`} class="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500">
-                  <div class="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-slate-100 p-3 dark:bg-slate-700/60">
+                  <div class="grid place-items-center overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-700/60">
                     <img
                       src={cardImage(post.data.featuredImage)}
                       alt={visual?.alt[lang] ?? post.data.title}
@@ -71,7 +81,7 @@ const labels = isEl
                       height={visual?.height ?? 800}
                       loading="lazy"
                       decoding="async"
-                      class="max-h-full max-w-full object-contain"
+                      class="w-full h-auto"
                     />
                   </div>
                 </a>
@@ -82,5 +92,20 @@ const labels = isEl
         );
       })}
     </div>
+    {posts.length > featuredProjectCount && (
+      <section class="mt-12">
+        <h2 class="mb-4 text-2xl font-bold">{isEl ? "Παλαιότερα έργα" : "Earlier work"}</h2>
+        {posts.slice(featuredProjectCount).map(post => (
+          <article class="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 border-t border-slate-300 py-5 dark:border-slate-700 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-4">
+            <ProjectIcon slug={post.slug} />
+            <div>
+              <h3 class="font-semibold"><a data-preview="plain" class="hover:underline" href={prefix + '/projects/' + post.slug + '/'}>{post.data.title} →</a></h3>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">{post.data.summary}</p>
+            </div>
+            <div class="col-start-2 md:col-start-3"><ProjectResources post={post} lang={lang} /></div>
+          </article>
+        ))}
+      </section>
+    )}
   </div>
 </BaseLayout>
