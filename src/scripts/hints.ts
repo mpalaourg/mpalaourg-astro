@@ -4,7 +4,7 @@ hint.className = 'site-hint';
 hint.setAttribute('aria-hidden', 'true');
 hint.popover = 'manual';
 hint.hidden = true;
-document.body.append(hint);
+document.body.appendChild(hint);
 
 let active: HTMLElement | null = null;
 let timer: number | undefined;

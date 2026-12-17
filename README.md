@@ -119,7 +119,12 @@ npm test
 npm run test:workers
 npx tsc --noEmit
 npm run build
+npm run test:browser
 ```
+
+The Playwright checks use installed Chrome and serve files directly from the latest local build. They stub network access. The homepage checks cover mobile and desktop widths in English and Greek, with light and dark themes. Run the build again after changing the site.
+
+The season pages and comparison tool use the SVGs and JSON snapshots generated together by `scripts/generate-f1-season-charts.py`. Check the scoring rules in the comparison component before adding a new year.
 
 The build produces `dist/`, verifies metadata and images, and generates the chat index. For a runtime check, use Wrangler to visit both languages, a missing route, the F1 results popup and the chat panel.
 

@@ -13,7 +13,8 @@ const skip = new Set(['script', 'style', 'nav', 'button', 'form', 'svg', 'noscri
 export function text(node = {}) {
   if (skip.has(node.tagName)) return '';
   const attrs = new Map((node.attrs || []).map(a => [a.name, a.value]));
-  if (attrs.has('data-playful-signals') || /(?:nasa-widget|f1-race-preview|f1-race-widget|fact-widget|music-widget|quote-widget|joke-widget)/.test(attrs.get('class') || '') || attrs.get('aria-hidden') === 'true' || attrs.has('hidden')) return '';
+  if (attrs.has('data-chat-exclude') || attrs.has('data-playful-signals') || /(?:nasa-widget|f1-race-preview|f1-race-widget|fact-widget|music-widget|quote-widget|joke-widget)/.test(attrs.get('class') || '') || attrs.get('aria-hidden') === 'true' || attrs.has('hidden')) return '';
+  if (node.tagName === 'figure' && attrs.has('data-chat-summary')) return attrs.get('data-chat-summary');
   if (node.nodeName === '#text') return node.value;
   const content = (node.childNodes || []).map(text).join(' ').replace(/\s+/g, ' ').trim();
   const href = attrs.get('href') || '';

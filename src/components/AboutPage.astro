@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SkillsetSection from './SkillsetSection.astro';
 import NASAWidget from './NASAWidget.astro';
 import AboutCarousel from './AboutCarousel.astro';
 import F1RacePreview from './F1RacePreview.astro';
@@ -86,6 +87,8 @@ const profilePageData = {
         </div>
       </div>
     </section>
+
+    <SkillsetSection lang={lang} />
 
     <section class="mt-16" aria-labelledby="about-nasa-heading">
       <p class="text-sm font-semibold uppercase tracking-[0.2em] text-orange-700 dark:text-orange-400">{copy.nasaEyebrow}</p>

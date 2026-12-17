@@ -28,7 +28,7 @@ for (const file of await readdir('dist', { recursive: true })) {
       !(attr(parent, 'class')?.split(' ').includes('sources') && attr(parent.parentNode, 'class')?.split(' ').includes('champions-page'))) {
       parent = parent.parentNode;
     }
-    if (!parent) continue;
+    if (!parent && !attr(node, 'data-preview')) continue;
     let url;
     try { url = new URL(attr(node, 'href'), site + path); } catch { continue; }
     if (!['https:', 'http:'].includes(url.protocol)) continue;

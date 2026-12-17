@@ -1,6 +1,6 @@
 # Technology marks used in the project illustration
 
-Local copies of public brand assets, retrieved 24 October 2026. The illustration
+Public brand assets were retrieved on 24 October 2026. The illustration
 embeds these SVG paths directly; viewing it makes no third-party requests.
 Monochrome colors and display sizes are adapted to the diagram background.
 

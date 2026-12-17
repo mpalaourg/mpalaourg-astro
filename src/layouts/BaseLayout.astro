@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import SiteSearch from "../components/SiteSearch.astro";
 import SiteChat from "../components/SiteChat.astro";
 import CookiePopup from "../components/CookiePopup.astro";
 
@@ -105,6 +106,12 @@ const shareAlt = ogImageAlt ?? (champions
       >
         <a href={homePath} class="site-name whitespace-nowrap font-semibold" aria-label="Georgios Balaouras"><span>Georgios Balaouras</span><abbr aria-hidden="true">GB</abbr></a>
 
+        <button id="open-search" type="button" aria-controls="site-search" aria-haspopup="dialog"
+          aria-label={isEl ? "Αναζήτηση" : "Search"} aria-keyshortcuts="Control+k Meta+k"
+          data-hint={isEl ? "Αναζήτηση (⌘ K / Ctrl K)" : "Search (⌘ K / Ctrl K)"}
+          class="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 lg:order-last lg:size-9">
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+        </button>
         <button id="nav-toggle" type="button" hidden aria-controls="site-nav" aria-expanded="false"
           class="min-h-11 rounded-lg border border-gray-300 px-3 text-sm font-medium lg:hidden dark:border-gray-700">
           <span class="menu-open max-sm:sr-only">{isEl ? "Μενού" : "Menu"}</span>
@@ -153,54 +160,14 @@ const shareAlt = ogImageAlt ?? (champions
                 {isEl ? "Βιογραφικό" : "Resume/CV"}
             </a>
 
-          <!-- Language switcher -->
-          <div class="relative z-50 group hidden lg:block">
-            <button
-              type="button"
-              aria-label={isEl ? "Αλλαγή γλώσσας" : "Change language"}
-              tabindex="0"
-              class="flex items-center gap-1 rounded-md border px-2 py-1 text-sm
-                     border-gray-300 bg-gray-100 text-gray-800
-                     hover:bg-gray-200
-                     dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100
-                     dark:hover:bg-gray-700"
-            >
-              🌐
-            </button>
-
-            <div
-              class="absolute right-0 z-50 mt-2 hidden w-40 rounded-md border pt-1
-                     bg-white dark:bg-slate-900
-                     border-gray-200 dark:border-gray-700
-                     group-hover:block group-focus-within:block"
-            >
-              <a
-                href={hasTranslation || !isEl ? enPath : "/projects/"}
-                class="flex items-center gap-2 px-3 py-2 text-sm
-                       hover:bg-gray-100 dark:hover:bg-slate-800"
-              >
-                <img src="/icons/gb.svg" alt="English" class="h-4 w-4" />
-                English
-              </a>
-
-              <a
-                href={hasTranslation || isEl ? elPath : "/el/projects/"}
-                class="flex items-center gap-2 px-3 py-2 text-sm
-                       hover:bg-gray-100 dark:hover:bg-slate-800"
-              >
-                <img src="/icons/gr.svg" alt="Ελληνικά" class="h-4 w-4" />
-                Ελληνικά
-              </a>
-            </div>
-          </div>
-
+          <a href={homePath + "#contact"} class="hover:underline">{isEl ? "Επικοινωνία" : "Contact"}</a>
           <div class="nav-settings lg:contents">
-          <a class="lg:hidden" lang={isEl ? "en" : "el"} hreflang={isEl ? "en" : "el"}
+          <a class="flex items-center gap-1.5 font-semibold" hreflang={isEl ? "en" : "el"}
+            aria-label={isEl ? "Switch to English" : "Μετάβαση στα ελληνικά"}
             href={isEl ? (hasTranslation ? enPath : "/projects/") : (hasTranslation ? elPath : "/el/projects/")}>
-            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-              <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>
-            </svg>
-            {isEl ? "English" : "Ελληνικά"}
+            <span class:list={{"text-orange-700 dark:text-orange-400": !isEl}}>EN</span>
+            <span class="opacity-50">/</span>
+            <span class:list={{"text-orange-700 dark:text-orange-400": isEl}}>ΕΛ</span>
           </a>
           <button
             id="theme-toggle"
@@ -212,15 +179,15 @@ const shareAlt = ogImageAlt ?? (champions
                     dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100
                     dark:hover:bg-gray-700"
             >
-            <span class="hidden lg:inline" aria-hidden="true">🌓</span>
+
             <span class="sr-only max-lg:hidden">{isEl ? "Αλλαγή θέματος" : "Switch theme"}</span>
-            <span class="flex items-center gap-2 dark:hidden lg:hidden">
+            <span class="flex items-center gap-2 dark:hidden">
               <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
-              {isEl ? "Σκούρο" : "Dark"}
+              <span class="lg:hidden">{isEl ? "Σκούρο" : "Dark"}</span>
             </span>
-            <span class="hidden items-center gap-2 dark:flex lg:dark:hidden">
+            <span class="hidden items-center gap-2 dark:flex">
               <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
-              {isEl ? "Φωτεινό" : "Light"}
+              <span class="lg:hidden">{isEl ? "Φωτεινό" : "Light"}</span>
             </span>
           </button>
           </div>
@@ -232,6 +199,7 @@ const shareAlt = ogImageAlt ?? (champions
       <slot />
     </main>
 
+    <SiteSearch lang={isEl ? "el" : "en"} />
     <CookiePopup lang={isEl ? "el" : "en"} />
 
     {!/^\/(?:el\/)?chat(?:\/|$)/.test(pathname) && <SiteChat lang={isEl ? "el" : "en"} />}

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1047" viewBox="0 0 1200 1047" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1097" viewBox="0 0 1200 1097" role="img" aria-labelledby="title desc">
   <title id="title">2023 points finishes</title>
   <desc id="desc">Top-ten Grand Prix finishes by driver</desc>
   <style>
@@ -11,18 +11,18 @@
   <path d="M 36 34 H 78" stroke="#4F7C76" stroke-width="4" stroke-linecap="round"/>
   <text x="42" y="75" class="display" font-size="34" font-weight="700">2023 points finishes</text>
   <text x="42" y="105" class="label muted" font-size="15" letter-spacing="1">TOP-TEN GRAND PRIX FINISHES BY DRIVER</text>
-  <line x1="220.0" y1="145" x2="220.0" y2="983" stroke="#D8D2C5" stroke-width="1"/>
-  <text x="220.0" y="1019" text-anchor="middle" class="label muted" font-size="14">0</text>
-  <line x1="401.0" y1="145" x2="401.0" y2="983" stroke="#D8D2C5" stroke-width="1"/>
-  <text x="401.0" y="1019" text-anchor="middle" class="label muted" font-size="14">5</text>
-  <line x1="582.0" y1="145" x2="582.0" y2="983" stroke="#D8D2C5" stroke-width="1"/>
-  <text x="582.0" y="1019" text-anchor="middle" class="label muted" font-size="14">10</text>
-  <line x1="763.0" y1="145" x2="763.0" y2="983" stroke="#D8D2C5" stroke-width="1"/>
-  <text x="763.0" y="1019" text-anchor="middle" class="label muted" font-size="14">15</text>
-  <line x1="944.0" y1="145" x2="944.0" y2="983" stroke="#D8D2C5" stroke-width="1"/>
-  <text x="944.0" y="1019" text-anchor="middle" class="label muted" font-size="14">20</text>
-  <line x1="1125.0" y1="145" x2="1125.0" y2="983" stroke="#D8D2C5" stroke-width="1"/>
-  <text x="1125.0" y="1019" text-anchor="middle" class="label muted" font-size="14">25</text>
+  <line x1="220.0" y1="145" x2="220.0" y2="1033" stroke="#D8D2C5" stroke-width="1"/>
+  <text x="220.0" y="1069" text-anchor="middle" class="label muted" font-size="14">0</text>
+  <line x1="401.0" y1="145" x2="401.0" y2="1033" stroke="#D8D2C5" stroke-width="1"/>
+  <text x="401.0" y="1069" text-anchor="middle" class="label muted" font-size="14">5</text>
+  <line x1="582.0" y1="145" x2="582.0" y2="1033" stroke="#D8D2C5" stroke-width="1"/>
+  <text x="582.0" y="1069" text-anchor="middle" class="label muted" font-size="14">10</text>
+  <line x1="763.0" y1="145" x2="763.0" y2="1033" stroke="#D8D2C5" stroke-width="1"/>
+  <text x="763.0" y="1069" text-anchor="middle" class="label muted" font-size="14">15</text>
+  <line x1="944.0" y1="145" x2="944.0" y2="1033" stroke="#D8D2C5" stroke-width="1"/>
+  <text x="944.0" y="1069" text-anchor="middle" class="label muted" font-size="14">20</text>
+  <line x1="1125.0" y1="145" x2="1125.0" y2="1033" stroke="#D8D2C5" stroke-width="1"/>
+  <text x="1125.0" y="1069" text-anchor="middle" class="label muted" font-size="14">25</text>
   <text x="202" y="173" text-anchor="end" class="display" font-size="18" font-weight="600">Verstappen</text>
   <rect x="220" y="152" width="796.4" height="28" rx="4" fill="#2456C7"/>
   <text x="1028.4" y="173" class="label" font-size="17" font-weight="700">22</text>
@@ -86,5 +86,5 @@
   <text x="202" y="1013" text-anchor="end" class="display" font-size="18" font-weight="600">Sargeant</text>
   <rect x="220" y="992" width="36.2" height="28" rx="4" fill="#1685D8"/>
   <text x="268.2" y="1013" class="label" font-size="17" font-weight="700">1</text>
-  <text x="672.5" y="1041" text-anchor="middle" class="label muted" font-size="13">TOP-TEN FINISHES</text>
+  <text x="672.5" y="1091" text-anchor="middle" class="label muted" font-size="13">TOP-TEN FINISHES</text>
 </svg>

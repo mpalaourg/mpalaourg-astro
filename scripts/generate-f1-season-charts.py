@@ -171,7 +171,7 @@ def write_bar_chart(path: Path, title: str, subtitle: str, values: dict[str, int
     items = sorted(values.items(), key=lambda item: (-item[1], item[0]))
     width = 1200
     row_height = 42
-    height = max(470, 165 + row_height * len(items))
+    height = max(470, 215 + row_height * len(items))
     left, right, top, bottom = 220, 75, 145, 64
     plot_width = width - left - right
     plot_height = height - top - bottom
@@ -286,11 +286,20 @@ def write_outcome_chart(path: Path, outcomes: dict[str, dict[str, int]], teams: 
     path.write_text(svg_shell(width, height, "2026: scoring, finishing, retiring", "Selected driver pairs · 23 Grands Prix · Sprints excluded", "\n  ".join(parts)), encoding="utf-8")
 
 
+def display_team(season: int, team: str) -> str:
+    if team == "rb" and season >= 2025:
+        return "Racing Bulls"
+    return TEAM_NAMES.get(team, team)
+
+
 def analyse(season: int) -> dict:
     races = fetch_paginated(season, "results", "Results")
     sprints = fetch_paginated(season, "sprint", "SprintResults")
     sprint_by_round = {int(race["round"]): race["SprintResults"] for race in sprints}
 
+    team_points = defaultdict(Counter)
+    team_podiums = Counter()
+    team_finishes = defaultdict(Counter)
     podiums: Counter[str] = Counter()
     point_finishes: Counter[str] = Counter()
     fastest_laps: Counter[str] = Counter()
@@ -303,7 +312,12 @@ def analyse(season: int) -> dict:
     statuses: Counter[str] = Counter()
     race_outcomes: dict[str, Counter[str]] = defaultdict(Counter)
 
+    winners = Counter()
+    winning_teams = Counter()
     for race in races:
+        winner = next(row for row in race["Results"] if row["position"] == "1")
+        winners[family_name(driver_name(winner))] += 1
+        winning_teams[team_id(winner)] += 1
         round_no = int(race["round"])
         race_names.append(RACE_LABELS.get(race["raceName"], race["raceName"].replace(" Grand Prix", "")))
         for result in race["Results"]:
@@ -316,18 +330,24 @@ def analyse(season: int) -> dict:
             driver_team_counts[name][constructor] += 1
             driver_points_by_round[name][round_no] += points
             team_points_by_round[constructor][round_no] += points
+            team_points[constructor][family_name(name)] += points
+            if status != "Disqualified":
+                team_finishes[constructor][position] += 1
             if position <= 3:
+                team_podiums[constructor] += 1
                 podiums[name] += 1
             if position <= 10:
                 point_finishes[name] += 1
             if result.get("FastestLap", {}).get("rank") == "1":
                 fastest_laps[name] += 1
             classified = status in {"Finished", "Lapped"} or re.fullmatch(r"\+\d+ Laps?", status)
-            excluded = status in {"Disqualified", "Did not start", "Withdrawn"}
+            # Jolpica also uses "Withdrew" for in-race withdrawals with completed laps.
+            non_start = status in {"Did not start", "Withdrawn"} or (status == "Withdrew" and int(result["laps"]) == 0)
+            excluded = status == "Disqualified" or non_start
             if not classified and not excluded:
                 dnfs[name] += 1
                 race_outcomes[name]["dnf"] += 1
-            elif status in {"Did not start", "Withdrawn"}:
+            elif non_start:
                 race_outcomes[name]["dns"] += 1
             elif status == "Disqualified":
                 race_outcomes[name]["dsq"] += 1
@@ -343,6 +363,7 @@ def analyse(season: int) -> dict:
             driver_team_counts[name][constructor] += 1
             driver_points_by_round[name][round_no] += points
             team_points_by_round[constructor][round_no] += points
+            team_points[constructor][family_name(name)] += points
             if points:
                 sprint_points[name] += int(points)
 
@@ -366,8 +387,27 @@ def analyse(season: int) -> dict:
     top_drivers = sorted(driver_totals, key=lambda name: (-driver_totals[name], name))[:10]
     ordered_teams = sorted(team_totals, key=lambda team: (-team_totals[team], team))
 
+    display_names = {team: display_team(season, team) for team in team_totals}
     return {
+        "comparison": {
+            # The article's points_progression_drivers table already stores the top ten.
+            "otherDriverPoints": {family_name(name): cumulative(points)
+                                  for name, points in driver_points_by_round.items() if name not in top_drivers},
+            "teamPoints": {display_names[t]: v for t, v in team_points.items()},
+            "teamPodiums": {display_names[t]: v for t, v in team_podiums.items()},
+            # Resolve equal points by the best GP finishes (e.g. Alfa Romeo and Aston Martin in 2022).
+            "constructors": [display_names[t] for t in sorted(team_totals, key=lambda t: (
+                -team_totals[t], *(-team_finishes[t][i] for i in range(1, 23)),
+            ))],
+            "sprintScores": {r: {family_name(driver_name(row)): float(row["points"])
+                                 for row in results if float(row["points"])}
+                             for r, results in sprint_by_round.items()},
+        },
         "race_names": race_names,
+        "wins": winners,
+        "winning_teams": winning_teams,
+        "sprints": len(sprints),
+        "all_progression": {name: cumulative(points) for name, points in driver_points_by_round.items()},
         "podiums": podiums,
         "point_finishes": point_finishes,
         "sprint_points": sprint_points,
@@ -432,20 +472,52 @@ def render_season(season: int) -> None:
             head_to_head_colors,
         )
 
-    def display_team(team: str) -> str:
-        if team == "rb" and season >= 2025:
-            return "Racing Bulls"
-        return TEAM_NAMES.get(team, team)
-
-    team_series = {display_team(team): points for team, points in data["team_progression"].items()}
-    team_line_colors = {display_team(team): (team_color(team), team) for team in data["team_progression"]}
+    def display_team_name(team: str) -> str:
+        return display_team(season, team)
+    team_series = {display_team_name(team): points for team, points in data["team_progression"].items()}
+    team_line_colors = {display_team_name(team): (team_color(team), team) for team in data["team_progression"]}
     write_line_chart(output / "points_progression_constructors.svg", f"{season} Constructors’ Championship", "Cumulative points after every round", data["race_names"], team_series, team_line_colors)
+
+    # Export the exact series used for the SVGs, including half points.
+    leaders = []
+    for totals in zip(*data["all_progression"].values()):
+        if totals.count(max(totals)) == 1:
+            leader = totals.index(max(totals))
+            if not leaders or leader != leaders[-1]:
+                leaders.append(leader)
+    tables = {key: driver_values(data[key]) for key in
+              ("podiums", "fastest_laps", "point_finishes", "dnfs", "sprint_points")}
+    if season == 2026:
+        tables["final_eight_points"] = {family_name(n): data["last_eight_points"][n] for n in late_names}
+        tables["race_outcomes"] = {n: [data["race_outcomes"][names[n]][key]
+                                       for key in ("top_ten", "other_finish", "dnf", "dns", "dsq")]
+                                    for n in selected}
+        tables["debut_teams"] = {}
+        for team in ("audi", "cadillac"):
+            drivers = [n for n, t in data["driver_teams"].items() if t == team]
+            tables["debut_teams"][display_team_name(team)] = [data["team_totals"][team]] + [
+                sum(data["race_outcomes"][n][key] for n in drivers) for key in ("top_ten", "dnf", "dns")]
+    tables["podium_finishes"] = tables.pop("podiums")
+    tables["points_progression_drivers"] = driver_series
+    tables["points_progression_constructors"] = team_series
+    if season == 2021:
+        tables["ver_ham_head2head"] = head_to_head_series
+    snapshot = {
+        "races": data["race_names"], "sprints": data["sprints"],
+        "wins": data["wins"], "teams": {display_team_name(t): v for t, v in data["winning_teams"].items()},
+        "drivers": {family_name(name): display_team_name(team) for name, team in data["driver_teams"].items()},
+        "colors": {name: color for name, (color, _) in team_line_colors.items()},
+        "changes": max(0, len(leaders) - 1), "tables": tables, "comparison": data["comparison"],
+    }
+    directory = ROOT / "src/data/seasons"
+    directory.mkdir(exist_ok=True)
+    (directory / f"{season}-season.json").write_text(json.dumps(snapshot, ensure_ascii=False) + "\n", encoding="utf-8")
 
     print(f"\n{season}")
     for key in ["podiums", "point_finishes", "sprint_points", "fastest_laps", "dnfs"]:
         print(f"{key}: " + ", ".join(f"{family_name(name)} {value}" for name, value in data[key].most_common()))
     print("drivers: " + ", ".join(f"{family_name(name)} {points:g}" for name, points in sorted(data["driver_totals"].items(), key=lambda item: -item[1])))
-    print("constructors: " + ", ".join(f"{display_team(team)} {points:g}" for team, points in sorted(data["team_totals"].items(), key=lambda item: -item[1])))
+    print("constructors: " + ", ".join(f"{display_team_name(team)} {points:g}" for team, points in sorted(data["team_totals"].items(), key=lambda item: -item[1])))
     print("statuses: " + ", ".join(f"{status} {count}" for status, count in data["statuses"].most_common()))
 
 

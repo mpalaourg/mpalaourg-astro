@@ -1,8 +1,10 @@
 ---
 import { getCollection } from "astro:content";
-import SkillsetSection from "./SkillsetSection.astro";
+import ProjectIcon from "./projects/ProjectIcon.astro";
+import FilterResults from "./FilterResults.astro";
+import ProjectResources from "./projects/ProjectResources.astro";
 import { publicationVisuals } from "../utils/publications";
-import { projectVisuals } from "../utils/projects";
+import { featuredProjectCount, projectVisuals } from "../utils/projects";
 import { seasonImageAlt } from "../utils/formula-images";
 import { cardImage } from "../utils/card-image";
 
@@ -53,36 +55,6 @@ const projectTags = ["workshop", "agents", "machine learning", "C", "MATLAB", "m
 ---
 
 <section class="py-8 px-4 sm:px-6">
-  <div class="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-    <h2 class="text-2xl font-bold">{copy.publications}</h2>
-    <a href={`${prefix}/publications/`} class="shrink-0 whitespace-nowrap text-sm font-semibold text-orange-700 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:text-orange-400">{copy.viewAll}</a>
-  </div>
-
-  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-    {sortedPublications.map((pub) => (
-      <a href={`${prefix}/publications/${pub.slug}/`} class="group flex h-full flex-col rounded-xl border border-gray-200 bg-white p-4 transition-colors hover:border-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:border-gray-700 dark:bg-slate-800 dark:hover:border-slate-500">
-        {pub.data.featuredImage && (
-          <div class="mb-3 flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-slate-100 p-2 dark:bg-slate-900/60">
-            <img src={cardImage(pub.data.featuredImage)} alt={publicationVisuals[pub.slug]?.alt[lang] ?? pub.data.title} width="640" height="360" loading="lazy" decoding="async" class="h-full w-full object-contain" />
-          </div>
-        )}
-        <h3 class="mb-2 line-clamp-3 text-base font-semibold leading-tight">{pub.data.title}</h3>
-        <p class="mb-3 text-sm text-gray-600 dark:text-slate-400">
-          {pub.data.publication} · {pub.data.date.toLocaleDateString(lang === "el" ? "el-GR" : "en-GB", { year: "numeric", month: "short" })}
-        </p>
-        {pub.data.doi && (
-          <span class="citation-badge mb-2 text-xs text-blue-700 dark:text-blue-300" data-doi={pub.data.doi} hidden>
-            <span class="citation-number"></span> {copy.citations}
-          </span>
-        )}
-        <p class="mb-4 text-sm leading-relaxed text-gray-700 dark:text-slate-300">{pub.data.summary}</p>
-        <span class="mt-auto text-sm font-medium text-orange-700 group-hover:underline dark:text-orange-400">{copy.readPublication}</span>
-      </a>
-    ))}
-  </div>
-</section>
-
-<section class="py-8 px-4 sm:px-6">
   <div class="mb-4 flex items-center justify-between gap-4">
     <h2 class="text-2xl font-bold">{copy.projects}</h2>
     <a href={`${prefix}/projects/`} class="shrink-0 whitespace-nowrap text-sm font-semibold text-orange-700 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:text-orange-400">{copy.viewAll}</a>
@@ -97,30 +69,80 @@ const projectTags = ["workshop", "agents", "machine learning", "C", "MATLAB", "m
     </div>
   </div>
 
-  <div class="grid grid-cols-1 gap-4 md:grid-cols-3" id="projects-grid">
-    {sortedProjects.map((proj) => (
-      <a href={`${prefix}/projects/${proj.slug}/`} class="project-card block overflow-hidden rounded-lg border border-gray-200 transition-colors hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:border-gray-700 dark:hover:border-slate-500" data-title={proj.data.title.toLowerCase()} data-tags={JSON.stringify(proj.data.tags || [])}>
-        {proj.data.featuredImage && (
-          <div class="flex aspect-video items-center justify-center overflow-hidden bg-slate-100 p-2 dark:bg-slate-900/60">
-            <img src={cardImage(proj.data.featuredImage)} alt={projectVisuals[proj.slug]?.alt[lang] ?? proj.data.title} width="640" height="360" loading="lazy" decoding="async" class="h-full w-full object-contain" />
+  <FilterResults kind="projects" lang={lang} />
+  <div class="earlier-label text-sm font-semibold text-slate-600 dark:text-slate-300" data-label={lang === "el" ? "Παλαιότερα έργα" : "Earlier work"}></div>
+  <div class="grid gap-4 md:grid-cols-2" id="projects-grid" data-featured={featuredProjectCount}>
+    {sortedProjects.map((proj, i) => (
+      <article class:list={["project-card rounded-2xl border border-slate-200 dark:border-slate-700", { lead: i === 0 }]}
+        data-search={[proj.data.title, proj.data.summary, proj.slug, proj.data.date.getFullYear(), ...proj.data.tags ?? []].join(" ")}
+        data-tags={JSON.stringify(proj.data.tags ?? [])} hidden={i >= featuredProjectCount}>
+        {proj.data.featuredImage && i < featuredProjectCount && (
+          <a tabindex="-1" aria-hidden="true" href={`${prefix}/projects/${proj.slug}/`} class="preview" data-project={proj.slug}>
+            <img src={cardImage(proj.data.featuredImage)} alt={projectVisuals[proj.slug]?.alt[lang] ?? proj.data.title}
+              width="640" height="360" loading={i ? "lazy" : "eager"} class="h-full w-full object-contain" />
+          </a>
+        )}
+        <div class="p-5">
+          <span class="project-icon"><ProjectIcon slug={proj.slug} /></span>
+          <h3 class="mb-2 text-lg font-bold leading-tight">
+            <a data-preview="plain" class="hover:underline" href={`${prefix}/projects/${proj.slug}/`}>{proj.data.title}</a>
+          </h3>
+          <p class="mb-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{proj.data.summary}</p>
+          <div class="project-actions flex flex-wrap items-center gap-2">
+            <a data-preview="button" class="inline-flex min-h-10 items-center rounded-lg bg-orange-700 px-3 py-2 text-sm font-medium text-white hover:bg-orange-800" href={`${prefix}/projects/${proj.slug}/`}>{lang === "el" ? "Δείτε το έργο" : "View project"} →</a>
+            <ProjectResources secondary post={proj} lang={lang} />
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+  <div id="projects-empty" hidden role="status" class="py-3">
+    {lang === "el" ? "Δεν βρέθηκαν αποτελέσματα." : "No results found."}
+    <button class="ml-2 underline cursor-pointer">{lang === "el" ? "Καθαρισμός φίλτρων" : "Clear filters"}</button>
+  </div>
+</section>
+
+<slot />
+
+<section class="py-8 px-4 sm:px-6">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+    <h2 class="text-2xl font-bold">{copy.publications}</h2>
+    <a href={`${prefix}/publications/`} class="shrink-0 whitespace-nowrap text-sm font-semibold text-orange-700 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:text-orange-400">{copy.viewAll}</a>
+  </div>
+
+  <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+    {sortedPublications.map((pub) => (
+      <a href={`${prefix}/publications/${pub.slug}/`} class="group flex h-full flex-col rounded-xl border border-gray-200 bg-white p-4 transition-colors hover:border-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:border-gray-700 dark:bg-slate-800 dark:hover:border-slate-500">
+        {pub.data.featuredImage && (
+          <div class="mb-3 hidden md:flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-slate-100 p-2 dark:bg-slate-900/60">
+            <img src={cardImage(pub.data.featuredImage)} alt={publicationVisuals[pub.slug]?.alt[lang] ?? pub.data.title} width="640" height="360" loading="lazy" decoding="async" class="h-full w-full object-contain" />
           </div>
         )}
-        <div class="p-4">
-          <h3 class="mb-1 font-semibold">{proj.data.title}</h3>
-          <p class="line-clamp-2 text-sm text-gray-600 dark:text-slate-400">{proj.data.summary}</p>
-        </div>
+        <h3 class="mb-2 text-base font-semibold leading-tight">{pub.data.title}</h3>
+        <p class="mb-3 text-sm text-gray-600 dark:text-slate-400">
+          {pub.data.publication} · {pub.data.date.toLocaleDateString(lang === "el" ? "el-GR" : "en-GB", { year: "numeric", month: "short" })}
+        </p>
+        {pub.data.doi && (
+          <span class="citation-badge mb-2 text-xs text-blue-700 dark:text-blue-300" data-doi={pub.data.doi} hidden>
+            <span class="citation-number"></span> {copy.citations}
+          </span>
+        )}
+        <p class="hidden md:block mb-4 text-sm leading-relaxed text-gray-700 dark:text-slate-300">{pub.data.summary}</p>
+        <span class="hidden md:block mt-auto text-sm font-medium text-orange-700 group-hover:underline dark:text-orange-400">{copy.readPublication}</span>
       </a>
     ))}
   </div>
 </section>
-
-<SkillsetSection lang={lang} />
 
 <section class="py-8 px-4 sm:px-6">
   <div class="mb-4 flex items-center justify-between gap-4">
     <h2 class="text-2xl font-bold">Formula 1</h2>
     <a href={`${prefix}/formula/`} class="shrink-0 whitespace-nowrap text-sm font-semibold text-orange-700 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:text-orange-400">{copy.viewAll}</a>
   </div>
+  <nav class="mb-4 flex flex-wrap gap-4 text-sm font-semibold text-orange-700 dark:text-orange-400">
+    <a data-preview="text" href={prefix + "/formula/champions/"}>{lang === "el" ? "Αρχείο πρωταθλητών" : "Hall of Champions"} →</a>
+    <a data-preview="text" href={prefix + "/formula/compare/"}>{lang === "el" ? "Σύγκριση σεζόν" : "Compare seasons"} →</a>
+  </nav>
   <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
     <label for="formula-search" class="sr-only">{copy.searchFormula}</label>
     <input type="search" id="formula-search" placeholder={copy.formulaPlaceholder} class="w-full rounded-md border border-gray-300 bg-white px-3 py-1 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:border-gray-600 dark:bg-slate-800 dark:text-slate-100 sm:w-44" />
@@ -131,9 +153,10 @@ const projectTags = ["workshop", "agents", "machine learning", "C", "MATLAB", "m
     </div>
   </div>
 
-  <div class="grid grid-cols-1 gap-4 md:grid-cols-3" id="formula-grid">
+  <FilterResults kind="formula" lang={lang} />
+  <div class="grid grid-cols-1" id="formula-grid">
     {allFormula.map((season, index) => (
-      <a href={`${prefix}/formula/${season.slug}/`} class="formula-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500" data-title={season.data.title.toLowerCase()} data-tags={JSON.stringify(season.data.tags || [])} data-rank={index}>
+      <a href={`${prefix}/formula/${season.slug}/`} class="formula-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500" hidden={index > 0} data-search={[season.data.title, season.data.summary, season.slug, ...season.data.tags ?? []].join(" ")} data-tags={JSON.stringify(season.data.tags || [])} data-rank={index}>
         <div class="season-photo">
           {season.data.featuredImage && (
             <img src={cardImage(season.data.featuredImage)} alt={seasonImageAlt[season.slug]?.[lang] ?? season.data.title} width="570" height="400" loading="lazy" decoding="async" />
@@ -152,9 +175,91 @@ const projectTags = ["workshop", "agents", "machine learning", "C", "MATLAB", "m
       </a>
     ))}
   </div>
+  <div id="formula-empty" hidden role="status" class="py-3">
+    {lang === "el" ? "Δεν βρέθηκαν αποτελέσματα." : "No results found."}
+    <button class="ml-2 underline cursor-pointer">{lang === "el" ? "Καθαρισμός φίλτρων" : "Clear filters"}</button>
+  </div>
 </section>
 
 <style>
+  [hidden] { display: none !important; }
+  .project-card { overflow: hidden; min-width: 0; }
+  .preview { display:block; overflow:hidden; aspect-ratio:16/9; background:#94a3b815; }
+  /* The thesis asset has transparent margins around all three stages. */
+  .preview[data-project="thesis"] img { transform:translateX(2.5%) scale(1.24); }
+  .lead { grid-column: 1/-1; display:grid; align-items:center; background:#94a3b80a; }
+  .lead h3 { font-size:clamp(1.45rem,3vw,2rem); letter-spacing:-.03em; }
+  .lead p { font-size:1rem; }
+  .lead .preview { aspect-ratio:2/1; margin:0 1rem 1rem; border-radius:.6rem; }
+  .project-icon, .earlier-label { display:none; }
+  .filtered .project-card:not([hidden]) ~ .earlier-label:has(~ .project-card:not([hidden])) {
+    display:block;
+    padding-top:.875rem;
+  }
+  #projects-grid.filtered { grid-template-columns:1fr; gap:0; }
+  .filtered:has(> :not([hidden])) { border-top:1px solid #94a3b855; }
+  #projects-grid.filtered .project-card {
+    position:relative; display:block; border:0; border-bottom:1px solid #94a3b855;
+    background:transparent; border-radius:0;
+  }
+  #projects-grid.filtered .project-card > div {
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:.85rem; align-items:center; padding:.75rem 0;
+  }
+  #projects-grid.filtered :is(.preview,p,.project-actions) { display:none; }
+  .filtered .project-icon { display:block; }
+  .filtered .project-card h3 { margin:0; font-size:1rem; font-weight:600; line-height:1.4; letter-spacing:normal; }
+  .filtered .project-card a::after { content:""; position:absolute; inset:0; }
+  .filtered .project-card > div::after { content:"→"; }
+  .filtered .project-card:focus-within { outline:2px solid #f97316; outline-offset:-2px; }
+  @media(max-width:40rem) {
+    .filtered .project-card h3 { font-size:.9rem; }
+  }
+  .filtered .formula-card {
+    display:grid;
+    grid-template-columns:5rem minmax(0,1fr) auto;
+    align-items:center;
+    gap:1rem;
+    padding:.75rem 0;
+    border-radius:0;
+    border-bottom:1px solid #94a3b855;
+    background:transparent;
+    color:inherit;
+    box-shadow:none;
+  }
+  .filtered .season-photo { overflow:hidden; border-radius:.45rem; }
+  .filtered .season-photo span { color:white; inset:auto 0 0; border-radius:0; text-align:center; font-size:.75rem; padding:0; }
+  .filtered .season-copy { padding:0; margin:0; background:none; }
+  .filtered .season-copy h3 { font-size:1rem; font-weight:600; line-height:1.4; text-wrap:pretty; }
+  .filtered .season-copy :is(p,.season-tags) { display:none; }
+  .filtered .formula-card::after { content:"→"; }
+  .filtered .formula-card:is(:hover,:focus-visible) h3 { text-decoration:underline; text-underline-offset:.2em; }
+  @media(max-width:40rem) {
+    .filtered .formula-card { grid-template-columns:4rem minmax(0,1fr) auto; gap:.65rem; }
+    .filtered .season-photo { aspect-ratio:1.2; }
+    .filtered .season-copy h3 { font-size:.9rem; }
+  }
+  @media(max-width:23rem) {
+    .project-card > div { padding-inline:1rem; }
+    .project-actions, .project-actions :global([role="group"]) { gap:.375rem; }
+    .project-actions :global(a) { padding-inline:.5rem; }
+    #projects-grid .project-actions :global(a[href^="/"]::before) { display:none; }
+  }
+  @media(min-width: 48rem) {
+    .project-card:not(.lead) { display:flex; flex-direction:column; }
+    .project-card:not(.lead) > div { display:flex; flex-direction:column; flex:1; }
+    .project-card:not(.lead) p { flex:1; }
+    .lead { grid-template-columns: 1fr 1fr; }
+    .lead .preview { order:1; margin:1rem 1rem 1rem 0; }
+    .lead > div { padding:2rem; }
+    #formula-grid:not(.filtered) .formula-card { display:grid;grid-template-columns: 44% 1fr; }
+    #formula-grid:not(.filtered) .season-copy { padding:2rem;margin:0;justify-content:center; }
+    #formula-grid:not(.filtered) .season-photo { width:100%;height:100%; }
+    #formula-grid:not(.filtered) .season-tags { margin-top:0; }
+  }
+  @media(max-width: 47.99rem) {
+    .lead .preview { order:1; }
+    .project-card:not(.lead) .preview { display:none; }
+  }
   .formula-card {
     display: flex;
     flex-direction: column;
@@ -226,16 +331,60 @@ const projectTags = ["workshop", "agents", "machine learning", "C", "MATLAB", "m
     const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(`.${classPrefix}-tag`));
     let selectedTag = "";
 
+    const empty = document.getElementById(kind + "-empty")!;
+    const grid = document.getElementById(kind + "-grid")!;
+    const results = document.getElementById(kind + "-results")!;
+    const toggle = results.querySelector("button")!;
+    const featured = Number(grid.dataset.featured ?? 1);
+    if (kind === "projects" && cards[featured]) {
+      const label = document.querySelector<HTMLElement>(".earlier-label")!;
+      label.textContent = label.dataset.label!;
+      cards[featured].before(label);
+    }
+    const limit = 3;
+    let expanded = false;
+    toggle.addEventListener("click", () => {
+      expanded = !expanded;
+      render();
+    });
+    const normalize = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/ς/g, "σ").replace(/[-_]+/g, " ");
+    empty.querySelector("button")!.addEventListener("click", () => {
+      selectedTag = "";
+      buttons.forEach(button => button.setAttribute("aria-pressed", "false"));
+      search!.value = "";
+      updateCards();
+      search!.focus();
+    });
     function updateCards() {
-      const query = search?.value.trim().toLowerCase() ?? "";
-      let shown = 0;
+      expanded = false;
+      render();
+    }
+    function render() {
+      const query = normalize(search?.value.trim() ?? "");
+      const filtered = Boolean(query || selectedTag);
+      grid.classList.toggle("filtered", filtered);
+      const maxVisible = !filtered ? featured
+        : expanded ? Infinity : limit;
+      let total = 0;
       cards.forEach((card) => {
         const tags = JSON.parse(card.dataset.tags || "[]") as string[];
-        const matches = (card.dataset.title || "").includes(query) && (!selectedTag || tags.includes(selectedTag));
-        const visible = matches && (query !== "" || selectedTag !== "" || shown < 3);
-        card.style.display = visible ? "" : "none";
-        if (visible) shown++;
+        const matches = normalize(card.dataset.search ?? "").includes(query) && (!selectedTag || tags.includes(selectedTag));
+        if (matches) total++;
+        card.hidden = !matches || total > maxVisible;
       });
+      empty.hidden = total > 0;
+      results.hidden = !filtered || !total;
+      toggle.hidden = total <= limit;
+      toggle.setAttribute("aria-expanded", String(expanded));
+      if (results.hidden) return;
+      const el = document.documentElement.lang === "el";
+      const count = total > maxVisible ? limit + (el ? " από " : " of ") + total : total;
+      const projectLabel = el ? (total === 1 ? "έργο" : "έργα") : (total === 1 ? "project" : "projects");
+      const seasonLabel = el ? "σεζόν" : (total === 1 ? "season" : "seasons");
+      results.querySelector("span")!.textContent = count + " " + (kind === "projects" ? projectLabel : seasonLabel);
+      if (!toggle.hidden) {
+        toggle.textContent = expanded ? toggle.dataset.less! : toggle.dataset.more!.replace("{n}", String(total - limit));
+      }
     }
 
     search?.addEventListener("input", updateCards);

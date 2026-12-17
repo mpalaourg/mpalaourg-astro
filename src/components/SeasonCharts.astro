@@ -1,0 +1,88 @@
+---
+import { seasonData } from '../utils/season-data';
+interface Props { slug: string; lang: 'el'|'en' }
+const {slug, lang} = Astro.props;
+const el = lang === 'el';
+const { races, tables, drivers, colors } = seasonData(slug);
+const data = JSON.stringify({ races, tables, drivers, colors });
+---
+<template id="expand-chart">
+  <button type="button" aria-haspopup="dialog" aria-controls="chart-view">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+    {el ? 'Μεγέθυνση' : 'Expand chart'}
+  </button>
+</template>
+<dialog id="chart-view" data-season={data} aria-label={el ? 'Προβολή γραφήματος' : 'Chart viewer'}>
+  <div class="toolbar">
+    <button data-out aria-label={el ? 'Σμίκρυνση' : 'Zoom out'}>−</button>
+    <button data-reset>{el ? 'Προσαρμογή' : 'Fit'}</button>
+    <button data-in aria-label={el ? 'Μεγέθυνση' : 'Zoom in'}>+</button>
+    <a download>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+      {el ? 'Λήψη SVG' : 'Save SVG'}
+    </a>
+    <button data-close aria-label={el ? 'Κλείσιμο' : 'Close'}>×</button>
+  </div>
+  <div class="pan" tabindex="0"><img alt="" draggable="false" /></div>
+</dialog>
+<script>
+  import '../scripts/season-charts';
+</script>
+<style is:global>
+  html:has(#chart-view[open]) {overflow:hidden}
+  #chart-view {margin:auto;width:100vw;height:100dvh;max-width:none;max-height:none;background:#0f172a;color:#fff}
+  #chart-view[open] {display:flex;flex-direction:column}
+  #chart-view .toolbar,.chart-actions {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.45rem;padding:.65rem 0}
+  #chart-view button,#chart-view a,.chart-actions button,.chart-actions a {cursor:pointer;border:1px solid #94a3b877;border-radius:.5rem;min-width:2.6rem;padding:.6rem;font-size:.875rem;line-height:1.35}
+  #chart-view .toolbar > *, .chart-actions > * {display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.75rem}
+  #chart-view button:disabled {opacity:.45;cursor:default}
+  @media(max-width:380px) {
+    #chart-view .toolbar {gap:.25rem}
+    #chart-view .toolbar > * {padding-inline:.35rem;min-width:2.25rem;font-size:.81rem}
+  }
+  #chart-view a:hover,#chart-view button:hover,.chart-actions button:hover,.chart-actions a:hover {background:#94a3b822}
+  #chart-view .pan {display:flex;overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+  #chart-view .pan.zoomed {cursor:grab}
+  #chart-view .pan.zoomed:active {cursor:grabbing}
+  #chart-view img {margin:auto;max-width:none;flex:none;height:auto}
+  .season-figure { margin:2rem auto; }
+  .season-figure .chart-open img { margin:0 auto; }
+  .season-figure figcaption { margin:.75rem auto; text-align:center; }
+  .season-figure .chart-actions { padding:.35rem 0 0; }
+  .season-figure .chart-actions :is(a,button) { font-weight:600; color:#0369a1; text-decoration:none; margin:0; }
+  .dark .season-figure .chart-actions :is(a,button) { color:#7dd3fc; }
+  .chart-open {display:block;width:100%;cursor:zoom-in}
+  .chart-data {max-width:100%;margin:1rem auto;text-align:left;font-size:.875rem;line-height:1.5}
+  .chart-data { background:#f8fafc; border-radius:.75rem; color:#1e293b; }
+  .dark .chart-data { background:#1e293b; color:#e2e8f0; }
+  .chart-data summary { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:1rem; font-weight:600; cursor:pointer; list-style:none; }
+  .chart-data summary::-webkit-details-marker { display:none; }
+  .chart-data summary::after { content:"+"; color:#b91c1c; font-size:1.4rem; line-height:1; }
+  .dark .chart-data summary::after { color:#fca5a5; }
+  .chart-data[open] summary::after { content:"−"; }
+  .chart-data[open] { padding-bottom:.75rem; }
+  .chart-data legend { padding-bottom:.75rem; }
+  .chart-data label::after { content:""; width:1.1rem; border-top:3px solid var(--team); }
+  .chart-data label[data-line="dashed"]::after { border-top-style:dashed; }
+  .chart-data label:has(input:disabled:not(:checked)) { opacity:.58; cursor:default; }
+  .chart-data .scroll {overflow:auto;max-height:65vh; margin-inline:.5rem}
+  .chart-data table {width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .chart-data :is(th,td) {text-align:right;padding:.45rem .65rem;border-bottom:1px solid #94a3b844}
+  .chart-data tr>:first-child {text-align:left;position:sticky;left:0;background:inherit}
+  .chart-data thead tr {background:inherit}
+  .chart-data tbody tr {background:#f8fafc}
+  .dark .chart-data tbody tr {background:#1e293b}
+  .chart-data table.has-bars tr>:last-child {width:1%;padding-left:.25rem}
+  .chart-data table.has-bars tr>:first-child {position:static}
+  .chart-data thead {position:sticky;top:0;background:#e2e8f0;z-index:1}
+  .dark .chart-data thead {background:#334155}
+  .chart-data fieldset {display:flex;gap:.6rem 1rem;flex-wrap:wrap;margin:0 1rem .75rem}
+  .chart-data label {display:flex;align-items:center;gap:.35rem;cursor:pointer;min-height:2rem}
+  .chart-data input {width:1rem;height:1rem}
+  .chart-data svg {width:calc(100% - 1.5rem);max-width:38rem;margin:1rem auto}
+  .chart-data .bar {border-radius:3px;height:6px;margin-top:.25rem;background:linear-gradient(to right,var(--team) var(--value),#94a3b833 0)}
+  @media(max-width:640px) {
+    figure:has(.chart-data[data-mobile]) .chart-open {display:none}
+    .chart-data[data-mobile] {margin:.5rem 0}
+  }
+</style>

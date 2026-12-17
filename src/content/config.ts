@@ -88,6 +88,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     summary: z.string(),
+    lead: z.string().optional(),
     date: z.date(),
     tags: z.array(z.string()).optional(),
     featuredImage: z.string().optional(),
@@ -105,6 +106,7 @@ const projectsEl = defineCollection({
   schema: z.object({
     title: z.string(),
     summary: z.string(),
+    lead: z.string().optional(),
     date: z.date(),
     tags: z.array(z.string()).optional(),
     featuredImage: z.string().optional(),
@@ -117,7 +119,18 @@ const projectsEl = defineCollection({
   }),
 });
 
+const articleSchema = z.object({
+  chatIndex: z.enum(["pending", "approved"]).default("pending"),
+  title: z.string(),
+  summary: z.string(),
+  date: z.date(),
+  project: z.string(),
+  tags: z.array(z.string()),
+});
+
 export const collections = {
+  articles: defineCollection({ type: "content", schema: articleSchema }),
+  "articles-el": defineCollection({ type: "content", schema: articleSchema }),
   formula,
   "formula-el": formulaEl,
   publications,

@@ -1,0 +1,133 @@
+---
+import snapshot from '../../data/chat-benchmark.json';
+interface Props { lang: 'en' | 'el' }
+const {lang} = Astro.props;
+const t = (en:string, el:string) => lang==='el' ? el : en;
+const baseline = new Map(snapshot.scores.filter(s=>s.method==='BM25').map(s=>[s.id,s.referenceMatch]));
+function paired(language:string) {
+  const cases = snapshot.scores.filter(s=>s.method==='RRF+' && s.id.startsWith(language));
+  return {
+    gained: cases.filter(s=>s.referenceMatch===true && baseline.get(s.id)===false).length,
+    lost: cases.filter(s=>s.referenceMatch===false && baseline.get(s.id)===true).length
+  };
+}
+const en = paired('en'), el = paired('el');
+const rows = snapshot.summary;
+const d1 = rows.filter(s=>s.method==='D1');
+const experimental = rows.filter(s=>s.method!=='D1');
+const languageName = (l:string) => l==='en'?t('English','Αγγλικά'):t('Greek','Ελληνικά');
+const methods = [...new Set(experimental.map(r=>r.method))];
+const metrics = [
+  {key:'referenceMatches',label:t('Key matches','Αντιστοιχίες'),max:40,
+   help:t('The passage includes the reference phrase and cites the expected page. Higher is better.','Το απόσπασμα περιέχει τη φράση αναφοράς και παραπέμπει στην αναμενόμενη σελίδα. Όσο περισσότερες αντιστοιχίες, τόσο καλύτερα.')},
+  {key:'recall',label:'Recall@5',max:40,
+   help:t('The expected page appears in the first five results. Higher is better.','Η αναμενόμενη σελίδα εμφανίζεται στην πρώτη πεντάδα. Όσο περισσότερες επιτυχίες, τόσο καλύτερα.')},
+  {key:'falseAnswers',label:t('False replies','Λάθος απαντήσεις'),max:10,
+   help:t('The program quoted a passage when the site had no answer. Fewer is better.','Το πρόγραμμα παρέθεσε κείμενο ενώ δεν υπήρχε απάντηση στο site. Όσο λιγότερες τέτοιες απαντήσεις, τόσο καλύτερα.')},
+  {key:'falseAbstentions',label:t('Missed answers','Χαμένες απαντήσεις'),max:40,
+   help:t('The program declined to answer when the site had the information. Fewer is better.','Το πρόγραμμα άφησε την ερώτηση αναπάντητη ενώ η πληροφορία υπήρχε στο site. Όσο λιγότερες τέτοιες περιπτώσεις, τόσο καλύτερα.')}
+] as const;
+const counts = [
+  {key:'recall',max:40,label:t('Expected source in the top five','Η σωστή πηγή στην πρώτη πεντάδα')},
+  {key:'unsupportedWithHits',max:10,label:t('Search returned text even though the answer was missing','Βρέθηκε κείμενο ενώ έλειπε η απάντηση')}
+] as const;
+const same=d1.every(row=>counts.every(({key})=>row[key]===d1[0][key]));
+---
+<section data-chat-benchmark>
+  <figure class="not-prose figure" data-chat-summary={t(
+    `The local D1 benchmark used ${snapshot.meta.sources} sources and ${snapshot.meta.chunks} passages.`,
+    `Η τοπική δοκιμή D1 χρησιμοποίησε ${snapshot.meta.sources} πηγές και ${snapshot.meta.chunks} αποσπάσματα.`
+  )}>
+    <figcaption>{t('Assistant fallback','Εφεδρική αναζήτηση')} · {same?t('Results per language (English and Greek)','Αποτελέσματα ανά γλώσσα (ελληνικά και αγγλικά)'):t('By language','Ανά γλώσσα')}</figcaption>
+    {(same?d1.slice(0,1):d1).map(row=><div class="counts">
+      {counts.map(({key,max,label})=><div class="counter" data-count={key}>
+        <div class="number">{row[key]}<span> / {max}</span></div>
+        <div class="ticks" aria-hidden="true" style={{'--n':max}}>
+          {Array.from({length:max},(_,i)=><i class:list={{filled:i<row[key]!}} />)}
+        </div>
+        <div>{!same&&languageName(row.lang)+' · '}{label}</div>
+      </div>)}
+    </div>)}
+    <div class="index">{snapshot.meta.sources} {t('sources','πηγές')} · {snapshot.meta.chunks} {t('passages in the bilingual index','αποσπάσματα στο δίγλωσσο ευρετήριο')}</div>
+  </figure>
+  <p>{t('Both languages had one miss. For the English question about frame uniqueness, two chunks from the right paper came first. The key specified its HTML page. For the Greek season comparison question, the 2021 season review took both leading positions. Even unsupported questions returned text. This step makes no decision about answering.','Σε κάθε γλώσσα η αναζήτηση αστόχησε μία φορά. Στην αγγλική ερώτηση για τη μοναδικότητα των καρέ, πρώτα ήρθαν δύο αποσπάσματα από το σωστό PDF. Ο έλεγχος απαιτούσε τη σελίδα HTML της εργασίας. Στην ελληνική ερώτηση για τη σύγκριση σεζόν, τις δύο πρώτες θέσεις πήρε η ανασκόπηση του 2021. Η αναζήτηση επέστρεψε κείμενο ακόμη και για ερωτήσεις χωρίς τεκμηρίωση. Σε αυτό το στάδιο δεν αποφασίζει αν θα δοθεί απάντηση.')}</p>
+  <h2 id="ranking">{t('Would a different ranking have helped?','Θα βοηθούσε μια διαφορετική κατάταξη;')}</h2>
+  <p>{t('I ran a second test on 44 HTML pages per language. I ranked whole pages four ways and applied the same cutoff to each winner. The price example came from the fourth method, RRF+.','Στη δεύτερη δοκιμή χρησιμοποίησα 44 σελίδες HTML ανά γλώσσα. Κατέταξα ολόκληρες σελίδες με τέσσερις τρόπους και εφάρμοσα το ίδιο όριο στην πρώτη σελίδα κάθε κατάταξης. Το παράδειγμα με την τιμή προέρχεται από την τέταρτη μέθοδο, το RRF+.')}</p>
+  <p>{t('BM25 looks for the words in the question. LSA looks for pages with similar patterns of word use. RRF combines the two lists. RRF+ takes another look at the first ten pages, giving extra weight to matches in the title and the strongest passage.','Το BM25 ψάχνει τις λέξεις της ερώτησης. Η LSA εντοπίζει σελίδες όπου παρόμοιες λέξεις εμφανίζονται μαζί. Το RRF συνδυάζει τις δύο λίστες. Το RRF+ εξετάζει ξανά τις δέκα πρώτες σελίδες και δίνει βάρος στις λέξεις που βρέθηκαν στον τίτλο και στο καλύτερο απόσπασμα.')}</p>
+  <p>{t('With RRF+, the program still quoted a passage for four of the ten unsupported questions in English and three in Greek. Raising the cutoff has a cost, too. Even at 4, the program declined five English questions and eight Greek ones that the pages could answer.','Με το RRF+ το πρόγραμμα παρέθεσε απόσπασμα για τέσσερις από τις δέκα ερωτήσεις χωρίς απάντηση στα αγγλικά και για τρεις στα ελληνικά. Τι θα έχανα αν ανέβαζα το όριο; Ήδη στο 4 το πρόγραμμα άφησε αναπάντητες πέντε αγγλικές και οκτώ ελληνικές ερωτήσεις για τις οποίες υπήρχε απάντηση.')}</p>
+  <figure class="not-prose figure" data-comparison data-chat-summary={experimental.map(row =>
+    `${row.method} (${languageName(row.lang)}) ${metrics.map(({key,label,max}) => `${label} ${row[key]}/${max}`).join(', ')}.`
+  ).join(' ')}>
+    <figcaption>{t('Four ranking methods · 50 questions per language','Τέσσερις μέθοδοι κατάταξης · 50 ερωτήσεις ανά γλώσσα')}</figcaption>
+    <div class="chooser" role="group" aria-label={t('Compare by','Επιλογή μέτρησης')}>
+      {metrics.map(({key,label},i)=><button type="button" aria-controls={'metric-'+key} aria-pressed={i===0?'true':'false'}>{label}</button>)}
+    </div>
+    <div aria-live="polite">
+      {metrics.map(({key,max,help,label},i)=><div id={'metric-'+key} data-metric={key} hidden={i!==0}>
+        <div class="help">{help}</div>
+        {methods.map(method=><div class="method">
+          <strong>{method}</strong>
+          <div>
+            {experimental.filter(row=>row.method===method).map(row=><div class="bar" data-lang={row.lang}>
+              <span>{languageName(row.lang)}</span>
+              <div class="track" aria-hidden="true"><div style={{width:row[key]!/max*100+'%'}}></div></div>
+              <b><span class="sr-only">{label} </span>{row[key]}<span> / {max}</span></b>
+            </div>)}
+          </div>
+        </div>)}
+      </div>)}
+    </div>
+  </figure>
+  <p>{t('BM25 and RRF+ tied on Recall@5 and abstentions on unsupported requests in both languages.','Το BM25 και το RRF+ είχαν ίδιο Recall@5 και τον ίδιο αριθμό αποχών στις ερωτήσεις χωρίς τεκμηρίωση και στις δύο γλώσσες.')}
+    <strong class="paired">{t(
+      `Compared with BM25, RRF+ gained ${en.gained} key matches and lost ${en.lost} in English. In Greek it gained ${el.gained} and lost ${el.lost}.`,
+      `Σε σύγκριση με το BM25, το RRF+ κέρδισε ${en.gained} αντιστοιχίες και έχασε ${en.lost} στα αγγλικά. Στα ελληνικά κέρδισε ${el.gained} και έχασε ${el.lost}.`
+    )}</strong>
+    {t('The sample is small and the questions share vocabulary with the pages.','Το δείγμα είναι μικρό και οι ερωτήσεις μοιράζονται λεξιλόγιο με τις πηγές.')}</p>
+</section>
+<style>
+  .figure{--sub:#475569;--rule:#cbd5e1;--bed:#e2e8f0;--blue:#036da1;--amber:#c4510c;--selected:#dff2fc;color:#182538;background:#f8fafc;border:1px solid var(--rule);border-radius:1rem;margin:2rem 0;padding:clamp(.9rem,3vw,1.6rem);text-align:start;font-variant-numeric:tabular-nums;font-size:.95rem;line-height:1.55}
+  :global(.dark) .figure{--sub:#bdcce1;--rule:#35465f;--bed:#314058;--blue:#72d3ff;--amber:#ffa45a;--selected:#203e56;background:#131e32;color:#f1f5f9}
+  figcaption{font-size:1rem;font-weight:650}
+  .counts{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin:1.1rem 0}
+  .counter{--color:var(--blue)}
+  .counter+.counter{--color:var(--amber)}
+  .number{font-size:2.5rem;font-weight:700;line-height:1.15;letter-spacing:-.04em;color:var(--color)}
+  .number span{color:var(--sub);font-size:1.15rem;font-weight:500;letter-spacing:normal}
+  .ticks{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;margin:.7rem 0}
+  i{height:1.1rem;border-radius:2px;background:var(--bed)}
+  .filled{background:var(--color)}
+  .index,.help,.bar{font-size:.875rem;color:var(--sub)}
+  .index,.method{padding-top:.85rem;border-top:1px solid var(--rule)}
+  .chooser{display:flex;flex-wrap:wrap;gap:.3rem;margin:1rem 0 .65rem}
+  button{font-weight:600;font-size:.88rem;color:var(--sub);border:1px solid transparent;cursor:pointer;padding:.45rem .8rem;min-height:42px;border-radius:.6rem}
+  button:hover{border-color:var(--rule)}
+  button[aria-pressed=true]{background:var(--selected);color:var(--blue)}
+  button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  .method{display:grid;grid-template-columns:5rem 1fr;align-items:center;margin-top:.85rem}
+  .bar{display:grid;grid-template-columns:4.6rem 1fr 4rem;gap:.4rem;align-items:center}
+  .bar+.bar{margin-top:.25rem}
+  .track,.track div{height:.62rem;border-radius:3px;background:var(--bed)}
+  .track div{background:var(--blue)}
+  [data-lang=el] .track div{background:var(--amber)}
+  b{text-align:right;color:var(--blue);white-space:nowrap}
+  [data-lang=el] b{color:var(--amber)}
+  b span{color:var(--sub);font-weight:450}
+  @media(max-width:640px){
+    .counts,.method{grid-template-columns:1fr;gap:1.1rem}
+    .method{gap:.4rem}
+    .chooser{display:grid;grid-template-columns:1fr 1fr}
+    button{font-size:.81rem;padding:.3rem}
+    .bar{grid-template-columns:4rem 1fr 3.35rem;font-size:.8rem}
+  }
+</style>
+<script>
+  for(const figure of document.querySelectorAll('[data-comparison]')){
+    const controls=figure.querySelectorAll('button');
+    const panels=figure.querySelectorAll<HTMLElement>('[data-metric]');
+    for(const button of controls)button.addEventListener('click',()=>{
+      controls.forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
+      panels.forEach(panel=>panel.hidden=panel.id!==button.getAttribute('aria-controls'));
+    });
+  }
+</script>

@@ -1,0 +1,19 @@
+---
+interface Props { slug: string }
+const {slug} = Astro.props;
+const projectIcons: Record<string, string> = {
+  'site-assistant': 'M3 4h18v13H9l-5 4v-4H3z M7 9h10 M7 12h6',
+  'from-workflows-to-agents': 'M3 9h6v6H3z M15 3h6v6h-6z M15 15h6v6h-6z M9 12h3V6h3 M12 12v6h3',
+  'thesis': 'M7 4h10v17H7z M10 2h4 M13 7l-3 6h4l-3 5',
+  'jpeg': 'M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6 M16 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+  'bashic-shell': 'M3 4h18v16H3z M7 9l3 3-3 3 M13 15h4',
+  'image-segmentation': 'M3 3h18v18H3z M3 14l6-3 4-8 M9 11l6 5 6-3 M15 16l-2 5',
+  'optimization-algorithms': 'M3 3v18h18 M5 7c4 0 3 10 8 10s4-12 8-12 M13 15a2 2 0 1 1 0 4 2 2 0 1 1 0-4',
+  'pi-messenger': 'M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-9l-6 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1 M7 9h10 M7 12h6',
+};
+---
+<span class="grid size-10 place-items-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 md:size-12">
+  <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+    <path d={projectIcons[slug] ?? 'M3 5h7l2 3h9v12H3z'} />
+  </svg>
+</span>

@@ -17,7 +17,8 @@ function previewKey(link: HTMLAnchorElement) {
 function previewText(link: HTMLAnchorElement, entry: Entry, greek: boolean) {
   const label = link.getAttribute('aria-label') || link.querySelector('[data-link-label]')?.textContent ||
     link.innerText.replace(/[↗→]/g, '').replace(/\s+/g, ' ').trim();
-  const resource = link.closest('[role="group"]') && document.querySelector('main h1')?.textContent?.trim();
+  const resource = link.closest('[role="group"]') &&
+    (link.closest('article')?.querySelector('h1,h2,h3') ?? document.querySelector('main h1'))?.textContent?.trim();
   const title = entry.title || resource || label;
   const summary = entry.summary || (title !== label ? label : '');
   return [title, summary || (link.hasAttribute('aria-haspopup')
@@ -26,10 +27,14 @@ function previewText(link: HTMLAnchorElement, entry: Entry, greek: boolean) {
 
 export function setupArticlePreview(greek: boolean) {
   let catalogue: Record<string, Entry> = {};
-  void fetch('/link-previews/index.json', { credentials: 'omit' })
-    .then(response => response.json())
-    .then(data => { catalogue = data; })
-    .catch(() => { /* Keep link labels available if the catalogue is offline. */ });
+  let loading: Promise<void> | undefined;
+  function loadCatalogue() {
+    loading ??= fetch('/link-previews/index.json', { credentials: 'omit' })
+      .then(response => response.json())
+      .then(data => { catalogue = data as Record<string, Entry>; })
+      .catch(() => { /* Keep link labels available offline. */ });
+    return loading;
+  }
   const card = document.createElement('div');
   card.id = 'article-preview';
   card.hidden = true;
@@ -37,7 +42,7 @@ export function setupArticlePreview(greek: boolean) {
   card.innerHTML = '<div><span></span><b aria-hidden="true"></b></div><img alt="" hidden><strong></strong><p></p>';
   const image = card.querySelector('img')!;
   image.onerror = () => { image.hidden = true; };
-  document.body.append(card);
+  document.body.appendChild(card);
   const hover = matchMedia('(any-hover: hover) and (any-pointer: fine)');
   let current: HTMLAnchorElement | undefined;
   let pointer: { x: number; y: number } | undefined;
@@ -75,7 +80,10 @@ export function setupArticlePreview(greek: boolean) {
   function show(link: HTMLAnchorElement, delay: number) {
     hide();
     current = link;
-    timer = window.setTimeout(() => {
+    const ready = loadCatalogue();
+    timer = window.setTimeout(async () => {
+      await ready;
+      if (current !== link) return;
       const entry = catalogue[previewKey(link)] || {};
       const [title, detail] = previewText(link, entry, greek);
       card.classList.toggle('document-preview', !!entry.page);
@@ -89,7 +97,8 @@ export function setupArticlePreview(greek: boolean) {
         ? 'PDF' + (page ? (greek ? ' · σελ. ' : ' · p. ') + page + (entry.count ? '/' + entry.count : '') : '') : outside ? '↗' : '→';
       card.querySelector('strong')!.textContent = title;
       card.querySelector('p')!.textContent = detail;
-      card.style.setProperty('--article-icon', outside ? link.style.getPropertyValue('--article-icon') : 'url("/favicon.png")');
+      card.toggleAttribute('data-site-icon', !outside);
+      card.style.setProperty('--article-icon', outside ? link.style.getPropertyValue('--article-icon') : '');
       card.hidden = false;
       link.setAttribute('aria-describedby', card.id);
       position(link);
@@ -103,7 +112,9 @@ export function setupArticlePreview(greek: boolean) {
   });
   window.addEventListener('resize', hide);
   window.addEventListener('scroll', () => {
-    if (!card.hidden || current !== document.activeElement) hide();
+    // A scroll event can arrive just after the pointer lands on a link.
+    if (card.hidden && current && (current === document.activeElement || current.matches(':hover'))) return;
+    hide();
   }, true);
   document.addEventListener('pointerdown', hide, true);
   return (link: HTMLAnchorElement) => {
