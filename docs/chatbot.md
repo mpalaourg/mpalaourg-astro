@@ -564,3 +564,52 @@ server-side Siteverify validation. Automatic checks and refreshes use a collapse
 background container. The interactive callback reveals the widget when human
 interaction is required. Interactive success or error recovery stays visible for
 1.5 seconds before collapsing. Ordinary automatic success stays silent.
+
+## Replaying the published threshold experiment
+
+The cutoff explorer uses the full-precision RRF+ passage scores in the published
+snapshot. For each of 100 questions it records whether the top passage and its
+page match the key, even when the default rule would decline. A null match
+means the question has no answer in this experiment. Changing the cutoff
+replays extraction decisions without calling a model.
+
+The homepage, About and Formula pages have changed since that experiment.
+A run against today's index measures the current corpus. To reproduce the
+original rankings use a SQLite copy of the published public knowledge rows
+with the original row IDs. The local development copy is ignored by Git.
+
+```sh
+node scripts/benchmark-chat.mjs --verify --archive .chat/published-retrieval.sqlite
+```
+
+## Next evaluation of the live assistant
+
+Keep this exercise separate from visitor analytics. Use a test account and
+authored questions. Never use visitor conversations as the evaluation set.
+Start with ten English and ten Greek questions from the offline set, including
+the board model and price pair. Check that the expected facts still hold on
+the current pages. Add five two-turn cases that switch languages and omit
+the project name on the second turn. Record the deployment revision, index
+version, persona, model configuration and date.
+
+For each run, keep a private review sheet with these columns.
+
+```text
+case_id,language,turn,answerable,correct,cited_claims,supported_claims,declined,context_resolved,first_text_ms,complete_ms,cost_usd,cache_hit,error,review_note
+```
+
+1. Write the expected answer and source before asking. Check each factual
+   claim against the cited passage. Record unsupported claims in the note.
+2. Count correct answers over answerable cases, supported claims over cited
+   claims, declines over unsupported questions and resolved follow-ups over
+   follow-up cases. Report missing citations and request failures separately.
+3. Time from submission to first visible answer text and to completion.
+   Record provider costs from the test traces when available. Leave missing
+   costs blank. Separate cached and uncached runs.
+4. Review the failures before expanding to all 50 question pairs. Publish the
+   sample size, median and p95 latency, cost coverage and a few reviewed
+   examples only after the full run. The existing offline scores describe retrieval.
+
+For a production case study, use a synthetic example of a failed tool call,
+the test that detects it and the release decision. Confirm which operational
+details can be shared before including employer-specific information.

@@ -1,12 +1,12 @@
 ---
 import { driverChampions } from "../data/f1Champions";
 import { formulaGuides } from "../data/formulaGuides";
-interface Props { lang: "en" | "el"; group?: "featured" | "more" }
+interface Props { lang: "en" | "el"; group?: "champions" | "guides" }
 const { lang, group } = Astro.props;
 const isEl = lang === "el";
 const base = isEl ? "/el/formula/" : "/formula/";
 const all = formulaGuides(lang);
-const guides = group === "featured" ? all.slice(0, 2) : group === "more" ? all.slice(2) : all;
+const guides = group ? all.filter(guide => (guide.slug === "champions") === (group === "champions")) : all;
 ---
 <div class:list={["promos", group]}>
   {guides.map(guide => (
@@ -30,7 +30,7 @@ const guides = group === "featured" ? all.slice(0, 2) : group === "more" ? all.s
 <style>
   .promos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
   .promos:has(article:not([hidden])) { margin-bottom: 2.5rem; }
-  .promos.more { margin: 2.5rem 0 0; }
+
   .guide-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .guide-promo {
     position: relative;

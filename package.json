@@ -15,6 +15,8 @@
     "verify:images": "node scripts/verify-images.mjs",
     "preview": "astro preview",
     "astro": "astro",
+    "metrics:local": "wrangler d1 execute mpalaourg-site-cache --local --command 'SELECT * FROM site_metrics_28d ORDER BY event, actions DESC'",
+    "metrics:production": "wrangler d1 execute mpalaourg-site-cache --remote --env production --command 'SELECT * FROM site_metrics_28d ORDER BY event, actions DESC'",
     "db:migrate:local": "npx wrangler d1 migrations apply mpalaourg-site-cache --local",
     "db:query": "npx wrangler d1 execute mpalaourg-site-cache --local --command",
     "chat:index:local": "npx wrangler d1 execute mpalaourg-site-cache --local --file=.chat/index.sql",

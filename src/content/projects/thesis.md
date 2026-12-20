@@ -29,7 +29,7 @@ For my thesis, I built [BatteryApp](https://play.google.com/store/apps/details?i
 2. **Group similar usage:** Hierarchical clustering identifies patterns without requiring a fixed number of groups in advance. The groups are then assessed for how much useful information they contain.
 3. **Predict energy drain:** I trained separate models for the selected groups: linear regression, Ridge, Lasso, and eXtreme Gradient Boosting (XGBoost).
 
-The diagram above shows the flow from data collection to clustering and prediction. The [thesis PDF](/el/media/files/thesis.pdf) contains the full methodology and results in Greek.
+The diagram above shows the flow from data collection to clustering and prediction.
 
 ## What BatteryApp records
 

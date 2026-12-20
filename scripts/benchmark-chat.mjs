@@ -13,7 +13,16 @@ const pairs=questions.trim().split('\n').slice(1).map(line=>line.split('\t'));
 assert.equal(pairs.length,50);
 assert.equal(pairs.filter(([path])=>path==='-').length,10);
 const db=new DatabaseSync(':memory:');
-for(const file of ['migrations/0004_chat.sql','migrations/0005_chat_pinecone.sql','.chat/index.sql']) db.exec(read(file));
+for(const file of ['migrations/0004_chat.sql','migrations/0005_chat_pinecone.sql']) db.exec(read(file));
+// Replay a published run using only public knowledge rows from a local D1 archive.
+const archiveIndex = process.argv.indexOf('--archive');
+if (archiveIndex >= 0) {
+  const archive = new DatabaseSync(process.argv[archiveIndex + 1], {readOnly:true});
+  const insert = db.prepare('INSERT INTO chat_knowledge(rowid,title,url,body) VALUES(?,?,?,?)');
+  for(const row of archive.prepare('SELECT rowid,title,url,body FROM chat_knowledge ORDER BY rowid').iterate())
+    insert.run(row.rowid,row.title,row.url,row.body);
+  archive.close();
+} else db.exec(read('.chat/index.sql'));
 // Keep the walkthrough and its evaluation examples out of both local experiments.
 db.exec("DELETE FROM chat_knowledge WHERE url LIKE '%/projects/site-assistant/%'");
 const corpus=db.prepare("SELECT url,title,body FROM chat_knowledge WHERE url LIKE '%/' ORDER BY rowid").all();
@@ -140,7 +149,7 @@ function index(lang){
       timing:{bm25:keywordEnd-start,lsa:denseEnd-keywordEnd,fusion:ranked-denseEnd,rerank:reranked-ranked,extract:end-reranked},
       rankings:{bm25:top(keywords),lsa:top(vectors),fusion:top(fusion)}
     }:undefined;
-    return {trace,evidenceScore:round(line?.score??0),passage:line?.text,answer,citation,route:cite?'extract':'abstain',timing,
+    return {trace,rawScore:line?.score??0,evidenceScore:round(line?.score??0),passage:line?.text,answer,citation,route:cite?'extract':'abstain',timing,
       hits:rows.slice(0,5).map(({d,score,prior,rrf})=>({url:d.url,title:d.title,score:round(score),prior,rrf:rrf&&round(rrf)}))};
   }
   return {docs,search};
@@ -161,7 +170,7 @@ const notes={
     el44:'Λανθασμένη απάντηση. Το πρόγραμμα επαναλαμβάνει την περιγραφή της πλακέτας από την πρώτη ερώτηση. Η τιμή λείπει.'
   }
 };
-const runs=[],summary=[],scores=[],examples=[];
+const thresholds=[],runs=[],summary=[],scores=[],examples=[];
 const warmups=2,repeats=10;
 function percentiles(samples){
   return Object.fromEntries(Object.keys(samples[0]).map(key=>{
@@ -194,6 +203,8 @@ for(const lang of ['en','el']){
         const score={id,method,route,top5:hits.map(h=>h.url)};
         if(shipped)score.chunks=hits.map(h=>h.chunk);
         else{
+          if(method==='RRF+') thresholds.push({id,question:c.question,score:r.rawScore,
+            match:expected===null?null:hits[0]?.url===expected&&contains(r.passage,reference)});
           score.citation=citation;
           score.verbatimMatch=citation===null?null:docs.find(d=>d.url===citation).lines.some(l=>l.text===answer);
           score.referenceMatch=expected===null?null:citation===expected&&contains(answer,reference);
@@ -234,7 +245,7 @@ const meta={version:3,node:process.version,cpu:cpus()[0].model,warmups,repeats,
 console.table(summary.map(({timing,...s})=>s));
 const serialize=value=>JSON.stringify(value,null,2)+'\n';
 
-const snapshot={meta,summary,examples,scores};
+const snapshot={meta,summary,examples,scores,thresholds};
 const path='src/data/chat-benchmark.json';
 if(process.argv.includes('--verify')){
   assert(!process.argv.includes('--snapshot'));

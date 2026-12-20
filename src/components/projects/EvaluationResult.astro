@@ -1,0 +1,16 @@
+---
+import benchmark from '../../data/chat-benchmark.json';
+interface Props { lang: 'en' | 'el'; compact?: boolean }
+const { lang, compact } = Astro.props;
+const isEl = lang === 'el';
+const recall = benchmark.summary.find(row => row.method === 'D1' && row.lang === lang)!.recall;
+---
+<div class:list={["rounded-xl bg-slate-900 text-white dark:bg-slate-950/60", compact ? "p-2.5" : "p-5"]}>
+  <div class:list={["grid grid-cols-10", compact ? "gap-1" : "gap-1.5"]} aria-hidden="true">
+    {Array.from({ length: 40 }, (_, i) => <span class:list={['aspect-square rounded-sm', i < recall ? 'bg-sky-400' : 'border border-orange-400']} />)}
+  </div>
+  <p class:list={["text-sm leading-5 text-slate-200", compact ? "mt-2" : "mt-4"]}>
+    <strong class="mr-1 text-lg text-white">{recall}/40</strong>
+    {isEl ? 'ερωτήσεις που κάλυπτε το site είχαν τη σωστή πηγή στην πρώτη πεντάδα' : 'answerable questions had the expected source in the top five'}
+  </p>
+</div>

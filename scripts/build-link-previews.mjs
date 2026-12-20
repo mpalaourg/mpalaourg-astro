@@ -20,6 +20,13 @@ for (const file of await readdir('dist', { recursive: true })) {
   const pageInfo = metadata(html, site + path);
   pages.set(path, pageInfo);
   for (const node of elements(parse(html))) {
+    // On case-insensitive disks an asset directory can dictate the page folder's casing.
+    if (node.tagName === 'link' && attr(node, 'rel') === 'canonical') {
+      const canonical = new URL(attr(node, 'href'), site);
+      if (internal(canonical) && canonical.pathname.toLowerCase() === path.toLowerCase()) {
+        pages.set(canonical.pathname, pageInfo);
+      }
+    }
     pageInfo.cover ||= attr(node, 'data-preview-image');
     if (node.tagName === 'img' && attr(node, 'src')?.endsWith('/card.webp')) pageInfo.firstCard ||= attr(node, 'src');
     if (node.tagName !== 'a' || !attr(node, 'href') || attr(node, 'href').startsWith('#')) continue;

@@ -10,6 +10,7 @@ interface Props {
   noindex?: boolean;
   hasTranslation?: boolean;
   chatPage?: boolean;
+  headerChat?: boolean;
   previewImage?: string;
   ogImage?: string;
   ogImageAlt?: string;
@@ -22,6 +23,7 @@ const {
   noindex = false,
   hasTranslation = true,
   chatPage = false,
+  headerChat = true,
   ogImage,
   ogImageAlt,
   ogType = "website",
@@ -95,6 +97,8 @@ const shareAlt = ogImageAlt ?? (champions
   </head>
 
   <body
+    data-home={enPath === "/" || undefined}
+    data-header-chat={(!chatPage && headerChat) || undefined}
     data-chat-page={chatPage || undefined}
     class="bg-white text-gray-900
            dark:bg-slate-900 dark:text-slate-100"

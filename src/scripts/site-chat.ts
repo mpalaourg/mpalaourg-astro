@@ -1176,6 +1176,7 @@ export class SiteChat extends HTMLElement {
     this.detailRequest++;
     this.refreshChallenge();
     if (!this.active) {
+      document.dispatchEvent(new Event('site-chat-start'));
       this.setActive(threadId); this.unconfirmedThreads.add(threadId);
       this.threads.unshift({ id: threadId, title: 'New conversation', archived: 0, questions: 0, updated_at: Date.now(), persona });
     }

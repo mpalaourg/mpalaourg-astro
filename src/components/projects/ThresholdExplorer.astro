@@ -1,0 +1,86 @@
+---
+import snapshot from '../../data/chat-benchmark.json';
+interface Props { lang: 'en' | 'el' }
+const {lang} = Astro.props;
+const t = (en:string, el:string) => lang === 'el' ? el : en;
+const outcomes = [
+  t('Key match','Αντιστοιχία'), t('False reply','Λάθος απάντηση'),
+  t('Missed answer','Χαμένη απάντηση'), t('Correctly declined','Σωστή αποχή'),
+  t('No key match','Χωρίς αντιστοιχία'),
+];
+---
+<figure hidden class="not-prose my-8 rounded-xl border border-slate-400/40 p-4 sm:p-6 text-sm tabular-nums"
+  data-cutoff lang={lang} data-cases={JSON.stringify(snapshot.thresholds)} data-labels={JSON.stringify(outcomes)}
+  data-chat-summary={t('The local RRF+ experiment used a cutoff of 4.', 'Το τοπικό πείραμα RRF+ χρησιμοποίησε όριο 4.')}>
+  <figcaption class="text-lg font-semibold">{t('When should RRF+ decline?', 'Πότε πρέπει να απέχει το RRF+;')}</figcaption>
+  <p class="my-3">{t('The experiment quotes a passage if its score reaches the cutoff. Move the slider to replay the same 50 questions in each language.', 'Το πείραμα παραθέτει ένα απόσπασμα όταν η βαθμολογία του φτάνει το όριο. Άλλαξε το όριο για να δεις τι θα γινόταν στις ίδιες 50 ερωτήσεις ανά γλώσσα.')}</p>
+  <div class="flex items-center justify-between gap-2">
+    <label for="cutoff" class="font-semibold">{t('Cutoff','Όριο')} <output for="cutoff">4</output></label>
+    <button class="cursor-pointer underline min-h-10">{t('Reset to 4','Επαναφορά στο 4')}</button>
+  </div>
+  <input id="cutoff" class="w-full accent-orange-600 h-8" type="range" min="0" max={Math.ceil(Math.max(...snapshot.thresholds.map(r=>r.score)))} step=".1" value="4" />
+  <table class="w-full text-left my-3" aria-live="polite">
+    <thead><tr><th>RRF+</th><th>EN</th><th>ΕΛ</th></tr></thead>
+    <tbody>{[t('Key matches','Αντιστοιχίες'),t('False replies','Λάθος απαντήσεις'),t('Missed answers','Χαμένες απαντήσεις')].map(label=>
+      <tr class="border-t border-slate-400/30"><th class="py-2 font-normal">{label}</th><td></td><td></td></tr>)}</tbody>
+  </table>
+  <details>
+    <summary class="cursor-pointer font-semibold py-2">{t('Inspect questions','Δες τις ερωτήσεις')} (<span></span>)</summary>
+    <p class="mt-1 text-sm leading-relaxed">{t(
+      'The result at the selected cutoff appears in bold. Red means the quoted passage came from a different source, lacked the reference phrase, or answered a question the site couldn’t answer. This test checks retrieval and abstention. It can’t detect hallucinations.',
+      'Με έντονα γράμματα φαίνεται το αποτέλεσμα στο όριο που επέλεξες. Το κόκκινο σημαίνει ότι το απόσπασμα προήλθε από άλλη πηγή, δεν περιείχε τη φράση αναφοράς ή το site δεν είχε απάντηση. Το τεστ ελέγχει την ανάκτηση και την αποχή. Δεν ανιχνεύει hallucinations.'
+    )}</p>
+    <label class="flex items-center gap-2 my-3"><input type="checkbox" />{t('Only decisions that changed since 4','Μόνο αποφάσεις που άλλαξαν σε σχέση με το 4')}</label>
+    <ol class="max-h-80 overflow-y-auto" tabindex="0"></ol>
+  </details>
+</figure>
+<script>
+  import type snapshot from '../../data/chat-benchmark.json';
+  for (const panel of document.querySelectorAll<HTMLElement>('[data-cutoff]')) {
+    const cases: typeof snapshot.thresholds = JSON.parse(panel.dataset.cases!);
+    const labels: string[] = JSON.parse(panel.dataset.labels!);
+    const slider = panel.querySelector<HTMLInputElement>('input[type=range]')!;
+    const changed = panel.querySelector<HTMLInputElement>('input[type=checkbox]')!;
+    const list = panel.querySelector('ol')!;
+    const rows = [...panel.querySelectorAll('tbody tr')];
+    const render = () => {
+      const threshold = slider.valueAsNumber;
+      panel.querySelector('output')!.value = slider.value;
+      const totals = [[0,0],[0,0],[0,0]];
+      const items = [];
+      for (const {id,score,question,match} of cases) {
+        const col = id.startsWith('en') ? 0 : 1;
+        const outcome = (limit:number) => score >= limit ? (match === null ? 1 : match ? 0 : 4) : match === null ? 3 : 2;
+        const before = outcome(4), after = outcome(threshold);
+        if (after < 3) totals[after][col]++;
+        if (!id.startsWith(panel.lang) || (changed.checked && before === after)) continue;
+        const item = document.createElement('li');
+        item.className = 'border-t border-slate-400/30 px-3 py-3';
+        if (after === 0 || after === 3) item.classList.add('bg-emerald-500/10', 'dark:bg-emerald-400/10');
+        else if (after === 2) item.classList.add('bg-amber-500/10', 'dark:bg-amber-400/10');
+        else item.classList.add('bg-red-500/10', 'dark:bg-red-400/10');
+        item.textContent = question;
+        const result = document.createElement('div');
+        result.className = 'mt-1 text-xs';
+        const previous = document.createElement('span');
+        previous.className = 'text-slate-600 dark:text-slate-400';
+        previous.textContent = score.toFixed(3) + ' · ' + (before === after ? '' : labels[before] + ' → ');
+        const current = document.createElement('strong');
+        current.className = 'font-bold';
+        current.textContent = labels[after];
+        result.append(previous, current);
+        item.append(result);
+        items.push(item);
+      }
+      rows.forEach((row,i) => totals[i].forEach((value,j) => {
+        row.cells[j+1].textContent = value + (i===1 ? '/10' : '/40');
+      }));
+      panel.querySelector('summary span')!.textContent = String(items.length);
+      list.replaceChildren(...items);
+    };
+    slider.oninput = changed.onchange = render;
+    panel.querySelector('button')!.onclick = () => { slider.value='4'; render(); };
+    render();
+    panel.hidden = false;
+  }
+</script>

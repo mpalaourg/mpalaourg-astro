@@ -29,9 +29,14 @@ for (const prefix of ['', '/el']) {
       }));
       console.log(prefix,width,metrics);
       expect(metrics.width).toBe(width);
+      const launcher = page.locator('.chat-launcher');
+      await expect(launcher).toHaveCSS('position','fixed');
+      const box = await launcher.boundingBox();
+      expect(box.y + box.height).toBeCloseTo(844 - (width <= 600 ? 16 : 24));
+      await expect(page.locator('.evaluation-link h3')).not.toContainText('→');
       expect(metrics.chatLoaded).toBe(false);
       if (width===390) expect(metrics.height).toBeLessThan(5000);
-      if (width>=390) expect(metrics.title).toBeLessThan(width>=1024?900:1200);
+      if (width>=390) expect(metrics.title).toBeLessThan(750);
       for(const selector of ['a[href*="resume_"]','a[href*="linkedin.com"]','a[href*="github.com"]']) {
         await page.locator('main '+selector).first().click({trial:true,timeout:2000});
       }
@@ -40,16 +45,18 @@ for (const prefix of ['', '/el']) {
       await expect(page.locator('#contact')).toBeInViewport();
     });
   }
-  test(prefix+'/ searches and resets',async({page})=>{
+  test(prefix+'/ shared search covers projects, guides and seasons',async({page})=>{
     await page.goto(prefix+'/');
-    for(const [kind,query,slug] of [['projects','RAG','site-assistant'],['projects','retrieval','site-assistant'],['projects','LLM','site-assistant'],['formula','2026','2026-season'],['formula','2025','2025-season'],['formula','Max Verstappen','2025-season']]){
-      await page.locator('#'+kind+'-search').fill(query);
-      const result = kind === 'projects' ? '#projects-grid h3 a' : '#formula-grid a';
-      await expect(page.locator(result+'[href$="/'+slug+'/"]')).toBeVisible();
+    await expect(page.locator('#projects-search,#formula-search')).toHaveCount(0);
+    await expect(page.locator('#projects-grid a[href$="/evaluation/"] h3')).toBeVisible();
+    await expect(page.locator('#projects-grid a[href*="/formula/"]')).toHaveCount(0);
+    await expect(page.locator('.papers a')).toHaveCount(3);
+    for(const [kind,query,slug] of [['projects','evaluation','evaluation'],['projects','RAG','site-assistant'],['formula','2025','2025-season'],['formula','Senna','champions'],['formula','undercut','racecraft']]){
+      await page.goto(prefix+'/'+kind+'/');
+      await page.locator('[data-search-category="'+kind+'"]').click();
+      await page.locator('#site-search input').fill(query);
+      await expect(page.locator('#site-results a[href*="/'+slug+'/"]').first()).toBeVisible();
     }
-    await page.locator('#projects-search').fill('zzzzzz');
-    await page.locator('#projects-empty button').click();
-    await expect(page.locator('.project-card:visible')).toHaveCount(3);
   });
   test(prefix+'/ consent and lazy loading',async({page})=>{
     await page.goto(prefix+'/');
@@ -119,6 +126,32 @@ for(const prefix of ['', '/el']) for (const width of [390,1280]) for (const them
   });
 }
 
+for (const prefix of ['', '/el']) {
+  test(prefix+'/about section order, accents and chat placement', async ({page})=>{
+    await page.setViewportSize({width:1280,height:800});
+    await page.goto(prefix+'/about/');
+    const labels = page.locator("main p[class*='tracking-[0.2em]']");
+    await expect(labels).toHaveCount(4);
+    expect(await labels.evaluateAll(nodes => nodes.map(n=>n.nextElementSibling.id))).toEqual([
+      '', 'about-nasa-heading', 'about-race-heading', 'about-interests-heading',
+    ]);
+    for (const dark of [true,false]) {
+      await page.evaluate(value=>document.documentElement.classList.toggle('dark',value),dark);
+      const colors=await labels.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).color));
+      expect(new Set(colors).size).toBe(1);
+    }
+    const chat=page.locator('.chat-launcher');
+    const box=await chat.boundingBox();
+    expect(box.x+box.width).toBeCloseTo(1256);
+    expect(box.y+box.height).toBeCloseTo(776);
+    await chat.click();
+    await expect(page.locator('.chat-consent-gate')).toBeVisible();
+    await page.setViewportSize({width:390,height:844});
+    await page.reload();
+    expect((await chat.boundingBox()).y).toBeLessThan(60);
+  });
+}
+
 test('secondary widgets wait until they are near the viewport',async({page})=>{
   const requests=[];
   page.on('request',req=>{if(req.url().includes('/api/'))requests.push(req.url())});
@@ -126,6 +159,7 @@ test('secondary widgets wait until they are near the viewport',async({page})=>{
   await page.goto('/about/');
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   expect(requests).toEqual([]);
+  await expect(page.locator('#about-nasa-heading')).toBeVisible();
   await page.locator('#about-nasa-heading').scrollIntoViewIfNeeded();
   await expect.poll(()=>requests.some(url=>url.includes('/api/nasa'))).toBe(true);
 });
@@ -239,7 +273,7 @@ test('Greek article contents follow the visible heading',async({page})=>{
 test('home project links share previews and external confirmation', async ({page})=>{
   await page.goto('/');
   const card = page.locator('.project-card').first();
-  const project = card.locator('[data-preview=button][href$="/site-assistant/"]');
+  const project = card.locator('h3 a[href$="/site-assistant/"]');
   await project.hover();
   await expect(page.locator('#article-preview img')).toHaveAttribute('src','/projects/site-assistant/share.png');
   await card.locator('a[href^="https://github.com"]').click();
@@ -343,84 +377,219 @@ test('podium rows and chart controls stay aligned',async ({page})=>{
 });
 
 for (const prefix of ['', '/el']) {
-  test(prefix+'/ homepage season search stays compact until expanded', async ({page})=>{
+  test(prefix+' experience scrolls with the page on mobile and supports direct links', async ({page})=>{
     await page.setViewportSize({width:390,height:844});
     await page.goto(prefix+'/');
-    const search = page.locator('#formula-search');
-    const rows = page.locator('.formula-card:visible');
-    const toggle = page.locator('#formula-results button');
-    await search.fill('2');
-    await expect(rows).toHaveCount(3);
-    await expect(rows.first()).toHaveAttribute('href',prefix+'/formula/2026-season/');
-    await expect(rows.first().locator('.season-photo span')).toHaveCSS('color','rgb(255, 255, 255)');
-    await expect(rows.first().locator('p')).toBeHidden();
-    expect((await page.locator('#formula-grid').boundingBox()).height).toBeLessThan(360);
-    await toggle.click();
-    await expect(rows).toHaveCount(7);
-    await toggle.click();
-    await expect(rows).toHaveCount(3);
-    await toggle.click();
-    await search.fill('2025');
-    await expect(toggle).toBeHidden();
-    await expect(rows).toHaveCount(1);
-    await search.fill('');
-    await expect(rows.locator('p')).toBeVisible();
-    await page.locator('.formula-tag[data-tag="max-verstappen"]').click();
-    await expect(rows).toHaveCount(3);
-    await expect(toggle).toHaveAttribute('aria-expanded','false');
-    await search.fill('zzzzzz');
-    await page.locator('#formula-empty button').click();
-    await expect(rows).toHaveCount(1);
-    await expect(page.locator('#formula-results')).toBeHidden();
+    const timeline = page.locator('#timeline-container');
+    expect(await timeline.evaluate(el=>el.scrollHeight<=el.clientHeight)).toBe(true);
+    await page.locator('#open-search').click();
+    await page.locator('#site-search input').fill('CERTH');
+    await page.locator('#site-results a[href$="#certh"]').click();
+    await expect(page.locator('#certh[open] h3')).toBeInViewport();
+    await page.setViewportSize({width:1280,height:800});
+    await expect(timeline).toHaveCSS('overflow-y','auto');
+    await page.locator('#timeline-toggle').click();
+    await expect(timeline.locator('details[open]')).toHaveCount(5);
+    await expect(timeline.locator('#kaizen')).toContainText(prefix?'500.000':'500,000');
+    await expect(timeline.locator('#kaizen')).toContainText(prefix?'3,5 εκατομμύρια':'3.5 million');
+    for (const role of await timeline.locator('.role-list').all()) {
+      expect(await role.evaluate(e=>e.parentElement.getBoundingClientRect().right-e.getBoundingClientRect().right)).toBeLessThan(2);
+    }
+    expect(await timeline.evaluate(el=>el.scrollHeight<=el.clientHeight)).toBe(true);
+    await page.locator('#timeline-toggle').click();
+    await expect(timeline.locator('details[open]')).toHaveCount(0);
+    for (const id of ['kaizen', 'ey']) {
+      const company = timeline.locator('#' + id);
+      const roles = company.locator('h3');
+      await expect(company.locator('summary .roles')).toHaveText(await roles.first().textContent());
+      await company.locator('summary').click();
+      await expect(roles.nth(1)).toBeVisible();
+      await company.locator('summary').click();
+    }
+    await expect(timeline.locator('#military summary')).toHaveCSS('border-top-style','dotted');
+    await expect(timeline.locator('#military svg,#auth svg')).toHaveCount(2);
+  });
+  test(prefix+' Formula launcher stays in header and clear of results',async({page})=>{
+    for(const width of [320,390,601,768,1024,1280,1440]){
+      await page.setViewportSize({width,height:768});
+      await page.goto(prefix+'/formula/compare/');
+      const box = await page.locator('.chat-launcher').boundingBox();
+      expect(box.y+box.height).toBeLessThanOrEqual(60);
+      await page.locator('.chat-launcher').click({trial:true});
+      await page.locator('#open-search').click({trial:true});
+      expect(await page.locator('body > header').evaluate(e=>e.offsetHeight)).toBeLessThan(65);
+    }
+  });
+  test(prefix+' Publications shows paper previews, scoped search and citation fallbacks',async({page})=>{
+    await page.route('**/api/citations?*',route=>{
+      const doi = new URL(route.request().url()).searchParams.get('doi');
+      if(doi.includes('ISM52913')) return route.abort();
+      return route.fulfill({json:{citationCount:12,stale:doi.startsWith('10.1145')}});
+    });
+    await page.goto(prefix+'/publications/');
+    const papers=page.locator('main article');
+    await expect(papers).toHaveCount(3);
+    const citations=papers.locator('[data-citation-count]');
+    await expect(citations.first()).toHaveText(prefix?'12 αναφορές':'12 citations');
+    await expect(citations.nth(1)).toContainText(prefix?'αποθηκευμένη μέτρηση':'saved count');
+    await expect(citations.last()).toHaveText(prefix?'Δείτε αναφορές':'View citations');
+    await expect(papers.last().locator('[data-citation-wrapper]')).toHaveAttribute('href',/^https:\/\/scholar\.google\.com\//);
+    await papers.first().locator('h2 a').hover();
+    await expect(page.locator('#article-preview img')).toHaveAttribute('src','/publications/ism2022/share.png');
+    await page.setViewportSize({width:320,height:780});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+    await page.locator('[data-search-category="publications"]').click();
+    await expect(page.locator('#site-search [data-kind="publications"]')).toHaveAttribute('aria-pressed','true');
+    await page.locator('#site-search input').fill('Concentrated Attention');
+    await expect(page.locator('#site-results a[href$="/publications/icmr2022/"]').first()).toBeVisible();
+  });
+  test(prefix+' project downloads use file icons without hover cards',async({page})=>{
+    for(const path of ['/','/projects/']){
+      await page.goto(prefix+path);
+      await expect(page.locator('#projects-grid [data-preview=button][href$="/site-assistant/"], #projects-grid [data-preview=button][href$="/from-workflows-to-agents/"]')).toHaveCount(0);
+      const files=page.locator('main [role=group] a:is([href$=".zip"],[href$=".pptx"],[href$=".pdf"])');
+      expect(await files.count()).toBeGreaterThanOrEqual(2);
+      for(const file of await files.all()){
+        await expect(file.locator('svg')).toHaveCount(1);
+        await expect(file).not.toHaveAttribute('data-site-icon');
+        await expect(file).not.toHaveAttribute('data-preview');
+      }
+      await files.first().hover();
+      await page.waitForTimeout(450);
+      await expect(page.locator('#article-preview')).toBeHidden();
+    }
+  });
+  test(prefix+' Projects separates the evaluation, lists the thesis first in earlier work and previews JPEG',async({page})=>{
+    const base = prefix+'/projects/';
+    await page.goto(base);
+    const earlier = page.locator('main section h3 a');
+    await expect(earlier.first()).toHaveAttribute('href',base+'thesis/');
+    const evaluation = page.locator('main article > a[href="'+base+'site-assistant/evaluation/"]');
+    await expect(evaluation.locator('h2')).toBeVisible();
+    await expect(evaluation).toContainText('39/40');
+    await page.locator('main [data-search-category="projects"]').click();
+    await expect(page.locator('#site-search [data-kind="projects"]')).toHaveAttribute('aria-pressed','true');
+    await page.keyboard.press('Escape');
+    const jpeg = page.locator('main h3 a[href="'+base+'jpeg/"]');
+    await jpeg.evaluate(link=>link.scrollIntoView({block:'center'}));
+    await jpeg.hover();
+    await expect(page.locator('#article-preview p')).toContainText('DCT');
+    const image = page.locator('#article-preview img');
+    await expect(image).toBeVisible();
+    await expect(image).toHaveAttribute('src','/projects/JPEG/share.png');
+    await expect.poll(()=>image.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  });
+  test(prefix+' Formula landing shows the offseason schedule, all seasons, guides and filtered archive',async({page})=>{
+    await page.clock.setFixedTime(new Date('2026-12-20T12:00:00Z'));
+    await page.goto(prefix+'/formula/');
+    const tabs = page.locator('#formula-tabs [role=tab]');
+    await expect(tabs).toHaveCount(4);
+    await expect(page.locator('#f1-session-tabs button').first()).toBeVisible();
+    await expect(page.locator('#f1-circuit-img')).toBeVisible();
+    await tabs.nth(1).click();
+    await expect(page.locator('#race')).toBeHidden();
+    expect(await page.locator('#seasons .formula-post:visible').evaluateAll(posts=>posts.map(p=>p.dataset.year)))
+      .toEqual(['2026','2025','2024','2023','2022','2021','2020']);
+    await tabs.nth(1).press('ArrowRight');
+    await expect(page.locator('#guides .guide-promo:visible')).toHaveCount(5);
+    await expect(page.locator('#champions .guide-promo')).toBeVisible();
+    await tabs.nth(3).click();
+    const articles = page.locator('#articles .formula-post:visible');
+    await expect(articles).toHaveCount(12);
+    await page.goBack();
+    await expect(tabs.nth(2)).toHaveAttribute('aria-selected','true');
+    await page.reload();
+    await expect(page.locator('#guides')).toBeVisible();
+    await tabs.nth(3).click();
+    await page.locator('#articles summary').click();
+    await page.locator('#articles [data-value="guides"]').click();
+    await expect(articles).toHaveCount(5);
+    await page.reload();
+    await expect(articles).toHaveCount(5);
+    await page.locator('#articles [data-clear]').click();
+    await expect(articles).toHaveCount(12);
+    await page.goto(prefix+'/formula/#champions');
+    await expect(page.locator('#champions .guide-promo')).toBeVisible();
   });
 }
 
 for (const prefix of ['', '/el']) {
-  test(prefix+'/ compact project results and resource buttons', async ({page})=>{
-    await page.setViewportSize({width:320,height:844});
-    await page.goto(prefix+'/');
-    await page.evaluate(()=>document.fonts.ready);
-    const search = page.locator('#projects-search');
-    const cards = page.locator('.project-card:visible');
-    const toggle = page.locator('#projects-results button');
-    expect(await cards.evaluateAll(items=>items.every(card=>{
-      const links = [...card.querySelectorAll('.project-actions a')];
-      return new Set(links.map(a=>a.offsetTop)).size <= 2 && links.every(a=>a.offsetHeight>=40);
-    }))).toBe(true);
-    const earlier = page.locator('#projects-grid .earlier-label');
-    await expect(earlier).toBeHidden();
-    await search.fill('a');
-    await expect(earlier).toBeHidden();
-    await expect(cards).toHaveCount(3);
-    await expect(cards.locator('.project-icon:visible')).toHaveCount(3);
-    await expect(cards.locator('.project-actions:visible')).toHaveCount(0);
-    await expect(toggle).toContainText('5');
-    await toggle.click();
-    await expect(cards).toHaveCount(8);
-    await expect(earlier).toBeVisible();
-    await expect(earlier).toHaveText(prefix ? 'Παλαιότερα έργα' : 'Earlier work');
-    await toggle.click();
-    await expect(cards).toHaveCount(3);
-    await toggle.click();
-    await page.locator('.project-tag[data-tag=MATLAB]').click();
-    await expect(toggle).toHaveAttribute('aria-expanded','false');
-    await page.locator('.project-tag[data-tag=MATLAB]').click();
-    await expect(cards).toHaveCount(3);
-    await search.fill('');
-    await expect(cards.locator('.project-actions:visible')).toHaveCount(3);
-    await expect(page.locator('#projects-results')).toBeHidden();
-    if (!prefix) {
-      await search.fill('de');
-      await expect(earlier).toBeVisible();
-      await expect(page.locator('#projects-grid .earlier-label ~ .project-card:visible')).toHaveCount(2);
-    }
-    await search.fill('jpeg');
-    await expect(earlier).toBeHidden();
-    await expect(cards).toHaveCount(1);
-    await cards.first().click({position:{x:12,y:24}});
-    await expect(page).toHaveURL(prefix+'/projects/jpeg/');
+  test(prefix+' thesis keeps one PDF download and cookie choices work independently',async({page})=>{
+    await page.setViewportSize({width:320,height:640});
+    await page.goto(prefix+'/projects/thesis/');
+    const pdf = page.locator('main a[href$="/thesis.pdf"]');
+    await expect(pdf).toHaveCount(1);
+    await expect(pdf.locator('svg')).toHaveCount(1);
+    let fail = true;
+    await page.route('**/api/chat/consent',async route=>{
+      const choice=route.request().postDataJSON().choice;
+      if(fail) return route.fulfill({status:503});
+      return route.fulfill({headers:{'Set-Cookie':'site_cookie_choice=chat-v2-'+choice+'; Path=/; Secure'},json:{choice}});
+    });
+    const settings = page.locator('#cookie-notice-reopen');
+    const popup = page.locator('#cookie-popup');
+    const metrics = popup.locator('#metrics-choice');
+    const choose = async option => {
+      await popup.locator('[data-cookie-choice="'+option+'"]').click();
+      await expect(popup).toBeHidden();
+    };
+    await settings.click();
+    expect(await popup.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+    await popup.locator('[data-cookie-choice="all"]').click();
+    await expect(popup.locator('[role=status]')).not.toBeEmpty();
+    await expect(metrics).not.toBeChecked();
+    fail=false;
+    await choose('all');
+    await page.reload();
+    await settings.click();
+    await expect(metrics).toBeChecked();
+    await metrics.uncheck();
+    await popup.locator('[data-cookie-dismiss]').click();
+    expect(await page.evaluate(()=>document.cookie)).toContain('site_cookie_choice=chat-v2-accepted');
+    await settings.click();
+    await expect(metrics).not.toBeChecked();
+    await choose('all');
+    await settings.click();
+    await choose('accepted');
+    await settings.click();
+    await expect(metrics).not.toBeChecked();
+    await choose('all');
+    await settings.click();
+    await choose('declined');
+    await settings.click();
+    await expect(metrics).not.toBeChecked();
+    expect(await page.evaluate(()=>document.cookie)).toContain('site_cookie_choice=chat-v2-declined');
   });
 }
+
+test('metrics opt-in is separate and excludes search text',async({page})=>{
+  const events=[];
+  await page.route('**/api/metrics',async r=>{
+    const req=r.request();
+    events.push([req.headers()['x-event'],req.headers()['x-detail'],req.postData(),req.headers().referer,req.headers().origin]);
+    await r.fulfill({status:204});
+  });
+  await page.goto('/formula/compare/');
+  await page.locator('[data-swap]').click();
+  expect(events).toHaveLength(0);
+  await page.locator('#cookie-notice-reopen').click();
+  await expect(page.locator('#cookie-popup')).toContainText('14 days');
+  await expect(page.locator('#metrics-choice')).not.toBeChecked();
+  await page.check('#metrics-choice');
+  await page.locator('[data-cookie-dismiss]').click();
+  await page.locator('[data-swap]').click();
+  await page.locator('#open-search').click();
+  await page.locator('#site-search input').fill('never send my private query');
+  await expect.poll(()=>events.length).toBe(2);
+  expect(events).toEqual([['comparison_interaction','swap',null,undefined,'https://portfolio.test'],['search_no_results','all',null,undefined,'https://portfolio.test']]);
+  await page.keyboard.press('Escape');
+  await page.locator('#cookie-notice-reopen').click();
+  await expect(page.locator('#metrics-choice')).toBeChecked();
+  await page.uncheck('#metrics-choice');
+  await page.locator('[data-cookie-dismiss]').click();
+  await page.locator('[data-swap]').click();
+  expect(events).toHaveLength(2);
+});
 
 test('internal links and hover previews show the site logo edge to edge', async ({page})=>{
   await page.addInitScript(()=>localStorage.setItem('theme','dark'));

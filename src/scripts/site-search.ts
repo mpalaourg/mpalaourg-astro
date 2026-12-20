@@ -93,7 +93,10 @@ function resultLink(item: SearchEntry) {
   return link;
 }
 
+let emptyTimer: number | undefined;
+dialog.addEventListener('close', () => clearTimeout(emptyTimer));
 function render() {
+  clearTimeout(emptyTimer);
   clear.hidden = !input.value;
   for (const button of filters) button.setAttribute('aria-pressed', String(category === button.dataset.kind));
   if (!entries) return;
@@ -105,6 +108,9 @@ function render() {
   results.replaceChildren(...visible.map(resultLink));
   results.scrollTop = 0;
   if (!visible.length) {
+    if (input.value.trim()) emptyTimer = window.setTimeout(() => {
+      if (dialog.open) document.dispatchEvent(new CustomEvent('site-search-empty', {detail:category}));
+    }, 1200);
     status.textContent = el ? 'Δεν βρέθηκαν αποτελέσματα.' : 'No results found.';
     if (matches.length) action(el ? 'Προβολή όλων ('+matches.length+')' : 'Show all ('+matches.length+')', () => {
       category = 'all';
@@ -143,9 +149,9 @@ function resize() {
   dialog.style.setProperty('--available', height+'px');
   dialog.classList.toggle('compact', height < 460);
 }
-function openSearch() {
+function openSearch(scope: Category = 'all') {
   if (!dialog.open) {
-    category = 'all';
+    category = scope;
     input.value = '';
     resize();
     dialog.showModal();
@@ -154,7 +160,10 @@ function openSearch() {
   }
   input.focus();
 }
-document.getElementById('open-search')!.addEventListener('click', openSearch);
+document.getElementById('open-search')!.addEventListener('click', () => openSearch());
+for (const trigger of document.querySelectorAll<HTMLButtonElement>('[data-search-category]')) {
+  trigger.onclick = () => openSearch(trigger.dataset.searchCategory as Category);
+}
 window.visualViewport?.addEventListener('resize', () => { if (dialog.open) resize(); });
 document.addEventListener('keydown', event => {
   if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k' || event.isComposing ||

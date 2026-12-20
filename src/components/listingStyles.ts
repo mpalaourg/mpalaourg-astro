@@ -1,0 +1,2 @@
+export const cardClass = 'group grid min-w-0 gap-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm hover:border-orange-500 focus-within:border-orange-500 dark:hover:border-orange-400 dark:focus-within:border-orange-400 dark:border-slate-700 dark:bg-slate-800/50 sm:p-7 md:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(0,1fr)_17rem]';
+export const titleClass = 'mb-3 text-2xl font-semibold leading-tight tracking-tight sm:text-[1.7rem]';

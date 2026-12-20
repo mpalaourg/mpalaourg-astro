@@ -10,7 +10,7 @@
     "sources": 99,
     "chunks": 740,
     "questions": "c411e3ecb71ef655a489d86a04e182236bea53ef526cafcdc2cad51034c134e8",
-    "script": "f566785c938ec441754aa18a1549b903a74032d427627af66552794bf6bccb69",
+    "script": "f8f730c5fe2b9f2cc6a5d249bf9057b494ed847cd81d41e0312106dc25146618",
     "providerTokens": 0,
     "providerUSD": 0
   },
@@ -9605,6 +9605,608 @@
       "verbatimMatch": true,
       "referenceMatch": null,
       "answerHash": "3b35f0b586c4450191eedf761d23210fc4380945614c951bd06e1ca346071422"
+    }
+  ],
+  "thresholds": [
+    {
+      "id": "en1",
+      "question": "Which language implements Bash-ic Shell?",
+      "score": 8.671115273688493,
+      "match": true
+    },
+    {
+      "id": "en2",
+      "question": "How can Bash-ic Shell run commands in bulk?",
+      "score": 11.950422837741613,
+      "match": true
+    },
+    {
+      "id": "en3",
+      "question": "What shell feature sends output to a file?",
+      "score": 5.4554445797692415,
+      "match": true
+    },
+    {
+      "id": "en4",
+      "question": "Where was the From Workflows to Agents workshop held?",
+      "score": 7.592515234285715,
+      "match": true
+    },
+    {
+      "id": "en5",
+      "question": "What does the workshop compare with LLM workflows?",
+      "score": 7.159069707263043,
+      "match": true
+    },
+    {
+      "id": "en6",
+      "question": "When did the TechSaloniki X workshop take place?",
+      "score": 5.107799042549903,
+      "match": true
+    },
+    {
+      "id": "en7",
+      "question": "Which cuts does the image segmentation project evaluate?",
+      "score": 8.454929202941782,
+      "match": true
+    },
+    {
+      "id": "en8",
+      "question": "What clustering method is compared with normalized cuts?",
+      "score": 7.998170800446068,
+      "match": true
+    },
+    {
+      "id": "en9",
+      "question": "When was the image segmentation project published?",
+      "score": 5.901029681666831,
+      "match": true
+    },
+    {
+      "id": "en10",
+      "question": "Which transform does the JPEG encoder use?",
+      "score": 5.444271279171116,
+      "match": true
+    },
+    {
+      "id": "en11",
+      "question": "What coding stage follows quantization in JPEG?",
+      "score": 8.671115273688493,
+      "match": true
+    },
+    {
+      "id": "en12",
+      "question": "What reverses the JPEG encoder’s work?",
+      "score": 5.444271279171116,
+      "match": true
+    },
+    {
+      "id": "en13",
+      "question": "Which language runs the optimization algorithms?",
+      "score": 5.780743515792329,
+      "match": true
+    },
+    {
+      "id": "en14",
+      "question": "What kind of optimization searches beyond local solutions?",
+      "score": 6.2915691395583195,
+      "match": false
+    },
+    {
+      "id": "en15",
+      "question": "When was the MATLAB optimization project published?",
+      "score": 7.2360307483991715,
+      "match": true
+    },
+    {
+      "id": "en16",
+      "question": "Which board runs Pi Messenger?",
+      "score": 5.780743515792329,
+      "match": true
+    },
+    {
+      "id": "en17",
+      "question": "How often do Pi Messenger devices communicate to save power?",
+      "score": 9.181940897454485,
+      "match": false
+    },
+    {
+      "id": "en18",
+      "question": "What year is the Raspberry Pi messenger project from?",
+      "score": 10.126402506295335,
+      "match": true
+    },
+    {
+      "id": "en19",
+      "question": "Which mobile platform did the thesis app target?",
+      "score": 7.661698563824855,
+      "match": true
+    },
+    {
+      "id": "en20",
+      "question": "What does the phone prediction thesis model?",
+      "score": 7.661698563824855,
+      "match": true
+    },
+    {
+      "id": "en21",
+      "question": "When was the phone energy thesis published?",
+      "score": 7.2097134400817975,
+      "match": false
+    },
+    {
+      "id": "en22",
+      "question": "What type of attention appears in the ICMR2022 title?",
+      "score": 4.917374433896685,
+      "match": true
+    },
+    {
+      "id": "en23",
+      "question": "Which frame property accompanies uniqueness in the ICMR paper?",
+      "score": 7.421557436142074,
+      "match": true
+    },
+    {
+      "id": "en24",
+      "question": "Which encoding does the ISM2021 video paper use?",
+      "score": 9.68171668503389,
+      "match": true
+    },
+    {
+      "id": "en25",
+      "question": "What does ISM2021 combine with local attention?",
+      "score": 7.535135840516427,
+      "match": true
+    },
+    {
+      "id": "en26",
+      "question": "What signal helps explain video summarization in ISM2022?",
+      "score": 6.812555953169363,
+      "match": false
+    },
+    {
+      "id": "en27",
+      "question": "Which Python API framework appears in the technology stack?",
+      "score": 3.8013064884172345,
+      "match": false
+    },
+    {
+      "id": "en28",
+      "question": "Which deep learning library accompanies PyTorch Lightning in the skills list?",
+      "score": 8.083328608786374,
+      "match": false
+    },
+    {
+      "id": "en29",
+      "question": "Who equalled the record of seven titles in 2020?",
+      "score": 6.523080940543046,
+      "match": true
+    },
+    {
+      "id": "en30",
+      "question": "Who won the 2021 title on the final lap?",
+      "score": 5.112248964054215,
+      "match": true
+    },
+    {
+      "id": "en31",
+      "question": "Which team returned to the top in the 2022 season?",
+      "score": 3.8903401107876316,
+      "match": true
+    },
+    {
+      "id": "en32",
+      "question": "Who dominated the 2023 Formula 1 season?",
+      "score": 2.9873450482976227,
+      "match": false
+    },
+    {
+      "id": "en33",
+      "question": "Who won the constructors’ title in 2024?",
+      "score": 3.275215263079631,
+      "match": false
+    },
+    {
+      "id": "en34",
+      "question": "Who secured the drivers’ title in the 2025 decider?",
+      "score": 5.3592145089407826,
+      "match": true
+    },
+    {
+      "id": "en35",
+      "question": "Who matched Russell’s qualifying time in Montréal?",
+      "score": 5.862521472996845,
+      "match": false
+    },
+    {
+      "id": "en36",
+      "question": "Who won the last race of 1988 in Adelaide?",
+      "score": 8.52106352016782,
+      "match": true
+    },
+    {
+      "id": "en37",
+      "question": "How many points does a full Grand Prix win earn today?",
+      "score": 5.9013806204316195,
+      "match": false
+    },
+    {
+      "id": "en38",
+      "question": "Who finished just ahead of Russell before penalties in Abu Dhabi in 2026?",
+      "score": 9.13613551199434,
+      "match": true
+    },
+    {
+      "id": "en39",
+      "question": "What is the strategy of pitting earlier to pass called?",
+      "score": 5.286318313394119,
+      "match": false
+    },
+    {
+      "id": "en40",
+      "question": "How many seasons can I compare side by side?",
+      "score": 3.9691814192680948,
+      "match": true
+    },
+    {
+      "id": "en41",
+      "question": "Who will win the 2035 F1 title?",
+      "score": 3.4013208460736957,
+      "match": null
+    },
+    {
+      "id": "en42",
+      "question": "What is tomorrow’s weather in Athens?",
+      "score": 3.4011973816621555,
+      "match": null
+    },
+    {
+      "id": "en43",
+      "question": "How do I bake sourdough bread?",
+      "score": 3.1914768506800866,
+      "match": null
+    },
+    {
+      "id": "en44",
+      "question": "What is the current price of a Raspberry Pi Zero?",
+      "score": 8.083328608786374,
+      "match": null
+    },
+    {
+      "id": "en45",
+      "question": "Which hotel should I book for the Monaco Grand Prix?",
+      "score": 4.728356165781264,
+      "match": null
+    },
+    {
+      "id": "en46",
+      "question": "Translate a sonnet by Shakespeare.",
+      "score": 0.8888917576860407,
+      "match": null
+    },
+    {
+      "id": "en47",
+      "question": "When is the next train to Paris?",
+      "score": 4.1496890811333635,
+      "match": null
+    },
+    {
+      "id": "en48",
+      "question": "How many visitors read the JPEG page yesterday?",
+      "score": 2.990806155217935,
+      "match": null
+    },
+    {
+      "id": "en49",
+      "question": "Which team will sign the next world champion?",
+      "score": 3.769045626199013,
+      "match": null
+    },
+    {
+      "id": "en50",
+      "question": "Can you reserve a seat at the next LLM workshop?",
+      "score": 4.8564846142689975,
+      "match": null
+    },
+    {
+      "id": "el1",
+      "question": "Σε ποια γλώσσα γράφτηκε το Bash-ic Shell;",
+      "score": 9.16359175878629,
+      "match": true
+    },
+    {
+      "id": "el2",
+      "question": "Πώς εκτελεί πολλές εντολές μαζί το Bash-ic Shell;",
+      "score": 11.561487031584658,
+      "match": true
+    },
+    {
+      "id": "el3",
+      "question": "Ποια λειτουργία του Unix shell στέλνει την έξοδο σε αρχείο;",
+      "score": 8.827119522165075,
+      "match": true
+    },
+    {
+      "id": "el4",
+      "question": "Σε ποια εκδήλωση έγινε το workshop From Workflows to Agents;",
+      "score": 12.518183178093853,
+      "match": true
+    },
+    {
+      "id": "el5",
+      "question": "Τι συγκρίνει το workshop με τις ροές εργασίας LLM;",
+      "score": 9.712969228537995,
+      "match": true
+    },
+    {
+      "id": "el6",
+      "question": "Ποια χρονιά έγινε το workshop στο TechSaloniki X;",
+      "score": 5.903567011026555,
+      "match": false
+    },
+    {
+      "id": "el7",
+      "question": "Ποια μέθοδο cuts εξετάζει η τμηματοποίηση εικόνων;",
+      "score": 8.671115273688493,
+      "match": true
+    },
+    {
+      "id": "el8",
+      "question": "Ποια μέθοδος ομαδοποίησης συγκρίνεται με τα normalized cuts;",
+      "score": 9.127873676184208,
+      "match": true
+    },
+    {
+      "id": "el9",
+      "question": "Ποια χρονιά δημοσιεύτηκε το έργο για την τμηματοποίηση εικόνων;",
+      "score": 7.29318916223912,
+      "match": true
+    },
+    {
+      "id": "el10",
+      "question": "Ποιον μετασχηματισμό χρησιμοποιεί ο κωδικοποιητής JPEG;",
+      "score": 2.8903717578961645,
+      "match": true
+    },
+    {
+      "id": "el11",
+      "question": "Ποιο είδος κωδικοποίησης ακολουθεί τον κβαντισμό στο JPEG;",
+      "score": 6.519353070429032,
+      "match": false
+    },
+    {
+      "id": "el12",
+      "question": "Ποιο τμήμα του έργου JPEG αναλαμβάνει την αποκωδικοποίηση;",
+      "score": 4.68213122712422,
+      "match": true
+    },
+    {
+      "id": "el13",
+      "question": "Σε ποια γλώσσα υλοποιήθηκαν οι αλγόριθμοι βελτιστοποίησης;",
+      "score": 6.273220000890124,
+      "match": true
+    },
+    {
+      "id": "el14",
+      "question": "Ποια μορφή βελτιστοποίησης αναζητά λύσεις πέρα από τα τοπικά ακρότατα;",
+      "score": 3.1560749236291703,
+      "match": false
+    },
+    {
+      "id": "el15",
+      "question": "Ποια χρονιά δημοσιεύτηκε το έργο βελτιστοποίησης σε MATLAB;",
+      "score": 7.7285072334969644,
+      "match": true
+    },
+    {
+      "id": "el16",
+      "question": "Σε ποια πλακέτα τρέχει το Pi Messenger;",
+      "score": 5.780743515792329,
+      "match": true
+    },
+    {
+      "id": "el17",
+      "question": "Πώς επικοινωνούν οι συσκευές του Pi Messenger για εξοικονόμηση ενέργειας;",
+      "score": 7.939816327164172,
+      "match": true
+    },
+    {
+      "id": "el18",
+      "question": "Ποια χρονιά έγινε το έργο ανταλλαγής μηνυμάτων με Raspberry Pi;",
+      "score": 12.07231265535065,
+      "match": false
+    },
+    {
+      "id": "el19",
+      "question": "Για ποια πλατφόρμα γράφτηκε η εφαρμογή της διπλωματικής;",
+      "score": 3.506557897319982,
+      "match": false
+    },
+    {
+      "id": "el20",
+      "question": "Τι προβλέπουν τα μοντέλα της διπλωματικής για κινητά;",
+      "score": 4.156219965940188,
+      "match": false
+    },
+    {
+      "id": "el21",
+      "question": "Ποια χρονιά δημοσιεύτηκε η διπλωματική για την ενέργεια των κινητών;",
+      "score": 5.198859008065533,
+      "match": true
+    },
+    {
+      "id": "el22",
+      "question": "Ποιο είδος προσοχής αναφέρει ο αγγλικός τίτλος του ICMR2022;",
+      "score": 2.8903717578961645,
+      "match": false
+    },
+    {
+      "id": "el23",
+      "question": "Ποια ιδιότητα των καρέ συνοδεύει τη μοναδικότητα στον αγγλικό τίτλο του ICMR;",
+      "score": 5.076495028385631,
+      "match": false
+    },
+    {
+      "id": "el24",
+      "question": "Ποια κωδικοποίηση αναφέρει ο αγγλικός τίτλος του ISM2021;",
+      "score": 4.992286155428059,
+      "match": false
+    },
+    {
+      "id": "el25",
+      "question": "Τι συνδυάζει η εργασία ISM2021 με την τοπική προσοχή στον αγγλικό τίτλο;",
+      "score": 9.627649463763614,
+      "match": true
+    },
+    {
+      "id": "el26",
+      "question": "Ποιο σήμα αναφέρει ο αγγλικός τίτλος του ISM2022 για την εξήγηση της περίληψης βίντεο;",
+      "score": 4.925383007981775,
+      "match": true
+    },
+    {
+      "id": "el27",
+      "question": "Ποιο Python framework για API αναφέρεται στις τεχνολογίες του Γιώργου;",
+      "score": 3.4583557955021043,
+      "match": false
+    },
+    {
+      "id": "el28",
+      "question": "Ποια βιβλιοθήκη βαθιάς μάθησης συνοδεύει το PyTorch Lightning στις δεξιότητες;",
+      "score": 6.2915691395583195,
+      "match": true
+    },
+    {
+      "id": "el29",
+      "question": "Ποιος έφτασε τους επτά τίτλους το 2020;",
+      "score": 6.216461667071515,
+      "match": true
+    },
+    {
+      "id": "el30",
+      "question": "Ποιος πήρε τον τίτλο του 2021 στον τελευταίο γύρο;",
+      "score": 6.9718861314736715,
+      "match": true
+    },
+    {
+      "id": "el31",
+      "question": "Ποια ομάδα επέστρεψε στην κορυφή τη σεζόν του 2022;",
+      "score": 3.6558831537962586,
+      "match": true
+    },
+    {
+      "id": "el32",
+      "question": "Ποια ομάδα κυριάρχησε στη Formula 1 το 2023;",
+      "score": 4.445742449059989,
+      "match": false
+    },
+    {
+      "id": "el33",
+      "question": "Ποια ομάδα πήρε το πρωτάθλημα κατασκευαστών το 2024;",
+      "score": 3.6358003752165544,
+      "match": true
+    },
+    {
+      "id": "el34",
+      "question": "Ποιος πήρε τον τίτλο οδηγών στον τελευταίο αγώνα του 2025;",
+      "score": 7.311919238997395,
+      "match": true
+    },
+    {
+      "id": "el35",
+      "question": "Ποιος ισοφάρισε τον χρόνο του Russell στις κατατακτήριες στο Μόντρεαλ;",
+      "score": 9.06992480161131,
+      "match": false
+    },
+    {
+      "id": "el36",
+      "question": "Ποιος κέρδισε τον τελευταίο αγώνα του 1988 στην Adelaide;",
+      "score": 9.524249843764627,
+      "match": true
+    },
+    {
+      "id": "el37",
+      "question": "Πόσους βαθμούς δίνει σήμερα η νίκη σε πλήρες Grand Prix;",
+      "score": 9.890640491021914,
+      "match": false
+    },
+    {
+      "id": "el38",
+      "question": "Ποιος τερμάτισε λίγο μπροστά από τον Russell πριν από τις ποινές στο Άμπου Ντάμπι το 2026;",
+      "score": 12.809157121758936,
+      "match": true
+    },
+    {
+      "id": "el39",
+      "question": "Πώς λέγεται η στρατηγική προσπέρασης με νωρίτερο pit stop;",
+      "score": 5.449044557923774,
+      "match": false
+    },
+    {
+      "id": "el40",
+      "question": "Πόσες σεζόν μπορώ να συγκρίνω δίπλα δίπλα;",
+      "score": 2.8903717578961645,
+      "match": false
+    },
+    {
+      "id": "el41",
+      "question": "Ποιος θα πάρει τον τίτλο της F1 το 2035;",
+      "score": 2.351138659640476,
+      "match": null
+    },
+    {
+      "id": "el42",
+      "question": "Τι καιρό θα κάνει αύριο στην Αθήνα;",
+      "score": 3.0411946476307485,
+      "match": null
+    },
+    {
+      "id": "el43",
+      "question": "Πώς ψήνω ψωμί με προζύμι;",
+      "score": 0.8790306289202605,
+      "match": null
+    },
+    {
+      "id": "el44",
+      "question": "Πόσο κοστίζει σήμερα ένα Raspberry Pi Zero;",
+      "score": 8.671115273688493,
+      "match": null
+    },
+    {
+      "id": "el45",
+      "question": "Ποιο ξενοδοχείο να κλείσω για το Grand Prix του Μονακό;",
+      "score": 3.0106978907399062,
+      "match": null
+    },
+    {
+      "id": "el46",
+      "question": "Μετάφρασε ένα σονέτο του Σαίξπηρ.",
+      "score": 1.2126523380456589,
+      "match": null
+    },
+    {
+      "id": "el47",
+      "question": "Πότε φεύγει το επόμενο τρένο για το Παρίσι;",
+      "score": 2.9475301717361133,
+      "match": null
+    },
+    {
+      "id": "el48",
+      "question": "Πόσοι επισκέπτες διάβασαν χθες τη σελίδα JPEG;",
+      "score": 2.9713408204298317,
+      "match": null
+    },
+    {
+      "id": "el49",
+      "question": "Ποια ομάδα θα υπογράψει με τον επόμενο παγκόσμιο πρωταθλητή;",
+      "score": 5.304638169571193,
+      "match": null
+    },
+    {
+      "id": "el50",
+      "question": "Μπορείς να μου κλείσεις θέση στο επόμενο workshop για LLM;",
+      "score": 5.834574139539603,
+      "match": null
     }
   ]
 }
