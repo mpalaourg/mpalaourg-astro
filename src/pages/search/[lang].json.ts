@@ -20,7 +20,11 @@ export const GET: APIRoute = async ({ params }) => {
   function page(path: string, title: string, detail: string, keywords: string) {
     items.push({type:'pages', href:base + path, title, detail, keywords});
   }
-  page('#experience', t('Experience and education','Εμπειρία και σπουδές'), 'Kaizen Gaming · EY · CERTH-ITI · AUTH', 'career senior machine learning engineer σπουδές εμπειρία');
+  page('#experience', t('Experience and education','Εμπειρία και σπουδές'), t('Work history and studies','Εργασία και σπουδές'), 'career senior machine learning engineer σπουδές εμπειρία');
+  page('#kaizen', 'Kaizen Gaming', 'Senior Machine Learning Engineer', 'LLM evaluation agents');
+  page('#ey', 'EY', 'Senior Data Scientist', 'FastAPI Azure Databricks PySpark');
+  page('#certh', 'CERTH-ITI', t('Video summarization research','Έρευνα στην περίληψη βίντεο'), 'ΕΚΕΤΑ PyTorch');
+  page('#auth', t('Aristotle University of Thessaloniki','Αριστοτέλειο Πανεπιστήμιο Θεσσαλονίκης'), 'M.Eng. · AUTH · ΑΠΘ', 'education university');
   page('#contact', t('Contact','Επικοινωνία'), 'contact@mpalaourg.dev · LinkedIn · GitHub', 'email contact επικοινωνία');
   page('about/', t('About me','Σχετικά με εμένα'), t('Background, interests and music','Σπουδές, ενδιαφέροντα και μουσική'), 'about spotify NASA coffee καφές');
   page('about/#skillset', t('Skills and technologies','Δεξιότητες και τεχνολογίες'), 'Python · PyTorch · FastAPI · Azure Databricks', 'skills langchain langgraph langsmith mlops sql pyspark');

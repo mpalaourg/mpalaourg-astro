@@ -6,64 +6,72 @@ import { getReadingTime } from "../utils/readingTime";
 import { seasonImageAlt } from "../utils/formula-images";
 import { cardImage } from "../utils/card-image";
 
-interface Props { lang: "en" | "el"; latest?: boolean }
-const { lang, latest = false } = Astro.props;
+interface Props { lang: "en" | "el"; mode?: "seasons" | "inline" | "archive" }
+const { lang, mode = "archive" } = Astro.props;
+const seasonsOnly = mode === "seasons";
+const FilterGroup = mode === "inline" ? "details" : "div";
 const el = lang === "el";
 const base = el ? "/el/formula/" : "/formula/";
-const archive = base + "articles/";
+const archive = mode === "inline" ? base + "#articles" : base + "articles/";
 const posts = (await getCollection(el ? "formula-el" : "formula"))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .map(post => ({ ...post, year: post.slug.split("-")[0] }));
-const Heading = latest ? "h3" : "h2";
 const guides = formulaGuides(lang);
 const tags = [...new Set([...posts.flatMap(post => post.data.tags ?? []), ...guides.flatMap(guide => guide.tags)])].sort();
 const clear = el ? "Καθαρισμός φίλτρων" : "Clear filters";
 ---
 
-<section class={latest ? "latest" : "article-archive"} data-archive={latest ? archive : undefined}>
-  {latest ? (
-    <header class="mb-5 flex flex-wrap items-baseline justify-between gap-3">
-      <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">{el ? "Πρόσφατα άρθρα" : "Latest articles"}</h2>
-      <a class="shrink-0 whitespace-nowrap text-sm font-semibold text-orange-700 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:text-orange-400" href={archive}>{el ? "Όλα τα άρθρα" : "All articles"} →</a>
-    </header>
-  ) : (
+<section class={seasonsOnly ? "season-list" : "article-archive"} data-inline={mode === "inline" || undefined}>
+  {mode === "archive" && (
     <>
       <a class="link" href={base}>← {el ? "Πίσω στη Formula" : "Back to Formula"}</a>
       <h1 class="mt-4 mb-8 text-4xl font-bold tracking-tight">{el ? "Άρθρα Formula 1" : "Formula 1 articles"}</h1>
-      <nav class="filters mb-8" aria-label={el ? "Φίλτρα άρθρων" : "Article filters"}>
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="mr-1 text-sm text-slate-600 dark:text-slate-400">{el ? "Ετικέτες" : "Tags"}</span>
-          {tags.map(tag => <a class="tag" data-filter="tag" data-value={tag} href={"?tag=" + encodeURIComponent(tag)}>#{tag}</a>)}
-          <a class="link p-1" data-clear hidden href={archive}>{clear}</a>
-        </div>
+      <button data-search-category="formula" aria-haspopup="dialog" class="mb-4 cursor-pointer text-sm font-semibold text-orange-700 dark:text-orange-400 hover:underline">{el ? "Αναζήτηση στη Formula 1" : "Search Formula 1"} ↗</button>
+    </>
+  )}
+  {!seasonsOnly && (
+    <>
+      <nav class="filters mb-5" aria-label={el ? "Φίλτρα άρθρων" : "Article filters"}>
+        <FilterGroup>
+          {mode === "inline" && (
+            <summary class="cursor-pointer py-2 text-sm font-semibold text-orange-700 dark:text-orange-400">
+              {el ? "Φίλτρο ανά ετικέτα" : "Filter by tag"}
+            </summary>
+          )}
+          <div class="flex flex-wrap items-center gap-2">
+            {mode === "archive" && <span class="mr-1 text-sm text-slate-600 dark:text-slate-400">{el ? "Ετικέτες" : "Tags"}</span>}
+            {tags.map(tag => <a class="tag" data-filter="tag" data-value={tag} href={"?tag=" + encodeURIComponent(tag)}>#{tag}</a>)}
+            <a class="link p-1" data-clear hidden href={archive}>{clear}</a>
+          </div>
+        </FilterGroup>
       </nav>
       <F1GuidePromos lang={lang} />
     </>
   )}
   <div class="grid gap-5 sm:grid-cols-2">
-    {(latest ? posts.slice(0, 4) : posts).map(({ slug, data, year, body }) => (
-      <article class="formula-post" data-year={year} data-tags={latest ? undefined : JSON.stringify(data.tags ?? [])}>
+    {posts.map(({ slug, data, year, body }) => (
+      <article class="formula-post" data-year={year} data-tags={seasonsOnly ? undefined : JSON.stringify(data.tags ?? [])}>
         <a class="story" href={base + slug + "/"}>
           {data.featuredImage && <img src={cardImage(data.featuredImage)} alt={seasonImageAlt[slug]?.[lang] ?? ""} loading="lazy" decoding="async" />}
-          <span class="year">{year}{!latest && ` · ${getReadingTime(body)} ${el ? "λεπτά ανάγνωσης" : "min read"}`}</span>
-          <Heading>{data.title}</Heading>
+          <span class="year">{year}{!seasonsOnly && ` · ${getReadingTime(body)} ${el ? "λεπτά ανάγνωσης" : "min read"}`}</span>
+          <h2>{data.title}</h2>
         </a>
-        {!latest && <p class="mt-3 mb-4 text-slate-600 dark:text-slate-300">{data.summary}</p>}
+        {!seasonsOnly && <p class="mt-3 mb-4 text-slate-600 dark:text-slate-300">{data.summary}</p>}
       </article>
     ))}
   </div>
-  {!latest && <p data-empty hidden>{el ? "Δεν βρέθηκαν άρθρα με αυτά τα φίλτρα." : "No articles match these filters."}</p>}
+  {!seasonsOnly && <p data-empty hidden>{el ? "Δεν βρέθηκαν άρθρα με αυτά τα φίλτρα." : "No articles match these filters."}</p>}
 </section>
 
 <script>
-  const latest = document.querySelector<HTMLElement>(".latest[data-archive]");
   const archive = document.querySelector<HTMLElement>(".article-archive");
-  const query = new URLSearchParams(location.search);
-  if (latest && (query.has("year") || query.has("tag"))) {
-    location.replace(latest.dataset.archive + location.search + location.hash);
-  }
-
   if (archive) {
+    const inline = archive.hasAttribute("data-inline");
+    const query = new URLSearchParams(location.search);
+    if (inline && !location.hash && (query.has("year") || query.has("tag"))) {
+      location.replace("#articles");
+    }
+    const disclosure = archive.querySelector<HTMLDetailsElement>(".filters details");
     const filters = archive.querySelectorAll<HTMLAnchorElement>("[data-filter]");
     const posts = archive.querySelectorAll<HTMLElement>(".formula-post");
     const clear = archive.querySelector<HTMLAnchorElement>("[data-clear]")!;
@@ -80,12 +88,14 @@ const clear = el ? "Καθαρισμός φίλτρων" : "Clear filters";
         if (!post.hidden) count++;
       }
       clear.hidden = !tag && !year;
+      if (disclosure && !clear.hidden) disclosure.open = true;
       empty.hidden = count > 0;
       for (const filter of filters) {
         const key = filter.dataset.filter!;
         const value = filter.dataset.value!;
         const selected = params.get(key) === value;
         const next = new URL(location.href);
+        if (inline) next.hash = "articles";
         next.searchParams.delete("year");
         if (selected) next.searchParams.delete(key);
         else next.searchParams.set(key, value);

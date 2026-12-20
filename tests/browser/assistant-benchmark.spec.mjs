@@ -94,9 +94,56 @@ for(const lang of ['en','el'])for(const width of [320,390,1280])for(const dark o
     await page.keyboard.press('Escape');
     await expect(trace.locator('dialog')).toBeHidden();
     await expect(trace.locator('.expand')).toBeFocused();
-    await expect(section.locator('table')).toHaveCount(0);
+    await expect(section.locator('[data-comparison] table')).toHaveCount(0);
+    await expect(section.locator('[data-cutoff] table')).toBeVisible();
     expect(await section.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
     expect(chat).toEqual([]);
     expect(await context.cookies()).toEqual([]);
+  });
+}
+
+for (const lang of ['en','el']) {
+  test('cutoff replay keeps bilingual totals and shows only '+lang+' questions',async({page})=>{
+    await page.route('**/*',route=>{
+      const url=new URL(route.request().url());
+      const file=resolve('dist','.'+url.pathname+(url.pathname.endsWith('/')?'index.html':''));
+      return url.hostname==='portfolio.test' && existsSync(file) ? route.fulfill({path:file}) : route.abort();
+    });
+    const en = lang === 'en';
+    await page.goto((en ? '' : '/el')+'/projects/site-assistant/evaluation/');
+    const panel=page.locator('[data-cutoff]');
+    const original=['27/40','22/40','4/10','3/10','5/40','8/40'];
+    await expect(panel.locator('td')).toHaveText(original);
+    await panel.locator('summary').click();
+    const decisions = panel.locator('li');
+    const count = panel.locator('summary span');
+    await expect(decisions).toHaveCount(50);
+    await expect(count).toHaveText('50');
+    const cases = JSON.parse(await panel.getAttribute('data-cases'));
+    expect(await decisions.evaluateAll(items=>items.map(item=>item.firstChild.textContent)))
+      .toEqual(cases.filter(row=>row.id.startsWith(lang)).map(row=>row.question));
+    await panel.locator('input[type=checkbox]').check();
+    await expect(decisions).toHaveCount(0);
+    const slider = panel.locator('#cutoff');
+    for (let i=0; i<7; i++) await slider.press('ArrowRight');
+    await expect(decisions).toHaveCount(en ? 1 : 3);
+    await expect(count).toHaveText(en ? '1' : '3');
+    await expect(decisions.first().locator('strong')).toHaveText(en ? 'Correctly declined' : 'Χαμένη απάντηση');
+    await expect(decisions.first()).toHaveClass(en ? /bg-emerald/ : /bg-amber/);
+    await slider.press('Home');
+    const match = decisions.nth(en ? 1 : 0);
+    await expect(match.locator('span')).toContainText(en ? 'Missed answer →' : 'Χαμένη απάντηση →');
+    await expect(match.locator('strong')).toHaveText(en ? 'Key match' : 'Αντιστοιχία');
+    const lowered = await decisions.evaluateAll(items=>items.map(item=>getComputedStyle(item).backgroundColor));
+    expect(new Set(lowered).size).toBe(2);
+    expect(lowered).not.toContain('rgba(0, 0, 0, 0)');
+    await expect(decisions.nth(2)).toHaveClass(/bg-red/);
+    await expect(decisions.last()).toHaveClass(/bg-red/);
+    await slider.press('End');
+    await expect(panel.locator('td')).toHaveText(['0/40','0/40','0/10','0/10','40/40','40/40']);
+    await expect(decisions).toHaveCount(en ? 39 : 35);
+    await panel.locator('button').click();
+    await expect(panel.locator('td')).toHaveText(original);
+    await expect(count).toHaveText('0');
   });
 }

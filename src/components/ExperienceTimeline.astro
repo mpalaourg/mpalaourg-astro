@@ -1,0 +1,126 @@
+---
+interface Props {
+  lang: "en" | "el";
+  experiences: {
+    id: string;
+    company: string;
+    company_url?: string;
+    location: string;
+    prominent?: boolean;
+    gapYear?: boolean;
+    education?: boolean;
+    positions: { title: string; date_start: string; date_end: string; current?: boolean; description: string; skills: string[] }[];
+  }[];
+}
+const { experiences, lang } = Astro.props;
+const el = lang === "el";
+const present = el ? "Σήμερα" : "Present";
+---
+<section class="py-8 px-4 sm:px-6 scroll-mt-20" id="experience">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-2xl font-bold" id="experience-heading">{el ? "Εμπειρία" : "Experience"}</h2>
+    <button hidden id="timeline-toggle" class="cursor-pointer text-sm font-semibold text-orange-700 dark:text-orange-400 hover:underline min-h-10"
+      aria-controls="timeline-container" aria-expanded="false"
+      data-expand={el ? "Ανάπτυξη όλων" : "Show all details"} data-collapse={el ? "Σύμπτυξη" : "Collapse details"}></button>
+  </div>
+  <div id="timeline-container" role="region" aria-labelledby="experience-heading">
+    {experiences.map(exp => (
+      <details id={exp.id} open={exp.prominent} class:list={["experience-item", { service: exp.gapYear, education: exp.education, current: exp.prominent }]}>
+        <summary>
+          <span class="years">{exp.positions.at(-1)!.date_start.split(" ").at(-1)} – {exp.prominent ? present : exp.positions[0].date_end.split(" ").at(-1)}</span>
+          <span>
+            <strong class="flex items-start gap-2 text-lg">
+              {(exp.gapYear || exp.education) && (
+                <svg class="mt-1 shrink-0" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  {exp.gapYear
+                    ? <path d="M12 2 3.5 5.5V12Q4 18 12 22q8-4 8.5-10V5.5L12 2ZM8 11l4-3 4 3m-8 4 4-3 4 3" />
+                    : <path d="m1 9 11-5 11 5-11 5L1 9Zm5 3v5q6 4 12 0v-5m4-2v7" />}
+                </svg>
+              )}
+              {exp.company}
+            </strong>
+            <span class="roles text-sm text-slate-600 dark:text-slate-300">{exp.positions[0].title}</span>
+          </span>
+        </summary>
+        <div class="role-list">
+          {exp.positions.map(pos => (
+            <div class="mb-4">
+              <h3 class="font-semibold">{pos.title}</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400">{pos.date_start} – {pos.current ? present : pos.date_end} · {exp.location}</p>
+              <p class="my-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300 whitespace-pre-line">{pos.description}</p>
+              <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-400">{pos.skills.join(" · ")}</p>
+            </div>
+          ))}
+          {exp.company_url && <a class="text-sm text-orange-700 dark:text-orange-400 hover:underline" href={exp.company_url} target="_blank" rel="noopener">{exp.company} ↗</a>}
+        </div>
+      </details>
+    ))}
+  </div>
+</section>
+<style>
+  #timeline-container { padding: .25rem .75rem .25rem .625rem; scrollbar-width:thin; scrollbar-color:#94a3b8 transparent; }
+  details { position:relative; padding-left:1.35rem; border-left:2px solid #94a3b855; scroll-margin-top:5rem; }
+  summary { display:grid; grid-template-columns:1fr auto; column-gap:1rem; padding:1rem 0; cursor:pointer; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  summary::before { content:""; position:absolute; top:1.3rem; left:-.44rem; width:.75rem; height:.75rem; border:2px solid #94a3b8; border-radius:50%; background:light-dark(white,#0f172a); }
+  [open] summary::before { background:#ea580c; border-color:#ea580c; }
+  summary::after { content:""; width:.55rem; height:.55rem; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); grid-column:2; grid-row:1; margin:.25rem; }
+  [open] summary::after { transform:rotate(225deg); }
+  .years { font-size:.875rem; font-variant-numeric:tabular-nums; }
+  [open] .roles { display:none; }
+  .role-list { padding-bottom:1.25rem; }
+  details+details summary { border-top:1px solid #94a3b844; }
+  .current { --accent:#1d4ed8; }
+  .service { --accent:#a16207; border-left-style:dotted; border-left-color:var(--accent); }
+  .education { --accent:#047857; }
+  :global(.dark) .current { --accent:#60a5fa; }
+  :global(.dark) .service { --accent:#fbbf24; }
+  :global(.dark) .education { --accent:#34d399; }
+  :is(.current,.service,.education) :is(strong,.years) { color:var(--accent); }
+  :is(.current,.service,.education) summary::before { background:var(--accent); border-color:var(--accent); }
+  #timeline-container .service summary, #timeline-container .service + details summary { border-top:2px dotted color-mix(in srgb,var(--service-line) 55%,transparent); }
+  #timeline-container { --service-line:#b77909; }
+  :global(.dark) #timeline-container { --service-line:#fbbf24; }
+  @media(min-width:48rem) {
+    #timeline-container[tabindex] { max-height:min(65vh,34rem); overflow-y:auto; }
+    summary { grid-template-columns:10rem 1fr auto; }
+    summary::after { grid-column:3; }
+    .years { padding-top:.2rem; }
+    .role-list { margin-left:11rem; }
+  }
+</style>
+<script>
+  const timeline = document.querySelector<HTMLElement>('#timeline-container')!;
+  const toggle = document.querySelector<HTMLButtonElement>('#timeline-toggle')!;
+  const items = [...timeline.querySelectorAll('details')];
+  const wide = matchMedia('(min-width:48rem)');
+  function syncTimeline() {
+    const allOpen = items.every(item => item.open);
+    toggle.textContent = (allOpen ? toggle.dataset.collapse : toggle.dataset.expand)!;
+    toggle.setAttribute('aria-expanded', String(allOpen));
+    if (wide.matches && !allOpen) timeline.tabIndex = 0;
+    else timeline.removeAttribute('tabindex');
+  }
+  function revealRole() {
+    const role = items.find(item => '#' + item.id === location.hash);
+    if (!role) return;
+    role.open = true;
+    syncTimeline();
+    role.scrollIntoView({block:'start'});
+  }
+  toggle.hidden = false;
+  toggle.onclick = () => {
+    const expand = toggle.getAttribute('aria-expanded') === 'false';
+    items.forEach(item => item.open = expand);
+    timeline.scrollTop = 0;
+    syncTimeline();
+  };
+  items.forEach(item => item.addEventListener('toggle', syncTimeline));
+  wide.addEventListener('change', syncTimeline);
+  window.addEventListener('hashchange', revealRole);
+  syncTimeline();
+  document.fonts.ready.then(() => {
+    if (location.hash === '#experience') document.getElementById('experience')?.scrollIntoView();
+    else revealRole();
+  });
+</script>

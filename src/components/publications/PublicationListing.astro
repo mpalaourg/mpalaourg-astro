@@ -1,4 +1,6 @@
 ---
+import { cardClass, titleClass } from '../listingStyles';
+import CategorySearch from '../CategorySearch.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PublicationResources from './PublicationResources.astro';
 import { formatPublicationAuthors, hasEqualContribution, publicationVisuals } from '../../utils/publications';
@@ -18,7 +20,7 @@ const labels = isEl
   ? {
       title: 'Δημοσιεύσεις',
       intro: 'Τρεις εργασίες για την εποπτευόμενη και μη εποπτευόμενη περίληψη βίντεο και την επεξήγηση των αποτελεσμάτων της.',
-      scholar: 'Όλες οι δημοσιεύσεις μου στο Google Scholar',
+      scholar: 'Προφίλ στο Google Scholar',
       equal: '* Ίση συνεισφορά',
       citations: 'Δείτε αναφορές',
       citationSource: 'Ο αριθμός αναφορών προέρχεται από το Semantic Scholar. Ο σύνδεσμος ανοίγει το Google Scholar.',
@@ -27,7 +29,7 @@ const labels = isEl
   : {
       title: 'Publications',
       intro: 'Three papers on supervised and unsupervised video summarization, and on explaining the resulting summaries.',
-      scholar: 'My complete publication record on Google Scholar',
+      scholar: 'Google Scholar profile',
       equal: '* Equal contribution',
       citations: 'View citations',
       citationSource: 'Citation count from Semantic Scholar. Link opens Google Scholar.',
@@ -46,16 +48,17 @@ const labels = isEl
       <p class="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-orange-700 dark:text-orange-400">
         {isEl ? 'Έρευνα' : 'Research'}
       </p>
-      <h1 class="mb-4 text-4xl font-bold tracking-tight sm:text-5xl">{labels.title}</h1>
-      <p class="text-justify text-base leading-7 text-gray-600 dark:text-slate-300 sm:text-lg">{labels.intro}</p>
-      <a
-        href={scholarProfileUrl}
-        target="_blank"
-        rel="noopener noreferrer me"
-        class="mt-4 inline-flex min-h-10 items-center gap-1.5 border-b border-orange-500/70 text-sm font-semibold text-orange-700 transition-colors hover:border-orange-700 hover:text-orange-900 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:text-orange-400 dark:hover:border-orange-300 dark:hover:text-orange-300"
-      >
-        {labels.scholar}<span aria-hidden="true">↗</span>
-      </a>
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">{labels.title}</h1>
+        <CategorySearch lang={lang} category="publications" />
+      </div>
+      <p class="text-base leading-7 text-gray-600 dark:text-slate-300 sm:text-lg">
+        {labels.intro}
+        <a href={scholarProfileUrl} target="_blank" rel="noopener noreferrer me"
+          class="mt-1 flex w-fit items-center gap-1 text-sm font-semibold text-sky-800 hover:underline dark:text-sky-300">
+          {labels.scholar} <span aria-hidden="true">↗</span>
+        </a>
+      </p>
     </header>
 
     <div class="grid gap-5 sm:gap-6">
@@ -63,47 +66,45 @@ const labels = isEl
         const visual = publicationVisuals[post.slug];
         const detailUrl = `${prefix}/publications/${post.slug}/`;
         return (
-          <article class="grid min-w-0 gap-6 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800/50 sm:p-7 md:grid-cols-[minmax(0,1fr)_14rem] md:items-start lg:grid-cols-[minmax(0,1fr)_17rem]">
-            <div class="min-w-0">
+          <article class:list={[cardClass, "md:items-center"]}>
+            <div class="@container min-w-0">
               <p class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-orange-700 dark:text-orange-400">
-                {post.data.publication_short} <span aria-hidden="true">·</span> {post.data.date.getFullYear()}
+                <abbr class="no-underline" title={post.data.publication}>{post.data.publication.split(' ')[0]} {post.data.publication_short.replace(/\d{4}$/, '')}</abbr>
+                <span aria-hidden="true"> · </span>
+                {post.data.date.toLocaleDateString(isEl ? 'el-GR' : 'en-GB', { month: 'long', year: 'numeric' })}
               </p>
-              <h2 class="mb-3 text-2xl font-semibold leading-tight tracking-tight sm:text-[1.7rem]">
-                <a href={detailUrl} class="hover:text-orange-700 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:hover:text-orange-400">
+              <h2 class:list={[titleClass, "text-pretty max-sm:text-xl @lg:text-justify @lg:text-[clamp(1.44rem,3.54cqw,1.7rem)] @lg:text-wrap"]}>
+                <a data-preview="plain" href={detailUrl} class="block [text-align-last:start] focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500">
                   {post.data.title}
                 </a>
               </h2>
-              <p class="mb-4 text-justify text-base leading-7 text-gray-700 dark:text-slate-200">{post.data.summary}</p>
-              <p class="mb-1 text-sm text-gray-600 dark:text-slate-400">
-                {post.data.publication} <span aria-hidden="true">·</span> {post.data.date.toLocaleDateString(isEl ? 'el-GR' : 'en-GB', { month: 'long', year: 'numeric' })}
-              </p>
+              <p class="mb-4 text-base text-pretty leading-7 @lg:text-justify text-gray-700 dark:text-slate-200">{post.data.summary}</p>
               <p class="text-sm leading-6 text-gray-700 dark:text-slate-300">{formatPublicationAuthors(post)}</p>
               {hasEqualContribution(post) && <p class="mt-1 text-xs text-gray-500 dark:text-slate-400">{labels.equal}</p>}
 
-              <div class="mt-5"><PublicationResources post={post} lang={lang} /></div>
-
-              {post.data.doi && (
-                <div class="mt-4" data-citation-wrapper data-doi={post.data.doi} data-lang={lang}>
-                  <a
-                    href={`https://scholar.google.com/scholar?q=${encodeURIComponent(post.data.title)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={labels.citationSource}
-                    class="inline-flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1.5 text-xs font-medium text-blue-900 hover:bg-blue-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-blue-900/40 dark:text-blue-200 dark:hover:bg-blue-800/60"
-                  >
-                    <span data-citation-count>{labels.citations}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>Google Scholar</span>
-                    <span class="sr-only">({labels.citationSource})</span>
-                  </a>
-                </div>
-              )}
+              <div class="mt-5">
+                <PublicationResources post={post} lang={lang}>
+                  {post.data.doi && (
+                    <a data-citation-wrapper data-doi={post.data.doi} data-lang={lang}
+                      href={`https://scholar.google.com/scholar?q=${encodeURIComponent(post.data.title)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={labels.citationSource}
+                      class="inline-flex min-h-10 items-center gap-1 px-2 text-sm font-semibold text-sky-800 hover:underline dark:text-sky-300"
+                    >
+                      <span data-citation-count>{labels.citations}</span>
+                      <span aria-hidden="true">↗</span>
+                      <span class="sr-only">({labels.citationSource})</span>
+                    </a>
+                  )}
+                </PublicationResources>
+              </div>
             </div>
 
             {post.data.featuredImage && (
               <figure class="min-w-0">
                 <a href={detailUrl} aria-label={`${labels.imageLink}: ${post.data.title}`} class="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500">
-                  <div class="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-slate-100 p-3 dark:bg-slate-700/60">
+                  <div class="overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-700/60">
                     <img
                       src={cardImage(post.data.featuredImage)}
                       alt={visual?.alt[lang] ?? post.data.title}
@@ -111,7 +112,7 @@ const labels = isEl
                       height={visual?.height ?? 800}
                       loading="lazy"
                       decoding="async"
-                      class="max-h-full max-w-full object-contain"
+                      class="w-full h-auto"
                     />
                   </div>
                 </a>

@@ -24,6 +24,10 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    // Prepare the lazy chat module's dependencies before the first launcher click.
+    optimizeDeps: {
+      include: ['fflate', 'mdast-util-from-markdown', 'micromark-extension-math', 'mdast-util-math'],
+    },
   },
 
   adapter: cloudflare(),

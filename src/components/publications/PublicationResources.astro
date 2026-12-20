@@ -1,4 +1,5 @@
 ---
+import ResourceIcon from '../ResourceIcon.astro';
 import type { PublicationEntry, PublicationLanguage } from '../../utils/publications';
 
 interface Props {
@@ -12,13 +13,13 @@ const labels = lang === 'el'
   : { pdf: 'PDF', doi: 'DOI', code: 'Code', video: 'Video', slides: 'Slides', project: 'Project', dataset: 'Dataset', newTab: 'opens in a new tab' };
 
 const resources = [
-  { label: labels.pdf, href: post.data.url_pdf, primary: true },
-  { label: labels.doi, href: post.data.doi ? `https://doi.org/${post.data.doi}` : undefined },
-  { label: labels.code, href: post.data.url_code },
-  { label: labels.video, href: post.data.url_video },
-  { label: labels.slides, href: post.data.url_slides },
-  { label: labels.project, href: post.data.url_project },
-  { label: labels.dataset, href: post.data.url_dataset },
+  { label: labels.pdf, icon: 'pdf' as const, href: post.data.url_pdf, primary: true },
+  { label: labels.doi, icon: 'doi' as const, href: post.data.doi ? `https://doi.org/${post.data.doi}` : undefined },
+  { label: labels.code, icon: 'code' as const, href: post.data.url_code },
+  { label: labels.video, icon: 'video' as const, href: post.data.url_video },
+  { label: labels.slides, icon: 'slides' as const, href: post.data.url_slides },
+  { label: labels.project, icon: 'project' as const, href: post.data.url_project },
+  { label: labels.dataset, icon: 'dataset' as const, href: post.data.url_dataset },
 ].filter((resource) => resource.href);
 ---
 
@@ -29,13 +30,15 @@ const resources = [
       target="_blank"
       rel="noopener noreferrer"
       class:list={[
-        'inline-flex min-h-10 items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500',
+        'inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500',
         resource.primary
           ? 'bg-orange-700 text-white hover:bg-orange-800'
           : 'border border-slate-300 bg-white text-slate-800 hover:border-orange-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-orange-500',
       ]}
     >
+      <ResourceIcon name={resource.icon} />
       {resource.label}<span class="sr-only"> ({labels.newTab})</span>
     </a>
   ))}
+  <slot />
 </div>

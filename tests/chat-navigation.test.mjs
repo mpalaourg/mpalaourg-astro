@@ -4,7 +4,7 @@ import {build} from 'esbuild';
 let Chat;
 globalThis.HTMLElement=class{};
 globalThis.customElements={get(){},define(name,constructor){Chat=constructor;}};
-globalThis.document={cookie:'site_cookie_choice=chat-v2-accepted'};
+globalThis.document=Object.assign(new EventTarget(),{cookie:'site_cookie_choice=chat-v2-accepted'});
 globalThis.sessionStorage={setItem(){}};
 globalThis.window={};
 const built=await build({entryPoints:['src/scripts/site-chat.ts'],bundle:true,platform:'node',format:'esm',write:false});

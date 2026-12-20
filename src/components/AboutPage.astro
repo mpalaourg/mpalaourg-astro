@@ -10,14 +10,24 @@ import { jsonLd, personStructuredData } from '../utils/seo';
 interface Props { lang: 'en' | 'el' }
 const { lang } = Astro.props;
 const isEl = lang === 'el';
+const prefix = isEl ? '/el' : '';
+const institute = isEl ? 'https://www.iti.gr/iti/' : 'https://www.iti.gr/iti/en/home/';
+const workshop = `${prefix}/projects/from-workflows-to-agents/`;
+const assistant = `${prefix}/projects/site-assistant/`;
+const formula = `${prefix}/formula/`;
 const copy = isEl
   ? {
       title: 'Σχετικά | Γιώργος Μπαλαούρας',
       description: 'Ο Γιώργος Μπαλαούρας μιλά για τη δουλειά του στη μηχανική μάθηση και για όσα τον ενδιαφέρουν πέρα από αυτήν.',
       eyebrow: 'Σχετικά',
-      heading: 'Τι με ενδιαφέρει και πώς σκέφτομαι',
-      introduction: 'Μου αρέσει η στιγμή που μια ιδέα γίνεται ένα σύστημα που μπορεί κάποιος να χρησιμοποιήσει και να εμπιστευτεί. Η έρευνά μου στην περίληψη βίντεο με έμαθε να αναζητώ το ουσιαστικό μέσα σε πολλά δεδομένα. Στα συστήματα μηχανικής μάθησης και LLM που δουλεύω σήμερα, δίνω την ίδια σημασία στην αξιολόγηση και την αξιοπιστία.',
-      personal: 'Εκτός δουλειάς, χαλαρώνω με δυνατό καφέ, περπάτημα σε νέες πόλεις, Formula 1 και ρεμπέτικα.',
+      heading: 'Η περιέργειά μου συνήθως γίνεται κώδικας.',
+      location: 'Θεσσαλονίκη, Ελλάδα',
+      paragraphs: [
+        ['Είμαι ο Γιώργος και δουλεύω ως Machine Learning Engineer στη Θεσσαλονίκη. Σπούδασα Ηλεκτρολόγος Μηχανικός και Μηχανικός Υπολογιστών στο ΑΠΘ και ασχολήθηκα με την έρευνα στη βαθιά μάθηση στο ', { label: 'ΙΠΤΗΛ του ΕΚΕΤΑ', href: institute }, ', όπου δούλεψα πάνω στην αυτόματη περίληψη βίντεο. Σήμερα, στην Kaizen Gaming, αναπτύσσω AI agents και έχω την ευθύνη για την υποδομή των εφαρμογών της ομάδας μου.'],
+        ['Συχνά αναρωτιέμαι πόση αυτονομία πρέπει να έχει ένα σύστημα AI. Ποια βήματα ορίζουμε εμείς στον κώδικα και ποιες αποφάσεις αφήνουμε στο μοντέλο; Είναι ένα ερώτημα που με απασχολεί στη δουλειά μου και το εξερεύνησα στο ', { label: 'workshop μου στο TechSaloniki', href: workshop }, '.'],
+        ['Έχω μια συνήθεια. Όταν κάτι με ενδιαφέρει, συχνά καταλήγω να γράφω κώδικα γι’ αυτό. Το site που βλέπεις είναι ένα καλό παράδειγμα. Εδώ θα βρεις τον δικό μου ', { label: 'δίγλωσσο βοηθό AI', href: assistant }, ' και μια ενότητα όπου εξερευνώ τη ', { label: 'Formula 1', href: formula }, ' μέσα από τα δεδομένα, από τα αποτελέσματα κάθε αγώνα μέχρι την εξέλιξη του πρωταθλήματος.'],
+        ['Στον ελεύθερο χρόνο μου, μου αρέσει να γνωρίζω καινούργιες πόλεις με τα πόδια, να μαθαίνω για το σύμπαν και να ανακαλύπτω μέρη με καλό καφέ. Ένας freddo espresso και λίγα ρεμπέτικα είναι σχεδόν πάντα καλή ιδέα.'],
+      ],
       projects: 'Έργα', publications: 'Δημοσιεύσεις', contact: 'Επικοινωνία',
       nasaEyebrow: 'Πέρα από τη δουλειά',
       nasaHeading: 'Μια καθημερινή ματιά στο διάστημα',
@@ -30,11 +40,16 @@ const copy = isEl
     }
   : {
       title: 'About | Georgios Balaouras',
-      description: 'Meet Georgios Balaouras: his work in machine learning, how he approaches useful systems, and the interests he follows outside work.',
-      eyebrow: 'About',
-      heading: 'What I enjoy and how I think',
-      introduction: 'I enjoy the moment an idea becomes a system someone can use and trust. Researching video summarization taught me to find what matters in a lot of data. In the machine learning and LLM systems I work on today, evaluation and reliability matter just as much.',
-      personal: 'Away from work, I slow down with strong coffee, walks through new cities, Formula 1, and rembetika.',
+      description: 'Meet Giorgos Balaouras, a machine learning engineer in Thessaloniki. Read about his work with AI agents, his TechSaloniki workshop and his Formula 1 experiments.',
+      eyebrow: 'About me',
+      heading: 'Curiosity usually turns into code.',
+      location: 'Thessaloniki, Greece',
+      paragraphs: [
+        ['I’m Giorgos, a machine learning engineer based in Thessaloniki. My background is in electrical and computer engineering at Aristotle University and deep learning research at ', { label: 'CERTH-ITI', href: institute }, ', where I worked on video summarization. Today, at Kaizen Gaming, I build AI agents and oversee the infrastructure behind our team’s applications.'],
+        ['One question I keep coming back to is how much autonomy an AI system should have. What should be explicitly engineered, and what should be left to the model? It’s a question that shapes my work and one I explored in my ', { label: 'TechSaloniki workshop', href: workshop }, '.'],
+        ['I have a habit of picking up an interest and, somewhere along the way, writing software for it. This website is a good example: it hosts my own ', { label: 'bilingual AI assistant', href: assistant }, ' and a dedicated space for exploring ', { label: 'Formula 1', href: formula }, ' through data, from individual race results to championship dynamics.'],
+        ['Away from the keyboard, I enjoy exploring new cities on foot, learning about the universe and discovering places with good coffee. A freddo espresso and some rembetika are rarely a bad combination.'],
+      ],
       projects: 'Projects', publications: 'Publications', contact: 'Get in touch',
       nasaEyebrow: 'Beyond work',
       nasaHeading: 'A daily look at the wider universe',
@@ -45,7 +60,6 @@ const copy = isEl
       raceHeading: 'The strategy behind the race',
       raceIntro: 'I follow the decisions that change a Formula 1 race: tyre calls, timing, and risk. The full calendar and standings live on the Formula page.',
     };
-const prefix = isEl ? '/el' : '';
 const pageUrl = `https://mpalaourg.dev${prefix}/about/`;
 const profilePageData = {
   '@context': 'https://schema.org',
@@ -59,7 +73,7 @@ const profilePageData = {
 };
 ---
 
-<BaseLayout title={copy.title} description={copy.description}>
+<BaseLayout headerChat={false} title={copy.title} description={copy.description}>
   <Fragment slot="head">
     <script type="application/ld+json" set:html={jsonLd(profilePageData)} />
   </Fragment>
@@ -72,15 +86,25 @@ const profilePageData = {
         </picture>
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent" aria-hidden="true"></div>
       </div>
-      <div class="relative px-4 pb-8 pt-0 sm:px-6 md:px-8">
-        <div class="-mt-16 mb-6 md:-mt-20">
-          <img src="/media/avatar-small.webp" alt={isEl ? 'Γιώργος Μπαλαούρας' : 'Georgios Balaouras'} width="320" height="320" class="h-32 w-32 rounded-[2rem] object-cover shadow-xl ring-4 ring-white dark:ring-slate-900 md:h-36 md:w-36" />
+      <div class="relative px-4 pb-8 sm:px-6 md:px-8 lg:grid lg:grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-x-10 lg:gap-y-6 lg:pb-10">
+        <div class="-mt-16 mb-6 md:-mt-20 lg:mb-0 lg:col-start-1 lg:row-start-1">
+          <img src="/media/avatar-small.webp" alt={isEl ? 'Γιώργος Μπαλαούρας' : 'Georgios Balaouras'} width="320" height="320" class="h-32 w-32 rounded-[2rem] object-cover shadow-xl ring-4 ring-white dark:ring-slate-900 md:h-36 md:w-36 lg:h-auto lg:w-full lg:max-w-56" />
         </div>
-        <p class="text-sm font-semibold uppercase tracking-[0.22em] text-orange-700 dark:text-orange-400">{copy.eyebrow}</p>
-        <h1 class="mt-4 text-4xl font-bold leading-[1.05] md:text-5xl xl:text-[4.1rem]">{copy.heading}</h1>
-        <p class="mt-6 text-lg leading-8 text-slate-700 dark:text-slate-300">{copy.introduction}</p>
-        <p class="mt-4 text-lg leading-8 text-slate-700 dark:text-slate-300">{copy.personal}</p>
-        <div class="mt-8 flex flex-wrap gap-3">
+        <div class="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-8">
+          <p class="text-sm font-semibold uppercase tracking-[0.22em] text-orange-700 dark:text-orange-400">{copy.eyebrow}</p>
+          <h1 class="mt-3 text-balance text-3xl font-bold leading-[1.15] tracking-[-0.035em] md:text-4xl lg:text-[2.75rem]">{copy.heading}</h1>
+          <p class="mt-2 flex flex-col gap-x-2 sm:flex-row text-base text-slate-600 dark:text-slate-400">
+            <span class="font-semibold text-slate-800 dark:text-slate-200">Senior Machine Learning Engineer</span><span class="hidden sm:inline" aria-hidden="true">·</span><span>{copy.location}</span>
+          </p>
+          <div class="about-bio mt-5 max-w-[75ch] space-y-4 text-left text-pretty text-[1.0625rem] leading-[1.8] text-slate-700 dark:text-slate-300">
+            {copy.paragraphs.map(paragraph => (
+              <p>{paragraph.map(part => typeof part === 'string' ? part : (
+                <a href={part.href} data-preview="plain" class="font-medium text-sky-800 underline decoration-sky-500/60 underline-offset-4 hover:decoration-current dark:text-sky-300">{part.label}</a>
+              ))}</p>
+            ))}
+          </div>
+        </div>
+        <div class="mt-8 flex flex-wrap gap-3 lg:col-start-1 lg:row-start-2 lg:mt-0 lg:max-w-56 lg:flex-col lg:self-start lg:[&>a]:justify-center">
           <a href={`${prefix}/projects/`} class="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-4 py-2 text-sm font-medium hover:border-orange-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:border-slate-600">{copy.projects}</a>
           <a href={`${prefix}/publications/`} class="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-4 py-2 text-sm font-medium hover:border-orange-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:border-slate-600">{copy.publications}</a>
           <a href="mailto:contact@mpalaourg.dev" class="inline-flex min-h-11 items-center rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-orange-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:bg-white dark:text-slate-900 dark:hover:bg-orange-200">{copy.contact} ↗</a>
@@ -90,6 +114,8 @@ const profilePageData = {
 
     <SkillsetSection lang={lang} />
 
+    <PlayfulSignalsSection lang={lang} />
+
     <section class="mt-16" aria-labelledby="about-nasa-heading">
       <p class="text-sm font-semibold uppercase tracking-[0.2em] text-orange-700 dark:text-orange-400">{copy.nasaEyebrow}</p>
       <h2 id="about-nasa-heading" class="mt-3 text-3xl font-bold tracking-tight">{copy.nasaHeading}</h2>
@@ -97,17 +123,15 @@ const profilePageData = {
       <div class="mt-8"><NASAWidget lang={lang} /></div>
     </section>
 
-    <PlayfulSignalsSection lang={lang} />
-
     <section class="mt-16" aria-labelledby="about-race-heading">
-      <p class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{copy.raceEyebrow}</p>
+      <p class="text-sm font-semibold uppercase tracking-[0.2em] text-orange-700 dark:text-orange-400">{copy.raceEyebrow}</p>
       <h2 id="about-race-heading" class="mt-3 text-3xl font-bold tracking-tight">{copy.raceHeading}</h2>
       <p class="mt-4 text-base leading-7 text-slate-700 dark:text-slate-300">{copy.raceIntro}</p>
       <div class="mt-6"><F1RacePreview lang={lang} /></div>
     </section>
 
     <section class="mb-8 mt-16" aria-labelledby="about-interests-heading">
-      <p class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{copy.interestsEyebrow}</p>
+      <p class="text-sm font-semibold uppercase tracking-[0.2em] text-orange-700 dark:text-orange-400">{copy.interestsEyebrow}</p>
       <h2 id="about-interests-heading" class="mt-3 mb-6 text-3xl font-bold tracking-tight">{copy.interestsHeading}</h2>
       <AboutCarousel lang={lang} />
     </section>

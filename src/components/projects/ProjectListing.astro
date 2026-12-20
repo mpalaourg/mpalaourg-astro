@@ -1,5 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
+import { cardClass, titleClass } from '../listingStyles';
+import CategorySearch from '../CategorySearch.astro';
+import EvaluationResult from './EvaluationResult.astro';
 import ProjectIcon from './ProjectIcon.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectResources from './ProjectResources.astro';
@@ -40,7 +43,10 @@ const labels = isEl
   <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
     <header class="mb-8 sm:mb-10">
       <p class="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-orange-700 dark:text-orange-400">{labels.eyebrow}</p>
-      <h1 class="mb-4 text-4xl font-bold tracking-tight sm:text-5xl">{labels.title}</h1>
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">{labels.title}</h1>
+        <CategorySearch category="projects" lang={lang} />
+      </div>
       <p class="text-base leading-7 text-gray-600 dark:text-slate-300 sm:text-lg">{labels.intro}</p>
     </header>
 
@@ -49,46 +55,57 @@ const labels = isEl
         const visual = projectVisuals[post.slug];
         const detailUrl = `${prefix}/projects/${post.slug}/`;
         return (
-          <article class="grid min-w-0 gap-6 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800/50 sm:p-7 md:grid-cols-[minmax(0,1fr)_14rem] md:items-start lg:grid-cols-[minmax(0,1fr)_17rem]">
-            <div class="min-w-0">
-              <p class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-orange-700 dark:text-orange-400">
-                {post.data.date.toLocaleDateString(isEl ? 'el-GR' : 'en-GB', { month: 'long', year: 'numeric' })}
-              </p>
-              <h2 class="mb-3 text-2xl font-semibold leading-tight tracking-tight sm:text-[1.7rem]">
-                <a data-preview="plain" href={detailUrl} class="hover:text-orange-700 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:hover:text-orange-400">
-                  {post.data.title}
-                </a>
-              </h2>
-              <p class="text-base leading-7 text-gray-700 dark:text-slate-200">{post.data.summary}</p>
-              <div class="mt-5"><ProjectResources post={post} lang={lang} /></div>
-              {articles.filter(entry=>entry.data.project===post.slug).map(entry=>(
-                <nav aria-label={isEl?'Σχετικό άρθρο':'Related article'} class="mt-5 border-t border-slate-300 pt-4 dark:border-slate-700">
-                  <a href={detailUrl+entry.slug+'/'} class="text-sm font-semibold text-sky-800 hover:underline dark:text-sky-300">
-                    {isEl?'Άρθρο':'Article'} · {entry.data.title} →
+          <>
+            <article class:list={[cardClass, "md:items-start"]}>
+              <div class="min-w-0">
+                <p class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-orange-700 dark:text-orange-400">
+                  {post.data.date.toLocaleDateString(isEl ? 'el-GR' : 'en-GB', { month: 'long', year: 'numeric' })}
+                </p>
+                <h2 class={titleClass}>
+                  <a data-preview="plain" href={detailUrl} class="focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500">
+                    {post.data.title}
                   </a>
-                </nav>
-              ))}
-            </div>
+                </h2>
+                <p class="text-base leading-7 text-gray-700 dark:text-slate-200">{post.data.summary}</p>
+                <div class="mt-5"><ProjectResources post={post} lang={lang} /></div>
+              </div>
 
-            {post.data.featuredImage && (
-              <figure class="min-w-0">
-                <a href={detailUrl} aria-label={`${labels.imageLink}: ${post.data.title}`} class="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500">
-                  <div class="grid place-items-center overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-700/60">
-                    <img
-                      src={cardImage(post.data.featuredImage)}
-                      alt={visual?.alt[lang] ?? post.data.title}
-                      width={visual?.width ?? 1200}
-                      height={visual?.height ?? 800}
-                      loading="lazy"
-                      decoding="async"
-                      class="w-full h-auto"
-                    />
+              {post.data.featuredImage && (
+                <figure class="min-w-0">
+                  <a href={detailUrl} aria-label={`${labels.imageLink}: ${post.data.title}`} class="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500">
+                    <div class="grid place-items-center overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-700/60">
+                      <img
+                        src={cardImage(post.data.featuredImage)}
+                        alt={visual?.alt[lang] ?? post.data.title}
+                        width={visual?.width ?? 1200}
+                        height={visual?.height ?? 800}
+                        loading="lazy"
+                        decoding="async"
+                        class="w-full h-auto"
+                      />
+                    </div>
+                  </a>
+                  <figcaption class="sr-only">{visual?.caption[lang]}</figcaption>
+                </figure>
+              )}
+            </article>
+            {articles.filter(entry => entry.data.project === post.slug).map(entry => (
+              <article>
+                <a href={detailUrl + entry.slug + '/'} class:list={[cardClass, "items-center focus-visible:outline-orange-500"]}>
+                  <div>
+                    <p class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-orange-700 dark:text-orange-400">
+                      {isEl ? 'Άρθρο' : 'Article'} · {entry.data.date.toLocaleDateString(isEl ? 'el-GR' : 'en-GB', { month: 'long', year: 'numeric' })}
+                    </p>
+                    <h2 class:list={[titleClass, "text-balance"]}>{entry.data.title}</h2>
+                    <p class="text-base leading-7 text-gray-700 dark:text-slate-200">{entry.data.summary}</p>
                   </div>
+                  {entry.slug === 'evaluation' && (
+                    <EvaluationResult lang={lang} />
+                  )}
                 </a>
-                <figcaption class="sr-only">{visual?.caption[lang]}</figcaption>
-              </figure>
-            )}
-          </article>
+              </article>
+            ))}
+          </>
         );
       })}
     </div>

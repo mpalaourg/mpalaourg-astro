@@ -5,16 +5,33 @@ const el = lang === 'el';
 ---
 <section data-lang={lang} id="cookie-popup" class="cookie-notice" aria-labelledby="cookie-notice-title" hidden>
   <div class="cookie-notice-heading"><span aria-hidden="true">🍪</span><h2 id="cookie-notice-title">{el ? 'Cookies και προτιμήσεις' : 'Cookies & preferences'}</h2><button type="button" data-cookie-dismiss data-hint aria-label={el ? 'Κλείσιμο' : 'Close notice'}>×</button></div>
-  <p>{el ? 'Ο βοηθός χρησιμοποιεί cookies και αποθηκεύει τις συνομιλίες και τις προτιμήσεις σας. Για να συνομιλήσετε, χρειάζεται να τα αποδεχτείτε.' : 'The assistant uses cookies and stores your chats and preferences. Accept them to use the chat.'}</p>
-  <details><summary>{el ? 'Λίγα περισσότερα' : 'A little more'}</summary><div tabindex="0" role="region" aria-label={el ? 'Πληροφορίες για τα cookies' : 'Cookie details'}>
-    <p>{el ? 'Μπορείτε να διαγράψετε τις συνομιλίες σας όποτε θέλετε. Το ιστορικό λήγει μετά από 30 ημέρες χωρίς δραστηριότητα.' : 'Delete your chats whenever you like. History expires after 30 days of inactivity.'}</p>
-    <p>{el ? 'Οι ερωτήσεις και το σχετικό ιστορικό στέλνονται στο OpenRouter και στους παρόχους AI του. Τα ερωτήματα αναζήτησης στέλνονται στο Pinecone. Οι ερωτήσεις και οι απαντήσεις καταγράφονται επίσης στο LangSmith για τη βελτίωση του βοηθού. Μην μοιράζεστε ευαίσθητες πληροφορίες.' : 'Questions and relevant history go to OpenRouter and its AI providers. Search queries go to Pinecone. Questions and replies are also logged in LangSmith to improve the assistant. Keep sensitive details out of the chat.'}</p>
-    <p>{el ? 'Μπορείτε να αλλάξετε την επιλογή σας όποτε θέλετε. Αν δεν αποδεχτείτε τα cookies, μπορείτε να περιηγηθείτε κανονικά στον ιστότοπο.' : 'You can change your choice anytime. If you decline, you can still browse the site.'}</p>
-  </div></details>
+  <p>{el ? 'Ο βοηθός χρειάζεται cookies για να αποθηκεύει τις συνομιλίες και τις προτιμήσεις σας. Μπορείτε να περιηγηθείτε στον ιστότοπο και χωρίς αυτά.' : 'The assistant uses cookies to save your chats and preferences. You can browse the site without them.'}</p>
+  <p class="mt-2">{el ? 'Για να βελτιώνω τον βοηθό, κρατώ αρχείο των ερωτήσεων και των απαντήσεων για 14 ημέρες.' : 'I keep a log of questions and replies for 14 days to improve the assistant.'}</p>
+  <details>
+    <summary>{el ? 'Πώς χρησιμοποιούνται τα δεδομένα' : 'How your data is used'}</summary>
+    <div tabindex="0" role="region" aria-label={el ? 'Πληροφορίες για τα cookies' : 'Cookie details'}>
+      <p>{el ? 'Μπορείτε να διαγράψετε τις συνομιλίες σας όποτε θέλετε. Το ιστορικό λήγει μετά από 30 ημέρες χωρίς δραστηριότητα. Η διαγραφή του ιστορικού δεν διαγράφει το αρχείο των 14 ημερών.' : 'You can delete your chat history at any time. It expires after 30 days of inactivity. Deleting your history does not erase the separate 14-day log.'}</p>
+      <p>{el ? 'Οι ερωτήσεις και το σχετικό ιστορικό στέλνονται στο OpenRouter και στους παρόχους AI του. Τα ερωτήματα αναζήτησης του βοηθού στέλνονται στο Pinecone. Μην μοιράζεστε ευαίσθητες πληροφορίες.' : 'Questions and relevant history go to OpenRouter and its AI providers. The assistant sends search queries to Pinecone. Keep sensitive details out of the chat.'}</p>
+      <p>{el ? 'Αν επιτρέψετε την καταμέτρηση, οι μετρήσεις ομαδοποιούνται ανά ημέρα και γλώσσα. Δεν περιλαμβάνουν κείμενο αναζήτησης, μηνύματα ή αναγνωριστικά επισκεπτών. Ένα cookie θυμάται την επιλογή για 180 ημέρες.' : 'Optional counts are grouped by day and language. They exclude search text, messages and visitor IDs. A cookie remembers your opt-in for 180 days.'}</p>
+    </div>
+  </details>
   <p class="cookie-choice-status" role="status"></p>
-  <div class="cookie-choice-actions"><button type="button" class="cookie-choice-button" data-cookie-choice="accepted">{el ? 'Αποδοχή' : 'Accept cookies'}</button><button type="button" class="cookie-choice-button" data-cookie-choice="declined">{el ? 'Όχι, ευχαριστώ' : 'No thanks'}</button></div>
+  <div class="cookie-choice-actions">
+    <button type="button" class="cookie-choice-button" data-cookie-choice="all">{el ? 'Αποδοχή όλων' : 'Allow all'}</button>
+    <button type="button" class="cookie-choice-button" data-cookie-choice="accepted">{el ? 'Μόνο συνομιλία' : 'Chat only'}</button>
+    <button type="button" class="cookie-choice-button" data-cookie-choice="declined">{el ? 'Απόρριψη όλων' : 'Decline all'}</button>
+  </div>
+  <label class="metrics-option">
+    <input id="metrics-choice" type="checkbox" role="switch" aria-labelledby="metrics-label" aria-describedby="metrics-info" />
+    <span>
+      <strong id="metrics-label">{el ? 'Βοηθήστε με να βελτιώσω τον ιστότοπο' : 'Help me improve the site'}</strong>
+      <span id="metrics-info">{el ? 'Επιτρέψτε μου να μετρώ κλικ, αναζητήσεις χωρίς αποτελέσματα και νέες συνομιλίες. Η επιλογή σας αποθηκεύεται αμέσως.' : 'Let me count clicks, searches with no results and new chats. This setting saves immediately.'}</span>
+    </span>
+  </label>
 </section>
-<footer class="cookie-footer"><button type="button" id="cookie-notice-reopen" class="cookie-notice-reopen" aria-controls="cookie-popup">{el ? 'Ρυθμίσεις cookies' : 'Cookie settings'}</button></footer>
+<footer class="cookie-footer">
+  <button type="button" id="cookie-notice-reopen" class="cookie-notice-reopen" aria-controls="cookie-popup">{el ? 'Ρυθμίσεις cookies' : 'Cookie settings'}</button>
+</footer>
 <script>
   import '../scripts/cookie-consent';
 </script>
@@ -31,9 +48,16 @@ const el = lang === 'el';
   .cookie-notice summary{cursor:pointer;color:#a74622;font-weight:550}
   .cookie-notice details>div{max-height:230px;overflow:auto;padding-right:6px}
   .cookie-notice details p{margin-top:10px}
-  .cookie-choice-actions{display:flex;gap:8px;margin-top:16px}.cookie-choice-button{flex:1;border:1px solid #c9ced2;border-radius:7px;padding:9px 12px;font-weight:600;cursor:pointer}.cookie-choice-button:hover{background:#f1eee8}.cookie-choice-button:disabled{opacity:.5;cursor:wait}.cookie-choice-status:not(:empty){margin-top:10px;color:#a74622}
+  .cookie-choice-actions{display:flex;gap:8px;margin-top:16px}.cookie-choice-button{flex:1;border:1px solid #c9ced2;border-radius:7px;padding:9px 5px;line-height:1.35;min-height:42px;font-weight:600;cursor:pointer}.cookie-choice-button:hover{background:#f1eee8}.cookie-choice-button:disabled{opacity:.5;cursor:wait}.cookie-choice-status:not(:empty){margin-top:10px;color:#a74622}
+  .metrics-option { display:flex; gap:14px; align-items:flex-start; margin-top:16px; padding-top:14px; border-top:1px solid #94a3b855; cursor:pointer }
+  .metrics-option strong { display:block; font-size:13px; font-weight:600 }
+  .metrics-option input { appearance:none; flex:none; order:1; margin-top:2px; padding:3px; width:36px; border-radius:20px; background:#64748b; cursor:pointer }
+  .metrics-option input::before { content:""; display:block; width:14px; height:14px; border-radius:50%; background:white }
+  .metrics-option input:checked { background:#c2410c }
+  .metrics-option input:checked::before { transform:translateX(16px) }
+  @media(forced-colors:active) { .metrics-option input { appearance:auto } .metrics-option input::before { display:none } }
   .cookie-notice-reopen{padding:8px;border-radius:6px;font-size:13px;text-decoration:underline;background:#ffffffeb;color:#5c6570;cursor:pointer}
-  .cookie-notice :is(button,summary):focus-visible,.cookie-notice-reopen:focus-visible{outline:2px solid #c36536;outline-offset:3px}
+  .cookie-notice :is(button,summary,input):focus-visible,.cookie-notice-reopen:focus-visible{outline:2px solid #c36536;outline-offset:3px}
   :global(.dark) .cookie-notice{background:#1b2938;color:#edf0ec;border-color:#47515b}
   :global(.dark) .cookie-notice summary{color:#f3a27d}
   :global(.dark) .cookie-choice-button{border-color:#647183}:global(.dark) .cookie-choice-button:hover{background:#26394d}:global(.dark) .cookie-choice-status{color:#f3a27d}
